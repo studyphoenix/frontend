@@ -179,7 +179,7 @@
                         </span>
                     </v-btn>
                     <v-btn
-                        v-if="selectedSubjectItem && graph.nodes.length > 0 && subjectAssets.length > 0"
+                        v-if="selectedSubjectItem && graph.nodes.length > 0"
                         class="header-action-btn"
                         color="on-surface"
                         height="40"

@@ -281,36 +281,9 @@
                 No assets attached to this subject yet. Add one from the Asset Manager below.
             </div>
 
-            <v-alert
-                v-if="props.hasSubtopics && newlyAttachedAssetNames.length > 0"
-                class="mt-4"
-                closable
-                density="compact"
-                :icon="false"
-                type="info"
-                variant="tonal"
-                @click:close="newlyAttachedAssetNames = []"
-            >
-                <div class="d-flex align-center justify-space-between ga-2 flex-wrap">
-                    <span class="text-body-2">
-                        New subject material added. Extend your tech tree with new branches?
-                    </span>
-
-                    <v-btn
-                        color="primary"
-                        prepend-icon="mdi-auto-fix"
-                        size="small"
-                        variant="tonal"
-                        @click="handleTriggerTreeUpdate"
-                    >
-                        Update Tree
-                    </v-btn>
-                </div>
-            </v-alert>
-
-            <div class="mt-4">
+            <div class="d-flex ga-2 mt-4">
                 <v-btn
-                    block
+                    class="flex-grow-1"
                     color="on-surface"
                     :loading="attachingAsset"
                     prepend-icon="mdi-plus"
@@ -318,6 +291,18 @@
                     @click="openAssetPicker"
                 >
                     Add asset
+                </v-btn>
+
+                <v-btn
+                    v-if="props.hasSubtopics"
+                    class="flex-grow-1"
+                    color="on-surface"
+                    :disabled="subjectAssets.length === 0"
+                    prepend-icon="mdi-auto-fix"
+                    variant="tonal"
+                    @click="handleTriggerTreeUpdate"
+                >
+                    Update Tree
                 </v-btn>
             </div>
         </div>
