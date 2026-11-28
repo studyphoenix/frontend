@@ -6,6 +6,7 @@
     } from '@vue-flow/core';
     import {
         computed,
+        nextTick,
         ref,
         watch
     } from 'vue';
@@ -82,6 +83,13 @@
     const handleFitView = () => {
         flowInstance.value?.fitView( {
             'padding': 0.2
+        } );
+    };
+
+    const handleTreeUpdated = async () => {
+        await nextTick();
+        requestAnimationFrame( () => {
+            handleFitView();
         } );
     };
 
@@ -322,7 +330,8 @@
             :new-asset-names="recentSubjectAssetNames"
             :subject="selectedSubjectItem"
             :subject-assets="subjectAssets"
-            @updated="handleFitView"
+            @open-subject-assets="subjectAssetsDialogOpen = true"
+            @updated="handleTreeUpdated"
         />
     </v-container>
 </template>

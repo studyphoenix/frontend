@@ -34,7 +34,14 @@
     }>();
     const emit = defineEmits<{
         'updated': [];
+        'open-subject-assets': [];
     }>();
+
+    const handleOpenSubjectAssets = () => {
+        isOpen.value = false;
+        emit( 'open-subject-assets' );
+    };
+
     const syllabusContext = ref( '' );
     const generating = ref( false );
     const saving = ref( false );
@@ -247,7 +254,21 @@
                     type="info"
                     variant="tonal"
                 >
-                    Attach at least one subject-level file in Subject Assets first to propose new branches.
+                    <div class="d-flex align-center justify-space-between ga-2 flex-wrap">
+                        <span>
+                            Attach at least one subject-level file in Subject Assets first to propose new branches.
+                        </span>
+
+                        <v-btn
+                            color="primary"
+                            prepend-icon="mdi-folder-outline"
+                            size="small"
+                            variant="tonal"
+                            @click="handleOpenSubjectAssets"
+                        >
+                            Open Subject Assets
+                        </v-btn>
+                    </div>
                 </v-alert>
 
                 <div

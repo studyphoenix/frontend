@@ -427,13 +427,12 @@ export const useTechTree = () => {
                 const childNode = newByTempId.get( edge.toNewTempId );
 
                 if ( parentNode && childNode ) {
-                    const currentChildren = parentNode.children ?? [];
+                    if ( !parentNode.children ) {
+                        parentNode.children = [];
+                    }
 
-                    if ( !currentChildren.some( child => child.id === childNode.id ) ) {
-                        parentNode.children = [
-                            ...currentChildren,
-                            childNode
-                        ];
+                    if ( !parentNode.children.some( child => child.id === childNode.id ) ) {
+                        parentNode.children.push( childNode );
                     }
                 }
             }
@@ -481,13 +480,14 @@ export const useTechTree = () => {
                 const childId = tempIdToRealId.get( edge.toNewTempId );
 
                 if ( parentId !== undefined && childId !== undefined ) {
-                    const existingChildren = edgesByParent.get( parentId ) ?? [];
+                    const existingChildren = edgesByParent.get( parentId );
 
-                    if ( !existingChildren.includes( childId ) ) {
-                        edgesByParent.set( parentId, [
-                            ...existingChildren,
-                            childId
-                        ] );
+                    if ( existingChildren ) {
+                        if ( !existingChildren.includes( childId ) ) {
+                            existingChildren.push( childId );
+                        }
+                    } else {
+                        edgesByParent.set( parentId, [ childId ] );
                     }
                 }
             }

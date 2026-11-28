@@ -13,7 +13,7 @@ import {
 } from '@/ts/ai/llm-client';
 import {
     parseAndValidateTechTreeUpdate
-} from '@/ts/util/techtree-update-validator';
+} from '@/ts/util/techtree-validator';
 
 const FALLBACK_BRANCH_NAMES = [
     'Special Topics',
@@ -52,7 +52,7 @@ const pickUniqueBranchNames = ( ctx: TechTreeUpdateContext ): string[] => {
         if ( base ) {
             candidates.push( base );
 
-            if ( base.length <= 14 ) {
+            if ( base.length <= 13 ) {
                 candidates.push( `${ base } Practice` );
             }
         }

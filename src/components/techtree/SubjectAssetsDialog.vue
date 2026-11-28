@@ -102,10 +102,7 @@
                 const added = subjectAssets.value.find( asset => asset.id === event.detail );
 
                 if ( added && !newlyAttachedAssetNames.value.includes( added.name ) ) {
-                    newlyAttachedAssetNames.value = [
-                        ...newlyAttachedAssetNames.value,
-                        added.name
-                    ];
+                    newlyAttachedAssetNames.value.push( added.name );
                 }
             }
         } finally {
