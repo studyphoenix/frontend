@@ -14,6 +14,20 @@ jobs:
         with:
           ref: ${{ env.BRANCH_NAME }}
           persist-credentials: true
+      - name: Cache node modules
+        id: cache-npm
+        uses: actions/cache@v4
+        env:
+          cache-name: cache-node-modules
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-build-${{ env.cache-name }}-${{ hashFiles('**/package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-build-${{ env.cache-name }}-
+            ${{ runner.os }}-build-
+            ${{ runner.os }}-
+      - name: Install packages
+        run: npm install
       - name: Generate types
         run: ./generate-types.sh ci
       - name: Push changes back to repository
