@@ -4,7 +4,7 @@ on:
 env:
  BRANCH_NAME: ${{ github.head_ref || github.ref_name }}
 jobs:
-  run_eslint:
+  update_types:
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -15,7 +15,7 @@ jobs:
           ref: ${{ env.BRANCH_NAME }}
           persist-credentials: true
       - name: Generate types
-        run: ./generate-types.yml ci
+        run: ./generate-types.sh ci
       - name: Push changes back to repository
         uses: stefanzweifel/git-auto-commit-action@v7
         with:
