@@ -151,16 +151,15 @@
                         variant="outlined"
                     />
                     <v-btn
-                        aria-label="Create Subject"
-                        class="header-action-btn header-icon-btn"
+                        class="header-action-btn"
                         color="on-surface"
                         height="40"
-                        icon="mdi-plus"
-                        title="Create Subject"
+                        prepend-icon="mdi-plus"
                         variant="outlined"
-                        width="40"
                         @click="openCreateSubjectDialog"
-                    />
+                    >
+                        New Subject
+                    </v-btn>
                     <v-btn
                         v-if="selectedSubjectItem"
                         class="header-action-btn"
@@ -355,10 +354,6 @@
             &:hover {
                 border-color: rgba(var(--v-border-color), 0.87);
             }
-        }
-
-        .header-icon-btn {
-            border-radius: 4px;
         }
     }
 
