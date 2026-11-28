@@ -75,5 +75,3 @@ export interface GeneratedTechTreeUpdate {
     'newSubtopics': NewTechTreeSubtopic[];
     'newEdges': NewTechTreeEdge[];
 }
-
-export type TechTreeUpdateLlmClient = ( systemPrompt: string, userPrompt: string ) => Promise<string>;

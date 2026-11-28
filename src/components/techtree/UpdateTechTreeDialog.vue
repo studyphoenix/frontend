@@ -47,8 +47,7 @@
     const saving = ref( false );
     const dialogError = ref<string | null>( null );
     const previewUpdate = ref<GeneratedTechTreeUpdate | null>( null );
-    const usedMockPreview = ref( false );
-    const mockMode = computed( () => isLlmMockEnabled() );
+    const mockMode = isLlmMockEnabled();
     const newAssetSet = computed( () => new Set( props.newAssetNames ?? [] ) );
     const existingGraphData = computed( () => {
         const subtopicMap = new Map<number, ExistingTechTreeSubtopic>();
@@ -109,10 +108,13 @@
                 : newNameByTempId.get( edge.fromNewTempId ?? -1 );
 
             if ( parentName ) {
-                parentsByTempId.set( edge.toNewTempId, [
-                    ...parentsByTempId.get( edge.toNewTempId ) ?? [],
-                    parentName
-                ] );
+                const existingParents = parentsByTempId.get( edge.toNewTempId );
+
+                if ( existingParents ) {
+                    existingParents.push( parentName );
+                } else {
+                    parentsByTempId.set( edge.toNewTempId, [ parentName ] );
+                }
             }
         }
 
@@ -128,7 +130,6 @@
             syllabusContext.value = '';
             dialogError.value = null;
             previewUpdate.value = null;
-            usedMockPreview.value = false;
         }
     } );
 
@@ -159,7 +160,6 @@
             } );
 
             previewUpdate.value = result.update;
-            usedMockPreview.value = result.usedMock;
         } catch ( err ) {
             dialogError.value = err instanceof Error ? err.message : 'Failed to generate tech tree update.';
         } finally {
@@ -211,7 +211,7 @@
                 </h3>
 
                 <v-chip
-                    v-if="mockMode || usedMockPreview"
+                    v-if="mockMode"
                     color="primary"
                     size="small"
                     variant="tonal"

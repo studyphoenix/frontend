@@ -43,7 +43,7 @@
     } = useSubjectAssets();
     const attachingAsset = ref( false );
     const waitingForAssetSelection = ref( false );
-    const newlyAttachedAssetNames = ref<string[]>( [] );
+    const newlyAttachedAssetIds = ref<number[]>( [] );
     const pendingRemoval = ref<ModelAsset | null>( null );
     const removingAsset = ref( false );
     const confirmDialogOpen = computed( {
@@ -68,7 +68,7 @@
         if ( open && subjectId ) {
             pendingRemoval.value = null;
             waitingForAssetSelection.value = false;
-            newlyAttachedAssetNames.value = [];
+            newlyAttachedAssetIds.value = [];
             await fetchSubjectAssets( subjectId );
         } else if ( !open ) {
             waitingForAssetSelection.value = false;
@@ -98,12 +98,8 @@
         try {
             const attached = await associateAssetToSubject( target.id, event.detail );
 
-            if ( attached ) {
-                const added = subjectAssets.value.find( asset => asset.id === event.detail );
-
-                if ( added && !newlyAttachedAssetNames.value.includes( added.name ) ) {
-                    newlyAttachedAssetNames.value.push( added.name );
-                }
+            if ( attached && !newlyAttachedAssetIds.value.includes( event.detail ) ) {
+                newlyAttachedAssetIds.value.push( event.detail );
             }
         } finally {
             attachingAsset.value = false;
@@ -111,6 +107,7 @@
     };
 
     const handleAssetDeleted = ( event: CustomEvent<number> ) => {
+        newlyAttachedAssetIds.value = newlyAttachedAssetIds.value.filter( id => id !== event.detail );
         removeSubjectAssetLocally( event.detail, props.subject?.id );
     };
 
@@ -153,7 +150,7 @@
             const removed = await deassociateAssetFromSubject( target.id, asset.id );
 
             if ( removed ) {
-                newlyAttachedAssetNames.value = newlyAttachedAssetNames.value.filter( item => item !== asset.name );
+                newlyAttachedAssetIds.value = newlyAttachedAssetIds.value.filter( id => id !== asset.id );
                 pendingRemoval.value = null;
             }
         } finally {
@@ -162,9 +159,10 @@
     };
 
     const handleTriggerTreeUpdate = () => {
-        const names = [ ...newlyAttachedAssetNames.value ];
+        const idSet = new Set( newlyAttachedAssetIds.value );
+        const names = subjectAssets.value.filter( asset => idSet.has( asset.id ) ).map( asset => asset.name );
 
-        newlyAttachedAssetNames.value = [];
+        newlyAttachedAssetIds.value = [];
         isOpen.value = false;
         emit( 'update-tree', names );
     };

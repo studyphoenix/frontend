@@ -1,7 +1,8 @@
 import type {
     GeneratedTechTreeUpdate,
-    TechTreeUpdateContext,
-    TechTreeUpdateLlmClient
+    NewTechTreeEdge,
+    TechTreeLlmClient,
+    TechTreeUpdateContext
 } from '@/ts/types/techtree-generation';
 import {
     TECHTREE_UPDATE_SYSTEM_PROMPT,
@@ -62,11 +63,13 @@ const pickUniqueBranchNames = ( ctx: TechTreeUpdateContext ): string[] => {
     const picked: string[] = [];
 
     for ( const candidate of candidates ) {
-        const key = candidate.trim().toLowerCase();
+        const normalized = candidate.trim().slice( 0, 22 )
+            .trim();
+        const key = normalized.toLowerCase();
 
-        if ( candidate.trim().length >= 3 && !taken.has( key ) ) {
+        if ( normalized.length >= 3 && !taken.has( key ) ) {
             taken.add( key );
-            picked.push( candidate.trim().slice( 0, 22 ) );
+            picked.push( normalized );
         }
 
         if ( picked.length >= 2 ) {
@@ -77,24 +80,22 @@ const pickUniqueBranchNames = ( ctx: TechTreeUpdateContext ): string[] => {
     return picked;
 };
 
-const pickLeafSubtopicIds = ( ctx: TechTreeUpdateContext ): number[] => {
+const pickAnchorSubtopicId = ( ctx: TechTreeUpdateContext ): number | null => {
     const parentsWithChildren = new Set( ctx.existingEdges.map( edge => edge.from ) );
     const leaves = ctx.existingSubtopics.filter( st => !parentsWithChildren.has( st.id ) );
 
     if ( leaves.length > 0 ) {
-        return leaves.slice( -2 ).map( st => st.id );
+        return leaves[leaves.length - 1].id;
     }
 
-    const last = ctx.existingSubtopics[ctx.existingSubtopics.length - 1];
-
-    return last ? [ last.id ] : [];
+    return ctx.existingSubtopics[ctx.existingSubtopics.length - 1]?.id ?? null;
 };
 
 export const generateMockTechTreeUpdate = ( ctx: TechTreeUpdateContext ): string => {
     const branchNames = pickUniqueBranchNames( ctx );
-    const anchorIds = pickLeafSubtopicIds( ctx );
+    const anchorId = pickAnchorSubtopicId( ctx );
 
-    if ( branchNames.length === 0 || anchorIds.length === 0 ) {
+    if ( branchNames.length === 0 || anchorId === null ) {
         return JSON.stringify( {
             'newSubtopics': [],
             'newEdges': []
@@ -105,12 +106,8 @@ export const generateMockTechTreeUpdate = ( ctx: TechTreeUpdateContext ): string
         'tempId': idx + 1,
         name
     } ) );
-    const newEdges: Array<{
-        'fromExistingId'?: number;
-        'fromNewTempId'?: number;
-        'toNewTempId': number;
-    }> = [ {
-        'fromExistingId': anchorIds[0],
+    const newEdges: NewTechTreeEdge[] = [ {
+        'fromExistingId': anchorId,
         'toNewTempId': 1
     } ];
 
@@ -129,7 +126,7 @@ export const generateMockTechTreeUpdate = ( ctx: TechTreeUpdateContext ): string
 
 export const generateTechTreeUpdate = async (
     ctx: TechTreeUpdateContext,
-    customClient?: TechTreeUpdateLlmClient
+    customClient?: TechTreeLlmClient
 ): Promise<{
     'update': GeneratedTechTreeUpdate;
     'usedMock': boolean;
