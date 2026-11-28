@@ -4,7 +4,8 @@ import type {
     ModelSubtopic
 } from '@/ts/types/api';
 import type {
-    GeneratedTechTree
+    GeneratedTechTree,
+    GeneratedTechTreeUpdate
 } from '@/ts/types/techtree-generation';
 import {
     assetsList
@@ -364,6 +365,161 @@ export const useTechTree = () => {
         }
     };
 
+    const appendTechTreeBranches = async (
+        subjectId: number,
+        update: GeneratedTechTreeUpdate
+    ): Promise<boolean> => {
+        error.value = null;
+
+        if ( update.newSubtopics.length === 0 ) {
+            return true;
+        }
+
+        if ( isBackendless ) {
+            const baseId = Date.now();
+            const existingById = new Map<number, ModelSubtopic>();
+
+            const cloneSubtopicTree = ( node: ModelSubtopic ): ModelSubtopic => {
+                const seenClone = existingById.get( node.id );
+
+                if ( seenClone ) {
+                    return seenClone;
+                }
+
+                const cloned: ModelSubtopic = {
+                    ...node,
+                    'children': []
+                };
+
+                existingById.set( cloned.id, cloned );
+                cloned.children = ( node.children ?? [] ).map( child => cloneSubtopicTree( child ) );
+
+                return cloned;
+            };
+
+            const clonedRoots = subtopics.value.map( st => cloneSubtopicTree( st ) );
+            const newByTempId = new Map<number, ModelSubtopic>();
+            const createdNodes: ModelSubtopic[] = [];
+
+            for ( const [
+                idx,
+                item
+            ] of update.newSubtopics.entries() ) {
+                const createdNode: ModelSubtopic = {
+                    'id': baseId + idx,
+                    'name': item.name,
+                    'icon': 'mdi-sitemap',
+                    'progress': 0,
+                    'updatedAt': new Date().toISOString(),
+                    'children': [],
+                    'chats': [],
+                    'assets': []
+                };
+
+                newByTempId.set( item.tempId, createdNode );
+                createdNodes.push( createdNode );
+            }
+
+            for ( const edge of update.newEdges ) {
+                const parentNode = edge.fromExistingId !== undefined
+                    ? existingById.get( edge.fromExistingId )
+                    : newByTempId.get( edge.fromNewTempId ?? -1 );
+                const childNode = newByTempId.get( edge.toNewTempId );
+
+                if ( parentNode && childNode ) {
+                    const currentChildren = parentNode.children ?? [];
+
+                    if ( !currentChildren.some( child => child.id === childNode.id ) ) {
+                        parentNode.children = [
+                            ...currentChildren,
+                            childNode
+                        ];
+                    }
+                }
+            }
+
+            subtopics.value = [
+                ...clonedRoots,
+                ...createdNodes
+            ];
+
+            return true;
+        }
+
+        const tempIdToRealId = new Map<number, number>();
+
+        let createdAny = false;
+
+        try {
+            for ( const item of update.newSubtopics ) {
+                const createRes = await request.put(
+                    '/subtopics/create',
+                    JSON.stringify( {
+                        'name': item.name,
+                        'icon': 'mdi-sitemap',
+                        'subject': subjectId,
+                        'progress': 0
+                    } )
+                );
+
+                if ( !createRes.ok ) {
+                    throw new Error( `Failed to create subtopic "${ item.name }" (${ createRes.status })` );
+                }
+
+                const created = await createRes.json() as ControllerCreatedResponse;
+
+                tempIdToRealId.set( item.tempId, created.id );
+                createdAny = true;
+            }
+
+            const edgesByParent = new Map<number, number[]>();
+
+            for ( const edge of update.newEdges ) {
+                const parentId = edge.fromExistingId !== undefined
+                    ? edge.fromExistingId
+                    : tempIdToRealId.get( edge.fromNewTempId ?? -1 );
+                const childId = tempIdToRealId.get( edge.toNewTempId );
+
+                if ( parentId !== undefined && childId !== undefined ) {
+                    const existingChildren = edgesByParent.get( parentId ) ?? [];
+
+                    if ( !existingChildren.includes( childId ) ) {
+                        edgesByParent.set( parentId, [
+                            ...existingChildren,
+                            childId
+                        ] );
+                    }
+                }
+            }
+
+            for ( const [
+                parentId,
+                childIds
+            ] of edgesByParent.entries() ) {
+                const assocRes = await request.patch(
+                    `/subtopics/associate/subtopics/${ parentId }`,
+                    JSON.stringify( childIds )
+                );
+
+                if ( !assocRes.ok ) {
+                    throw new Error( `Failed to link new subtopic branch (${ assocRes.status })` );
+                }
+            }
+
+            await fetchTechTree( subjectId );
+
+            return true;
+        } catch ( err ) {
+            error.value = err instanceof Error ? err.message : 'Failed to append new tech tree branches';
+
+            if ( createdAny ) {
+                await fetchTechTree( subjectId );
+            }
+
+            return false;
+        }
+    };
+
     return {
         subtopics,
         activeSubtopic,
@@ -374,6 +530,7 @@ export const useTechTree = () => {
         fetchTechTree,
         createSubtopic,
         bulkCreateTechTree,
+        appendTechTreeBranches,
         fetchSubtopicDetails,
         createAndAttachChat,
         deleteChat,

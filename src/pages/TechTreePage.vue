@@ -18,6 +18,7 @@
     import SubjectAssetsDialog from '@/components/techtree/SubjectAssetsDialog.vue';
     import SubtopicDetailPopup from '@/components/techtree/SubtopicDetailPopup.vue';
     import TechTreeNode from '@/components/techtree/TechTreeNode.vue';
+    import UpdateTechTreeDialog from '@/components/techtree/UpdateTechTreeDialog.vue';
     import {
         VueFlow
     } from '@vue-flow/core';
@@ -44,7 +45,8 @@
         loading,
         error,
         fetchTechTree,
-        bulkCreateTechTree
+        bulkCreateTechTree,
+        appendTechTreeBranches
     } = useTechTree();
     const graph = computed( () => buildTechTreeGraph( subtopics.value ) );
     const flowInstance = ref<VueFlowStore | null>( null );
@@ -52,6 +54,8 @@
     const popupOpen = ref( false );
     const createSubjectDialogOpen = ref( false );
     const generateDialogOpen = ref( false );
+    const updateDialogOpen = ref( false );
+    const recentSubjectAssetNames = ref<string[]>( [] );
     const subjectAssetsDialogOpen = ref( false );
     const selectedSubjectItem = computed( () => {
         return stateStore.subjects.find( s => s.id === stateStore.selectedSubject ) ?? null;
@@ -95,6 +99,11 @@
 
     const openCreateSubjectDialog = () => {
         createSubjectDialogOpen.value = true;
+    };
+
+    const openUpdateTreeDialog = ( newAssetNames: string[] = [] ) => {
+        recentSubjectAssetNames.value = newAssetNames;
+        updateDialogOpen.value = true;
     };
 
     watch( () => stateStore.selectedSubject, subjectId => {
@@ -168,6 +177,17 @@
                         >
                             ({{ subjectAssets.length }})
                         </span>
+                    </v-btn>
+                    <v-btn
+                        v-if="selectedSubjectItem && graph.nodes.length > 0 && subjectAssets.length > 0"
+                        class="header-action-btn"
+                        color="on-surface"
+                        height="40"
+                        prepend-icon="mdi-auto-fix"
+                        variant="outlined"
+                        @click="openUpdateTreeDialog()"
+                    >
+                        Update Tree
                     </v-btn>
                 </div>
             </div>
@@ -283,7 +303,9 @@
 
         <SubjectAssetsDialog
             v-model="subjectAssetsDialogOpen"
+            :has-subtopics="graph.nodes.length > 0"
             :subject="selectedSubjectItem"
+            @update-tree="openUpdateTreeDialog"
         />
 
         <GenerateTechTreeDialog
@@ -291,6 +313,17 @@
             :bulk-create-tech-tree="bulkCreateTechTree"
             :external-error="error"
             :subject="selectedSubjectItem"
+        />
+
+        <UpdateTechTreeDialog
+            v-model="updateDialogOpen"
+            :append-tech-tree-branches="appendTechTreeBranches"
+            :existing-subtopics="subtopics"
+            :external-error="error"
+            :new-asset-names="recentSubjectAssetNames"
+            :subject="selectedSubjectItem"
+            :subject-assets="subjectAssets"
+            @updated="handleFitView"
         />
     </v-container>
 </template>

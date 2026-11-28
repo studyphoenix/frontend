@@ -27,6 +27,10 @@
     } );
     const props = defineProps<{
         'subject': ModelSubject | null;
+        'hasSubtopics'?: boolean;
+    }>();
+    const emit = defineEmits<{
+        'update-tree': [ newAssetNames: string[] ];
     }>();
     const {
         subjectAssets,
@@ -39,6 +43,7 @@
     } = useSubjectAssets();
     const attachingAsset = ref( false );
     const waitingForAssetSelection = ref( false );
+    const newlyAttachedAssetNames = ref<string[]>( [] );
     const pendingRemoval = ref<ModelAsset | null>( null );
     const removingAsset = ref( false );
     const confirmDialogOpen = computed( {
@@ -63,6 +68,7 @@
         if ( open && subjectId ) {
             pendingRemoval.value = null;
             waitingForAssetSelection.value = false;
+            newlyAttachedAssetNames.value = [];
             await fetchSubjectAssets( subjectId );
         } else if ( !open ) {
             waitingForAssetSelection.value = false;
@@ -90,7 +96,18 @@
         attachingAsset.value = true;
 
         try {
-            await associateAssetToSubject( target.id, event.detail );
+            const attached = await associateAssetToSubject( target.id, event.detail );
+
+            if ( attached ) {
+                const added = subjectAssets.value.find( asset => asset.id === event.detail );
+
+                if ( added && !newlyAttachedAssetNames.value.includes( added.name ) ) {
+                    newlyAttachedAssetNames.value = [
+                        ...newlyAttachedAssetNames.value,
+                        added.name
+                    ];
+                }
+            }
         } finally {
             attachingAsset.value = false;
         }
@@ -139,11 +156,20 @@
             const removed = await deassociateAssetFromSubject( target.id, asset.id );
 
             if ( removed ) {
+                newlyAttachedAssetNames.value = newlyAttachedAssetNames.value.filter( item => item !== asset.name );
                 pendingRemoval.value = null;
             }
         } finally {
             removingAsset.value = false;
         }
+    };
+
+    const handleTriggerTreeUpdate = () => {
+        const names = [ ...newlyAttachedAssetNames.value ];
+
+        newlyAttachedAssetNames.value = [];
+        isOpen.value = false;
+        emit( 'update-tree', names );
     };
 </script>
 
@@ -254,6 +280,33 @@
             >
                 No assets attached to this subject yet. Add one from the Asset Manager below.
             </div>
+
+            <v-alert
+                v-if="props.hasSubtopics && newlyAttachedAssetNames.length > 0"
+                class="mt-4"
+                closable
+                density="compact"
+                :icon="false"
+                type="info"
+                variant="tonal"
+                @click:close="newlyAttachedAssetNames = []"
+            >
+                <div class="d-flex align-center justify-space-between ga-2 flex-wrap">
+                    <span class="text-body-2">
+                        New subject material added. Extend your tech tree with new branches?
+                    </span>
+
+                    <v-btn
+                        color="primary"
+                        prepend-icon="mdi-auto-fix"
+                        size="small"
+                        variant="tonal"
+                        @click="handleTriggerTreeUpdate"
+                    >
+                        Update Tree
+                    </v-btn>
+                </div>
+            </v-alert>
 
             <div class="mt-4">
                 <v-btn
