@@ -15,6 +15,10 @@ import {
     parseAndValidateTechTree
 } from '@/ts/util/techtree-validator';
 
+export {
+    isLlmMockEnabled as isMockAiEnabled
+} from '@/ts/ai/llm-client';
+
 const getMockTopicsForCourse = ( subjectName: string ): string[] => {
     const lower = subjectName.toLowerCase();
 
@@ -68,8 +72,6 @@ const getMockTopicsForCourse = ( subjectName: string ): string[] => {
         'Exam Synthesis'
     ];
 };
-
-export const isMockAiEnabled = (): boolean => isLlmMockEnabled();
 
 export const generateMockTechTreeJson = ( ctx: TechTreePromptContext ): string => {
     const topics = getMockTopicsForCourse( ctx.subjectName );
@@ -170,7 +172,7 @@ export const generateTechTree = async (
     'tree': GeneratedTechTree;
     'usedMock': boolean;
 }> => {
-    if ( !customClient && isMockAiEnabled() ) {
+    if ( !customClient && isLlmMockEnabled() ) {
         const rawMock = generateMockTechTreeJson( ctx );
 
         return {
