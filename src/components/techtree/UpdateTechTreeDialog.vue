@@ -395,6 +395,7 @@
     }
 
     .preview-node {
-        background-color: rgb(var(--v-theme-surface-variant));
+        background-color: rgba(var(--v-theme-on-surface), 0.06);
+        border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
     }
 </style>
