@@ -14,7 +14,8 @@ import {
 
 const DEFAULT_SETTINGS: ModelSettings = {
     'answerLength': 'default',
-    'answerInBulletPoints': false
+    'answerInBulletPoints': false,
+    'restrictToSources': false
 };
 
 export const useSettingsStore = defineStore( 'settingsstore', () => {
@@ -54,7 +55,8 @@ export const useSettingsStore = defineStore( 'settingsstore', () => {
 
             settings.value = {
                 'answerLength': data.answerLength ?? DEFAULT_SETTINGS.answerLength,
-                'answerInBulletPoints': Boolean( data.answerInBulletPoints )
+                'answerInBulletPoints': Boolean( data.answerInBulletPoints ),
+                'restrictToSources': false
             };
             loaded.value = true;
         } catch ( err ) {
@@ -72,7 +74,8 @@ export const useSettingsStore = defineStore( 'settingsstore', () => {
     const updateSettings = async ( patch: ModelUpdateUserConfigRequest ): Promise<boolean> => {
         const next: ModelSettings = {
             'answerLength': patch.answerLength ?? settings.value.answerLength,
-            'answerInBulletPoints': patch.answerInBulletPoints ?? settings.value.answerInBulletPoints
+            'answerInBulletPoints': patch.answerInBulletPoints ?? settings.value.answerInBulletPoints,
+            'restrictToSources': false
         };
 
         if ( isBackendless ) {
