@@ -1,10 +1,5 @@
 <script setup lang="ts">
     import type {
-        ExistingTechTreeEdge,
-        ExistingTechTreeSubtopic,
-        GeneratedTechTreeUpdate
-    } from '@/ts/types/techtree-generation';
-    import type {
         ModelAsset,
         ModelSubject,
         ModelSubtopic
@@ -14,12 +9,18 @@
         ref,
         watch
     } from 'vue';
+    import type {
+        GeneratedTechTreeUpdate
+    } from '@/ts/types/techtree-generation';
     import {
         generateTechTreeUpdate
     } from '@/ts/ai/techtree-updater';
     import {
         isLlmMockEnabled
     } from '@/ts/ai/llm-client';
+    import {
+        useTechTreeUpdatePreview
+    } from '@/composables/techtree-update';
 
     const isOpen = defineModel<boolean>( {
         'default': false
@@ -49,81 +50,10 @@
     const previewUpdate = ref<GeneratedTechTreeUpdate | null>( null );
     const mockMode = isLlmMockEnabled();
     const newAssetSet = computed( () => new Set( props.newAssetNames ?? [] ) );
-    const existingGraphData = computed( () => {
-        const subtopicMap = new Map<number, ExistingTechTreeSubtopic>();
-        const edgeSet = new Set<string>();
-        const edges: ExistingTechTreeEdge[] = [];
-
-        const visit = ( item: ModelSubtopic ) => {
-            if ( !subtopicMap.has( item.id ) ) {
-                subtopicMap.set( item.id, {
-                    'id': item.id,
-                    'name': item.name,
-                    'progress': item.progress
-                } );
-            }
-
-            for ( const child of item.children ?? [] ) {
-                const key = `${ item.id }->${ child.id }`;
-
-                if ( !edgeSet.has( key ) ) {
-                    edgeSet.add( key );
-                    edges.push( {
-                        'from': item.id,
-                        'to': child.id
-                    } );
-                }
-
-                visit( child );
-            }
-        };
-
-        for ( const item of props.existingSubtopics ) {
-            visit( item );
-        }
-
-        return {
-            'subtopics': Array.from( subtopicMap.values() ),
-            edges
-        };
-    } );
-    const previewAdditions = computed( () => {
-        if ( !previewUpdate.value ) {
-            return [];
-        }
-
-        const existingNameById = new Map( existingGraphData.value.subtopics.map( st => [
-            st.id,
-            st.name
-        ] ) );
-        const newNameByTempId = new Map( previewUpdate.value.newSubtopics.map( st => [
-            st.tempId,
-            st.name
-        ] ) );
-        const parentsByTempId = new Map<number, string[]>();
-
-        for ( const edge of previewUpdate.value.newEdges ) {
-            const parentName = edge.fromExistingId !== undefined
-                ? existingNameById.get( edge.fromExistingId )
-                : newNameByTempId.get( edge.fromNewTempId ?? -1 );
-
-            if ( parentName ) {
-                const existingParents = parentsByTempId.get( edge.toNewTempId );
-
-                if ( existingParents ) {
-                    existingParents.push( parentName );
-                } else {
-                    parentsByTempId.set( edge.toNewTempId, [ parentName ] );
-                }
-            }
-        }
-
-        return previewUpdate.value.newSubtopics.map( st => ( {
-            'tempId': st.tempId,
-            'name': st.name,
-            'parents': parentsByTempId.get( st.tempId ) ?? []
-        } ) );
-    } );
+    const {
+        existingGraphData,
+        previewAdditions
+    } = useTechTreeUpdatePreview( () => props.existingSubtopics, previewUpdate );
 
     watch( isOpen, open => {
         if ( open ) {
@@ -136,12 +66,6 @@
     const handleGenerate = async () => {
         if ( !props.subject ) {
             dialogError.value = 'Select a subject first.';
-
-            return;
-        }
-
-        if ( props.subjectAssets.length === 0 ) {
-            dialogError.value = 'Attach at least one subject asset before updating the tech tree.';
 
             return;
         }
@@ -221,7 +145,7 @@
             </div>
 
             <p class="text-body-2 text-medium-emphasis mb-4">
-                Add new branches to {{ props.subject?.name ?? 'this subject' }} from subject assets.
+                Add new branches to {{ props.subject?.name ?? 'this subject' }} from subject assets or notes.
                 Existing {{ existingGraphData.subtopics.length }} subtopics, progress and chats stay unchanged.
             </p>
 
@@ -256,7 +180,8 @@
                 >
                     <div class="d-flex align-center justify-space-between ga-2 flex-wrap">
                         <span>
-                            Attach at least one subject-level file in Subject Assets first to propose new branches.
+                            No subject-level files are attached yet. Attach files in Subject Assets for better context, or add
+                            focus notes below.
                         </span>
 
                         <v-btn
@@ -302,7 +227,9 @@
                 <v-textarea
                     v-model="syllabusContext"
                     density="compact"
-                    label="Focus notes for new materials (optional)"
+                    :label="props.subjectAssets.length > 0
+                        ? 'Focus notes for new materials (optional)'
+                        : 'Topics or focus notes (optional)'"
                     placeholder="Highlight specific chapters, new lectures or topics to branch out..."
                     rows="3"
                     variant="outlined"
@@ -319,7 +246,6 @@
 
                     <v-btn
                         color="on-surface"
-                        :disabled="props.subjectAssets.length === 0"
                         :loading="generating"
                         prepend-icon="mdi-auto-fix"
                         variant="tonal"

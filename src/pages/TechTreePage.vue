@@ -35,6 +35,9 @@
     import {
         useTechTree
     } from '@/composables/techtree';
+    import {
+        useTechTreeUpdate
+    } from '@/composables/techtree-update';
 
     const stateStore = useStateStore();
     const {
@@ -46,9 +49,15 @@
         loading,
         error,
         fetchTechTree,
-        bulkCreateTechTree,
-        appendTechTreeBranches
+        bulkCreateTechTree
     } = useTechTree();
+    const {
+        appendTechTreeBranches
+    } = useTechTreeUpdate( {
+        subtopics,
+        error,
+        fetchTechTree
+    } );
     const graph = computed( () => buildTechTreeGraph( subtopics.value ) );
     const flowInstance = ref<VueFlowStore | null>( null );
     const selectedSubtopic = ref<ModelSubtopic | null>( null );
