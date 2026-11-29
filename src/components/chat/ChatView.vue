@@ -13,7 +13,7 @@
     } from '@janishutz/oidc-login-sdk-browser';
 
     const props = defineProps<{
-        'chatId': number | null;
+        'chatId': number;
     }>();
     defineEmits(['del']);
 
