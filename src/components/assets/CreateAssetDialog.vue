@@ -5,6 +5,10 @@
         watch
     } from 'vue';
     import {
+        UPLOAD_ACCEPT_ATTRIBUTE,
+        resolveUploadMeta
+    } from '@/ts/util/media-types';
+    import {
         assetManagerMode,
         assetsList,
         getIconForMediaType,
@@ -18,40 +22,6 @@
         request
     } from '@janishutz/oidc-login-sdk-browser';
 
-    interface UploadTypeMeta {
-        'mediaType': string;
-        'ext': string;
-    }
-
-    const SUPPORTED_UPLOAD_TYPES: Record<string, UploadTypeMeta> = {
-        'application/pdf': {
-            'mediaType': 'application/pdf',
-            'ext': 'pdf'
-        },
-        'application/json': {
-            'mediaType': 'application/json',
-            'ext': 'json'
-        },
-        'image/png': {
-            'mediaType': 'image/png',
-            'ext': 'png'
-        },
-        'image/jpeg': {
-            'mediaType': 'image/jpeg',
-            'ext': 'jpg'
-        },
-        'image/jpg': {
-            'mediaType': 'image/jpg',
-            'ext': 'jpg'
-        }
-    };
-    const EXT_TO_MEDIA_TYPE: Record<string, string> = {
-        'pdf': 'application/pdf',
-        'json': 'application/json',
-        'png': 'image/png',
-        'jpg': 'image/jpg',
-        'jpeg': 'image/jpeg'
-    };
     const isBackendless = import.meta.env.VITE_BACKENDLESS === 'true';
     const isOpen = defineModel<boolean>( {
         'default': false
@@ -77,24 +47,6 @@
         return files.value ?? null;
     };
 
-    const resolveUploadMeta = ( file: File ): UploadTypeMeta | null => {
-        const mimeType = file.type.trim().toLowerCase();
-
-        if ( SUPPORTED_UPLOAD_TYPES[mimeType] ) {
-            return SUPPORTED_UPLOAD_TYPES[mimeType];
-        }
-
-        const ext = file.name.split( '.' ).pop()
-            ?.toLowerCase() ?? '';
-        const mappedType = EXT_TO_MEDIA_TYPE[ext];
-
-        if ( mappedType && SUPPORTED_UPLOAD_TYPES[mappedType] ) {
-            return SUPPORTED_UPLOAD_TYPES[mappedType];
-        }
-
-        return null;
-    };
-
     const handleSubmit = async () => {
         const cleanName = name.value.replace( /[^\x20-\x7E]/g, '' ).trim();
         const file = resolveSelectedFile();
@@ -112,7 +64,7 @@
         const uploadMeta = resolveUploadMeta( file );
 
         if ( !uploadMeta ) {
-            dialogError.value = 'Unsupported file type. Supported: PDF, PNG, JPG, JSON.';
+            dialogError.value = 'Unsupported file type. Supported: PDF, images, text, Markdown, CSV, JSON/YAML/TOML/XML, LaTeX and code files.';
 
             return;
         }
@@ -196,7 +148,7 @@
                 Create Asset
             </h3>
             <p class="text-body-2 text-medium-emphasis mb-4">
-                Create an asset and upload a file (PDF, PNG, JPG or any text file).
+                Create an asset and upload a file (PDF, image, text, Markdown, LaTeX or code file).
             </p>
 
             <v-alert
@@ -233,7 +185,7 @@
 
             <v-file-upload
                 v-model="files"
-                accept=".pdf,.png,.jpg,.jpeg,.json"
+                :accept="UPLOAD_ACCEPT_ATTRIBUTE"
                 density="comfortable"
                 inset-file-list
                 :multiple="false"
