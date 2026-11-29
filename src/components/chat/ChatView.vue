@@ -1,12 +1,12 @@
 <script setup lang="ts">
-    import {
-        type Ref,
-        ref
-    } from 'vue';
     import type {
         ModelAddChatMessageRequest,
         ModelChatMessage
     } from '@/ts/types/api';
+    import {
+        type Ref,
+        ref
+    } from 'vue';
     import ChatRenderer from '@/components/chat/ChatRenderer.vue';
     import {
         request
@@ -15,8 +15,6 @@
     const props = defineProps<{
         'chatId': number;
     }>();
-    defineEmits(['del']);
-
     const canSend = ref( true );
     const compKey = ref( 0 );
     const userMessage = ref( '' );
@@ -32,6 +30,12 @@
                     'summary': '',
                     'updatedAt': ''
                 };
+
+            if ( props.chatId === null ) {
+                alert( 'Chat ID not defined' );
+
+                return;
+            }
 
             msg.id = await createMessage( props.chatId, msg.modelMessage, userMessage.value );
             msgs.value.push( msg );
@@ -101,12 +105,23 @@ Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deseru
 
     const del = async ( index: number ) => {
         await deleteMessage( index );
-        const m = msgs.value.find((obj) => { return obj.id === index; });
-        msgs.value.splice( msgs.value.indexOf(m), 1 );
-        compKey.value++;
+        const m = msgs.value.find( obj => {
+            return obj.id === index;
+        } );
+
+        if ( m ) {
+            msgs.value.splice( msgs.value.indexOf( m ), 1 );
+            compKey.value++;
+        } else {
+            alert( 'Failed to delete message. Message could not be found' );
+        }
     };
 
-    loadMsgs( props.chatId );
+    if ( props.chatId === null ) {
+        alert( 'Chat ID not defined' );
+    } else {
+        loadMsgs( props.chatId );
+    }
 </script>
 
 <template>

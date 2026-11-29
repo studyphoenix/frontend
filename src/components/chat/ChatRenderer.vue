@@ -3,6 +3,10 @@
         ModelChatMessage
     } from '@/ts/types/api';
 
+    defineEmits<{
+        ( e: 'del', id: number ): void;
+    }>();
+
     const props = defineProps<{
         'messages': ModelChatMessage[];
     }>();
