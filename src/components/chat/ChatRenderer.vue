@@ -6,13 +6,12 @@
     const props = defineProps<{
         'messages': ModelChatMessage[];
     }>();
-    defineEmits('del');
 </script>
 
 <template>
     <div class="d-flex flex-column">
         <div
-            v-for="(x, index) in props.messages"
+            v-for="x in props.messages"
             :key="x.id"
             class="d-flex flex-column"
             :value="[x.userMessage, x.modelMessage, x.updatedAt, x.summary]"
@@ -29,7 +28,7 @@
                     icon="mdi-trash-can"
                     width="24"
                     height="24"
-                    @click="$emit('del', index)"
+                    @click="$emit('del', x.id)"
                 />
                 <p>{{ x.userMessage }}</p>
             </v-sheet>

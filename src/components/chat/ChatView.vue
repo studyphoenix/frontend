@@ -15,6 +15,7 @@
     const props = defineProps<{
         'chatId': number | null;
     }>();
+    defineEmits('del');
 
     const canSend = ref( true );
     const compKey = ref( 0 );
@@ -99,10 +100,9 @@ Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deseru
     };
 
     const del = async ( index: number ) => {
-        let m: ModelChatMessage = msgs.value[index];
-
-        await deleteMessage( m.id );
-        msgs.value.splice( index, 1 );
+        await deleteMessage( index );
+        const m = msgs.value.find((obj) => { return obj.id === index; });
+        msgs.value.splice( msgs.value.indexOf(m), 1 );
         compKey.value++;
     };
 
