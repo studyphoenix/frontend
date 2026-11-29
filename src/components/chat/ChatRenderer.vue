@@ -20,17 +20,17 @@
         >
             <v-sheet
                 class="px-2 rounded-lg mb-4 align-self-end"
-                style="word-wrap: break-word;"
-                max-width="80ch"
                 color="primary"
+                max-width="80ch"
+                style="word-wrap: break-word;"
             >
                 <p>{{ x.userMessage }}</p>
             </v-sheet>
             <v-sheet
                 class="px-2 rounded-lg mb-4 align-self-start"
-                style="word-wrap: break-word;"
-                max-width="80ch"
                 color="secondary"
+                max-width="80ch"
+                style="word-wrap: break-word;"
             >
                 <p>{{ x.modelMessage }}</p>
             </v-sheet>
