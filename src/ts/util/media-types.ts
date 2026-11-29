@@ -1,7 +1,10 @@
-export interface UploadTypeMeta {
-    'mediaType': string;
-    'ext': string;
-}
+import type {
+    UploadTypeMeta
+} from '@/ts/types/media-types';
+
+export const normalizeMediaType = ( mediaType: string ): string => {
+    return mediaType.split( ';' )[0].trim().toLowerCase();
+};
 
 export const SUPPORTED_MEDIA_TYPES: Record<string, string> = {
     'application/pdf': 'pdf',
@@ -130,7 +133,7 @@ export const resolveUploadMeta = ( file: {
     'name': string;
     'type': string;
 } ): UploadTypeMeta | null => {
-    const rawMime = file.type.split( ';' )[0].trim().toLowerCase();
+    const rawMime = normalizeMediaType( file.type );
     const canonicalMime = MIME_TYPE_ALIASES[rawMime] ?? rawMime;
     const directExt = SUPPORTED_MEDIA_TYPES[canonicalMime];
 
@@ -161,7 +164,7 @@ export const resolveUploadMeta = ( file: {
 };
 
 export const isTextPreviewableMediaType = ( mediaType: string ): boolean => {
-    const normalized = mediaType.split( ';' )[0].trim().toLowerCase();
+    const normalized = normalizeMediaType( mediaType );
 
     return normalized.startsWith( 'text/' ) || TEXT_APPLICATION_MEDIA_TYPES.has( normalized );
 };

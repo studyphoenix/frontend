@@ -2,6 +2,10 @@ import {
     type Ref,
     ref
 } from 'vue';
+import {
+    isTextPreviewableMediaType,
+    normalizeMediaType
+} from '@/ts/util/media-types';
 import type {
     ModelAsset
 } from '@/ts/types/api';
@@ -159,17 +163,13 @@ export const getAssetDownloadUrl = ( assetId: number ): string => {
 };
 
 export const getIconForMediaType = ( mediaType: string ) => {
-    const normalized = mediaType.split( ';' )[0].trim().toLowerCase();
+    const normalized = normalizeMediaType( mediaType );
 
     if ( iconMap[normalized] ) {
         return iconMap[normalized];
     } else if ( normalized.startsWith( 'image/' ) ) {
         return 'mdi-file-image';
-    } else if ( normalized === 'text/csv' ) {
-        return 'mdi-file-delimited';
-    } else if ( normalized === 'text/plain' ) {
-        return 'mdi-note-text';
-    } else if ( normalized.startsWith( 'text/' ) ) {
+    } else if ( isTextPreviewableMediaType( normalized ) ) {
         return 'mdi-file-code';
     } else {
         return 'mdi-file-question';
@@ -184,29 +184,6 @@ const iconMap: Record<string, string> = {
     'application/vnd.oasis.opendocument.spreadsheet': 'mdi-file-delimited',
     'application/vnd.oasis.opendocument.presentation': 'mdi-presentation-play',
     'application/vnd.openxmlformats-officedocument.presentationml.presentation': 'mdi-presentation-play',
-    'image/gif': 'mdi-file-image',
-    'image/heic': 'mdi-file-image',
-    'image/heif': 'mdi-file-image',
-    'image/jpeg': 'mdi-file-image',
-    'image/jpg': 'mdi-file-image',
-    'image/png': 'mdi-file-image',
-    'image/svg+xml': 'mdi-file-image',
-    'image/webp': 'mdi-file-image',
-    'application/json': 'mdi-file-code',
-    'application/toml': 'mdi-file-code',
-    'application/yml': 'mdi-file-code',
-    'application/yaml': 'mdi-file-code',
-    'application/x-yaml': 'mdi-file-code',
-    'application/javascript': 'mdi-file-code',
-    'application/typescript': 'mdi-file-code',
-    'application/x-javascript': 'mdi-file-code',
-    'application/x-php': 'mdi-file-code',
-    'application/x-sh': 'mdi-file-code',
-    'application/x-tex': 'mdi-file-code',
-    'application/xml': 'mdi-file-code',
     'text/csv': 'mdi-file-delimited',
-    'text/markdown': 'mdi-file-code',
-    'text/css': 'mdi-file-code',
-    'text/javascript': 'mdi-file-code',
     'text/plain': 'mdi-note-text'
 };

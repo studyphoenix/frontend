@@ -5,12 +5,16 @@
         ref,
         watch
     } from 'vue';
+    import {
+        isTextPreviewableMediaType,
+        normalizeMediaType
+    } from '@/ts/util/media-types';
     import type {
         ModelAsset
     } from '@/ts/types/api';
     import {
-        isTextPreviewableMediaType
-    } from '@/ts/util/media-types';
+        getAssetDownloadUrl
+    } from '@/composables/asset-manager';
     import {
         request
     } from '@janishutz/oidc-login-sdk-browser';
@@ -39,21 +43,8 @@
     const selectedAsset = computed( () => {
         return props.assets.find( a => a.id === selectedAssetId.value ) ?? null;
     } );
-
-    const getAssetDownloadUrl = ( assetId: number ): string => {
-        if ( isBackendless ) {
-            return '#';
-        }
-
-        const url = request.getBackendURL();
-
-        url.pathname = `/assets/download/${ assetId }`;
-
-        return url.toString();
-    };
-
-    const isPdf = ( mediaType: string ): boolean => mediaType.toLowerCase() === 'application/pdf';
-    const isImage = ( mediaType: string ): boolean => mediaType.toLowerCase().startsWith( 'image/' );
+    const isPdf = ( mediaType: string ): boolean => normalizeMediaType( mediaType ) === 'application/pdf';
+    const isImage = ( mediaType: string ): boolean => normalizeMediaType( mediaType ).startsWith( 'image/' );
 
     const revokePreviewUrl = () => {
         if ( previewUrl.value ) {
