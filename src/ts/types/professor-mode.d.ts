@@ -1,11 +1,9 @@
 import type {
+    LlmMessage
+} from '@/ts/types/ai';
+import type {
     ModelSettings
 } from '@/ts/types/api';
-
-export interface LlmMessage {
-    'role': 'user' | 'assistant';
-    'content': string;
-}
 
 export interface ProfessorPromptContext {
     'subtopicName': string;

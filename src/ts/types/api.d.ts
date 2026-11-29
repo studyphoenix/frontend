@@ -153,6 +153,13 @@ export interface ModelCreateSubjectRequest {
     'name': string;
 }
 
+export interface ModelCreateSubtopicBulkRequest {
+    'edges'?: ModelEdge[];
+    /** @min 0 */
+    'subjectId': number;
+    'subtopics': ModelSubtopicCreate[];
+}
+
 export interface ModelCreateSubtopicRequest {
     /**
    * The Icon of the subject. Must be an icon that can be rendered in the browser
@@ -163,7 +170,7 @@ export interface ModelCreateSubtopicRequest {
     'icon': string;
     /**
    * @minLength 3
-   * @maxLength 100
+   * @maxLength 22
    * @example "Analysis"
    */
     'name': string;
@@ -182,6 +189,11 @@ export interface ModelCreateSubtopicRequest {
     'subject': number;
 }
 
+export interface ModelEdge {
+    'from': number;
+    'to': number;
+}
+
 export interface ModelFlashcard {
     'completionCount': number;
     'content': string;
@@ -196,6 +208,8 @@ export interface ModelSettings {
     'answerInBulletPoints': boolean;
     /** @default "default" */
     'answerLength': 'very-short' | 'short' | 'default' | 'long' | 'very-long';
+    /** @default false */
+    'restrictToSources': boolean;
 }
 
 export interface ModelSubject {
@@ -227,6 +241,20 @@ export interface ModelSubtopic {
     'progress': number;
     /** @example "2026-12-17T13:47:33Z" */
     'updatedAt': string;
+}
+
+export interface ModelSubtopicCreate {
+    /**
+   * @minLength 0
+   * @maxLength 100
+   */
+    'icon'?: string;
+    /**
+   * @minLength 3
+   * @maxLength 22
+   */
+    'name': string;
+    'tempId': number;
 }
 
 export interface ModelUpdateAssetRequest {
@@ -317,7 +345,7 @@ export interface ModelUpdateSubtopicRequest {
     'icon'?: string;
     /**
    * @minLength 3
-   * @maxLength 100
+   * @maxLength 22
    * @example "Analysis"
    */
     'name'?: string;
@@ -340,4 +368,6 @@ export interface ModelUpdateUserConfigRequest {
     'answerInBulletPoints'?: boolean;
     /** @default "default" */
     'answerLength'?: 'very-short' | 'short' | 'default' | 'long' | 'very-long';
+    /** @default false */
+    'restrictToSources'?: boolean;
 }
