@@ -3,8 +3,10 @@
         ModelChatMessage
     } from '@/ts/types/api';
 
-    // a useless comment (which I had to commit so that the eslint checker would work)
-    // a useless comment (which I had to commit so that the eslint checker would work)
+    defineEmits<{
+        ( e: 'del', id: number ): void;
+    }>();
+
     const props = defineProps<{
         'messages': ModelChatMessage[];
     }>();
@@ -24,6 +26,14 @@
                 max-width="80ch"
                 color="primary"
             >
+                <v-btn
+                    class="ma-n4 position-absolute"
+                    color="secondary"
+                    icon="mdi-trash-can"
+                    width="24"
+                    height="24"
+                    @click="$emit('del', x.id)"
+                />
                 <p>{{ x.userMessage }}</p>
             </v-sheet>
             <v-sheet
