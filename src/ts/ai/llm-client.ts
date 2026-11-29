@@ -1,6 +1,6 @@
 import type {
     LlmMessage
-} from '@/ts/types/professor-mode';
+} from '@/ts/types/ai';
 
 export const isLlmMockEnabled = (): boolean => {
     if ( import.meta.env.VITE_MOCK_AI === 'true' || import.meta.env.VITE_BACKENDLESS === 'true' ) {
