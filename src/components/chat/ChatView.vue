@@ -13,7 +13,7 @@
     } from '@janishutz/oidc-login-sdk-browser';
 
     const props = defineProps<{
-        'chatId': number;
+        'chatId': number | null;
     }>();
     const canSend = ref( true );
     const compKey = ref( 0 );
