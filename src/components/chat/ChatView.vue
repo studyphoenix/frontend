@@ -15,7 +15,7 @@
     const props = defineProps<{
         'chatId': number | null;
     }>();
-    defineEmits('del');
+    defineEmits(['del']);
 
     const canSend = ref( true );
     const compKey = ref( 0 );
