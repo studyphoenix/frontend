@@ -14,7 +14,7 @@ import {
 } from '@/ts/ai/llm-client';
 import {
     parseAndValidateTechTreeUpdate
-} from '@/ts/util/techtree-validator';
+} from '@/ts/util/techtree/update-validator';
 
 const FALLBACK_BRANCH_NAMES = [
     'Special Topics',

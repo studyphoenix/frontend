@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {
     parseAndValidateTechTreeUpdate
-} from '../techtree-validator.ts';
+} from '../techtree/update-validator.ts';
 import test from 'node:test';
 
 const existingSubtopics = [
