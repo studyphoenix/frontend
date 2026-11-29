@@ -20,7 +20,7 @@ import {
 } from '@janishutz/oidc-login-sdk-browser';
 import {
     toBulkCreatePayload
-} from '@/ts/util/techtree-validator';
+} from '@/ts/util/techtree/create-validator';
 
 const toAsciiName = ( raw: string, fallback: string ): string => {
     const cleaned = raw.replace( /[^\x20-\x7E]/g, '' ).trim();

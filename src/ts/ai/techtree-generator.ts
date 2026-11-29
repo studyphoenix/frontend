@@ -13,7 +13,7 @@ import {
 } from '@/ts/ai/llm-client';
 import {
     parseAndValidateTechTree
-} from '@/ts/util/techtree-validator';
+} from '@/ts/util/techtree/create-validator';
 
 export {
     isLlmMockEnabled as isMockAiEnabled
