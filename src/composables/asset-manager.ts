@@ -2,6 +2,10 @@ import {
     type Ref,
     ref
 } from 'vue';
+import {
+    isTextPreviewableMediaType,
+    normalizeMediaType
+} from '@/ts/util/media-types';
 import type {
     ModelAsset
 } from '@/ts/types/api';
@@ -159,8 +163,14 @@ export const getAssetDownloadUrl = ( assetId: number ): string => {
 };
 
 export const getIconForMediaType = ( mediaType: string ) => {
-    if ( iconMap[mediaType] ) {
-        return iconMap[mediaType];
+    const normalized = normalizeMediaType( mediaType );
+
+    if ( iconMap[normalized] ) {
+        return iconMap[normalized];
+    } else if ( normalized.startsWith( 'image/' ) ) {
+        return 'mdi-file-image';
+    } else if ( isTextPreviewableMediaType( normalized ) ) {
+        return 'mdi-file-code';
     } else {
         return 'mdi-file-question';
     }
@@ -174,13 +184,6 @@ const iconMap: Record<string, string> = {
     'application/vnd.oasis.opendocument.spreadsheet': 'mdi-file-delimited',
     'application/vnd.oasis.opendocument.presentation': 'mdi-presentation-play',
     'application/vnd.openxmlformats-officedocument.presentationml.presentation': 'mdi-presentation-play',
-    'image/gif': 'mdi-file-image',
-    'image/jpeg': 'mdi-file-image',
-    'image/jpg': 'mdi-file-image',
-    'image/png': 'mdi-file-image',
-    'application/json': 'mdi-file-code',
-    'text/markdown': 'mdi-file-code',
-    'text/css': 'mdi-file-code',
-    'text/javascript': 'mdi-file-code',
+    'text/csv': 'mdi-file-delimited',
     'text/plain': 'mdi-note-text'
 };

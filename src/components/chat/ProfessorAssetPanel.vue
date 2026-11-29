@@ -5,19 +5,28 @@
         ref,
         watch
     } from 'vue';
+    import {
+        isTextPreviewableMediaType,
+        normalizeMediaType
+    } from '@/ts/util/media-types';
     import type {
         ModelAsset
     } from '@/ts/types/api';
     import {
+        getAssetDownloadUrl
+    } from '@/composables/asset-manager';
+    import {
         request
     } from '@janishutz/oidc-login-sdk-browser';
 
+    const MAX_TEXT_PREVIEW_CHARS = 200000;
     const isBackendless = import.meta.env.VITE_BACKENDLESS === 'true';
     const props = defineProps<{
         'assets': ModelAsset[];
     }>();
     const selectedAssetId = ref<number | null>( null );
     const previewUrl = ref<string | null>( null );
+    const previewText = ref<string | null>( null );
     const loadingPreview = ref( false );
     const previewError = ref( false );
 
@@ -34,21 +43,8 @@
     const selectedAsset = computed( () => {
         return props.assets.find( a => a.id === selectedAssetId.value ) ?? null;
     } );
-
-    const getAssetDownloadUrl = ( assetId: number ): string => {
-        if ( isBackendless ) {
-            return '#';
-        }
-
-        const url = request.getBackendURL();
-
-        url.pathname = `/assets/download/${ assetId }`;
-
-        return url.toString();
-    };
-
-    const isPdf = ( mediaType: string ): boolean => mediaType.toLowerCase() === 'application/pdf';
-    const isImage = ( mediaType: string ): boolean => mediaType.toLowerCase().startsWith( 'image/' );
+    const isPdf = ( mediaType: string ): boolean => normalizeMediaType( mediaType ) === 'application/pdf';
+    const isImage = ( mediaType: string ): boolean => normalizeMediaType( mediaType ).startsWith( 'image/' );
 
     const revokePreviewUrl = () => {
         if ( previewUrl.value ) {
@@ -63,9 +59,14 @@
         const seq = ++loadSeq;
 
         revokePreviewUrl();
+        previewText.value = null;
         previewError.value = false;
 
-        if ( !asset || isBackendless || ( !isPdf( asset.mediaType ) && !isImage( asset.mediaType ) ) ) {
+        if (
+            !asset
+            || isBackendless
+            || ( !isPdf( asset.mediaType ) && !isImage( asset.mediaType ) && !isTextPreviewableMediaType( asset.mediaType ) )
+        ) {
             loadingPreview.value = false;
 
             return;
@@ -82,6 +83,20 @@
 
             if ( !res.ok ) {
                 previewError.value = true;
+
+                return;
+            }
+
+            if ( isTextPreviewableMediaType( asset.mediaType ) ) {
+                const text = await res.text();
+
+                if ( seq !== loadSeq ) {
+                    return;
+                }
+
+                previewText.value = text.length > MAX_TEXT_PREVIEW_CHARS
+                    ? `${ text.slice( 0, MAX_TEXT_PREVIEW_CHARS ) }\n\n... (preview truncated; download file to view full contents)`
+                    : text;
 
                 return;
             }
@@ -109,6 +124,7 @@
     onBeforeUnmount( () => {
         loadSeq++;
         revokePreviewUrl();
+        previewText.value = null;
     } );
 </script>
 
@@ -203,6 +219,11 @@
                     >
                 </div>
 
+                <pre
+                    v-else-if="isTextPreviewableMediaType( selectedAsset.mediaType ) && previewText !== null"
+                    class="asset-text-preview flex-grow-1 overflow-auto pa-4 ma-0"
+                >{{ previewText }}</pre>
+
                 <div
                     v-else
                     class="d-flex flex-column align-center justify-center flex-grow-1 text-center pa-6 text-medium-emphasis"
@@ -256,5 +277,13 @@
         max-width: 100%;
         max-height: 100%;
         object-fit: contain;
+    }
+
+    .asset-text-preview {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 0.85rem;
+        line-height: 1.5;
+        white-space: pre-wrap;
+        word-break: break-word;
     }
 </style>
