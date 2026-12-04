@@ -15,7 +15,7 @@
     <v-container class="fill-height d-flex flex-column">
         <SideBar />
         <div class="d-flex flex-column align-center justify-center flex-grow-1 text-center">
-                        <h1 class="text-h4 font-weight-bold mb-3">
+            <h1 class="text-h4 font-weight-bold mb-3">
                 Welcome back, {{ store.username ? store.username : 'Unknown User' }}
             </h1>
             <p class="text-body-1 text-medium-emphasis mb-4">
