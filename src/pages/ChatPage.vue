@@ -46,6 +46,17 @@
 
         return getChatModeMeta( modeNum );
     } );
+    const containerClass = computed( () => {
+        if ( modeMeta.value.mode === 1 ) {
+            return 'align-stretch mode-container pa-6';
+        }
+
+        if ( modeMeta.value.mode === 2 ) {
+            return 'align-stretch mode-container px-6 pt-3 pb-3';
+        }
+
+        return 'align-center justify-center pa-6 text-center';
+    } );
 
     const loadChat = async ( id: number | null ) => {
         if ( !id || isBackendless ) {
@@ -80,8 +91,8 @@
 
 <template>
     <v-container
-        class="fill-height d-flex flex-column pa-6"
-        :class="modeMeta.mode === 1 ? 'align-stretch professor-container' : 'align-center justify-center text-center'"
+        class="fill-height d-flex flex-column"
+        :class="containerClass"
         fluid
     >
         <SideBar />
@@ -143,7 +154,7 @@
 </template>
 
 <style scoped lang="scss">
-    .professor-container {
+    .mode-container {
         height: 100dvh;
         flex-wrap: nowrap;
     }
