@@ -70,6 +70,11 @@ export const loadAssets = async () => {
 
     try {
         const res = await request.get( '/assets/search' );
+
+        if ( !res.ok ) {
+            throw new Error( 'ERR_' + res.status );
+        }
+
         const data = await res.json();
 
         assetsList.value = Array.isArray( data ) ? data : [];
@@ -102,7 +107,11 @@ export const doDeleteAsset = async () => {
         if ( isBackendless ) {
             assetsList.value = assetsList.value.filter( asset => asset.id !== deletedId );
         } else {
-            await request.deleteRequest( `/assets/delete/${ deletedId }` );
+            const res = await request.deleteRequest( `/assets/delete/${ deletedId }` );
+
+            if ( !res.ok ) {
+                throw new Error( 'ERR_' + res.status );
+            }
         }
 
         if ( selectedAssetId.value === deletedId ) {
