@@ -1,0 +1,40 @@
+.naive-list-page {
+    height: 100dvh;
+    flex-wrap: nowrap;
+}
+
+.list-shell {
+    width: 100%;
+    flex: 1 1 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    border-radius: 8px;
+    border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+    background-color: rgb(var(--v-theme-surface));
+    overflow: hidden;
+}
+
+.list-header {
+    min-height: 64px;
+    border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+}
+
+.list-content {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: auto;
+}
+
+.subtopic-list {
+    background: transparent;
+}
+
+.subtopic-row {
+    border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+}
+
+.prerequisite-tooltip {
+    min-width: 180px;
+    max-width: 300px;
+}
