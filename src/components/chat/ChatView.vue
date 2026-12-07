@@ -1,7 +1,7 @@
 <script setup lang="ts">
     import {
-        callLlm,
-        isLlmMockEnabled
+        callLlm
+        //isLlmMockEnabled
     } from '@/ts/ai/llm-client';
     import type {
         LlmMessage
@@ -51,7 +51,7 @@
                     'content': msg.userMessage
                 }
             llmMsgs.push(m);
-            callLlm("", LlmMsgs);
+            callLlm("", llmMsgs);
             userMessage.value = '';
             compKey.value++;
         }
