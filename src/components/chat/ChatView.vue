@@ -1,7 +1,7 @@
 <script setup lang="ts">
     import {
         callLlm
-        //isLlmMockEnabled
+        // isLlmMockEnabled
     } from '@/ts/ai/llm-client';
     import type {
         LlmMessage
@@ -47,11 +47,12 @@
             msg.id = await createMessage( props.chatId, msg.modelMessage, userMessage.value );
             msgs.value.push( msg );
             const m: LlmMessage = {
-                    'role': 'user',
-                    'content': msg.userMessage
-                }
-            llmMsgs.push(m);
-            callLlm("", llmMsgs.value);
+                'role': 'user',
+                'content': msg.userMessage
+            };
+
+            llmMsgs.value.push( m );
+            callLlm( '', llmMsgs.value );
             userMessage.value = '';
             compKey.value++;
         }
@@ -82,17 +83,19 @@ Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deseru
             }
             */
         ] );
-    const llmMsgs: Ref<LlmMessage[]> = ref ( [] );
+    const llmMsgs: Ref<LlmMessage[]> = ref( [] );
 
     const loadMsgs = async ( chatId: number ) => {
         try {
             msgs.value = ( await ( await request.get( `/chats/get/${ chatId }` ) ).json() ).chatMessages;
-            for (let t of msgs.value) {
+
+            for ( let t of msgs.value ) {
                 const m: LlmMessage = {
                     'role': 'user',
                     'content': t.userMessage
-                }
-                llmMsgs.value.push(m);
+                };
+
+                llmMsgs.value.push( m );
             }
         } catch ( e ) {
             console.error( e );
@@ -132,7 +135,7 @@ Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deseru
 
         if ( m ) {
             msgs.value.splice( msgs.value.indexOf( m ), 1 );
-            llmMsgs.value.splice( msgs.value.indexOf( m ), 1);
+            llmMsgs.value.splice( msgs.value.indexOf( m ), 1 );
             compKey.value++;
         } else {
             alert( 'Failed to delete message. Message could not be found' );
