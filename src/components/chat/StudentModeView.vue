@@ -149,9 +149,7 @@
                 const res = await request.get( `/subjects/get/${ activeSubjectId.value }` );
 
                 if ( res.ok ) {
-                    const data = await res.json() as ModelSubject;
-
-                    subject.value = data;
+                    subject.value = await res.json() as ModelSubject;
                     assets.value = Array.isArray( data.assets ) ? data.assets : [];
                 }
             } catch { /* optional context */ }
