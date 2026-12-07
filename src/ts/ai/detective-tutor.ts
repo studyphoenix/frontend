@@ -1,134 +1,181 @@
-import {
-    DETECTIVE_SYSTEM_PROMPT,
-    buildDetectiveUserPrompt,
-    type DetectivePromptInput
+import type {
+    DetectiveHistoryTurn,
+    DetectiveReplyKind,
+    DetectiveTextLength
 } from '@/ts/prompts/detective';
-import {
-    isMockAiEnabled
-} from '@/ts/ai/techtree-generator';
 
-const extractText = ( data: unknown ): string => {
-    if ( !data || typeof data !== 'object' ) {
-        throw new Error( 'Empty response from AI service.' );
+export interface DetectiveAssetContext {
+    'name': string;
+    'mediaType': string;
+    'isFocused': boolean;
+}
+
+export interface DetectiveTutorRequest {
+    'taskPrompt': string;
+    'userInput': string;
+    'kind': DetectiveReplyKind;
+    'clueNumber': number;
+    'textLength': DetectiveTextLength;
+    'onlyFromSource': boolean;
+    'assets': DetectiveAssetContext[];
+    'history': DetectiveHistoryTurn[];
+}
+
+export const isDetectiveMockEnabled = (): boolean => {
+    if ( import.meta.env.VITE_MOCK_AI === 'true' || import.meta.env.VITE_BACKENDLESS === 'true' ) {
+        return true;
     }
 
-    const record = data as Record<string, unknown>;
+    const hasProxyUrl = Boolean( import.meta.env.VITE_AI_API_URL );
+    const hasAnthropicKey = Boolean( import.meta.env.VITE_ANTHROPIC_API_KEY );
 
-    if ( typeof record.text === 'string' ) {
-        return record.text;
-    }
-
-    if ( Array.isArray( record.content ) ) {
-        const block = record.content.find(
-            item => item && typeof item === 'object' && ( item as Record<string, unknown> ).type === 'text'
-        ) as Record<string, unknown> | undefined;
-
-        if ( block && typeof block.text === 'string' ) {
-            return block.text;
-        }
-    }
-
-    if ( Array.isArray( record.choices ) && record.choices[0] && typeof record.choices[0] === 'object' ) {
-        const msg = ( record.choices[0] as Record<string, unknown> ).message;
-
-        if ( msg && typeof msg === 'object' && typeof ( msg as Record<string, unknown> ).content === 'string' ) {
-            return ( msg as Record<string, unknown> ).content as string;
-        }
-    }
-
-    throw new Error( 'AI response did not contain text.' );
+    return !hasProxyUrl && !hasAnthropicKey;
 };
 
-const callLlm = async ( systemPrompt: string, userPrompt: string ): Promise<string> => {
+const buildDetectiveSystemPrompt = ( req: DetectiveTutorRequest ): string => {
+    const assetSummary = req.assets.length > 0
+        ? req.assets.map( a => `${ a.name } (${ a.mediaType }${ a.isFocused ? ', focused' : '' })` ).join( ', ' )
+        : 'None';
+    const sourceRule = req.onlyFromSource
+        ? 'Strictly rely only on the provided materials and prior chat context; do not invent outside facts.'
+        : 'Use provided materials first and explain concepts clearly when helpful.';
+    const lengthRule = req.textLength === 'short'
+        ? 'Keep the response concise (1-2 short paragraphs).'
+        : req.textLength === 'long'
+            ? 'Provide a thorough, well-structured investigation response.'
+            : 'Keep the response balanced and clear (2 concise paragraphs).';
+
+    return [
+        'You are the Detective Mode tutor in StudyPhoenix.',
+        'Guide the student step by step like a detective investigating a case rather than dumping the full answer immediately.',
+        `Case / Task: ${ req.taskPrompt || 'Detective Investigation' }.`,
+        `Available materials: ${ assetSummary }.`,
+        `Current reply mode: ${ req.kind } (clue #${ req.clueNumber }).`,
+        sourceRule,
+        lengthRule
+    ].join( '\n' );
+};
+
+const formatByLength = ( shortText: string, mediumText: string, longText: string, len: DetectiveTextLength ): string => {
+    if ( len === 'short' ) {
+        return shortText;
+    }
+
+    if ( len === 'long' ) {
+        return longText;
+    }
+
+    return mediumText;
+};
+
+const createMockDetectiveReply = ( req: DetectiveTutorRequest ): string => {
+    const focusAsset = req.assets.find( a => a.isFocused ) ?? req.assets[0];
+    const sourceNote = focusAsset
+        ? `Check "${ focusAsset.name }" for a relevant clue.`
+        : req.onlyFromSource
+            ? 'No source material is attached right now, so stick to what we have established.'
+            : 'Look closely at the given premises and conditions.';
+
+    if ( req.kind === 'hint' ) {
+        return formatByLength(
+            `Clue #${ req.clueNumber }: ${ sourceNote } What pattern stands out first?`,
+            `Clue #${ req.clueNumber } on "${ req.taskPrompt || 'the case' }": ${ sourceNote } Test one small assumption before jumping ahead.`,
+            `Clue #${ req.clueNumber } for "${ req.taskPrompt || 'the case' }": ${ sourceNote }\n\nBreak the problem into smaller evidence pieces, verify which condition constrains the next step, and tell me what hypothesis you form from it.`,
+            req.textLength
+        );
+    }
+
+    if ( req.kind === 'check' ) {
+        return formatByLength(
+            `Hypothesis check: "${ req.userInput }" — which evidence supports this claim?`,
+            `Let's test your hypothesis: "${ req.userInput }". Identify the exact step or rule that proves or challenges it, then state your next conclusion.`,
+            `Hypothesis evaluation for "${ req.userInput }":\n\n1. Check what evidence directly supports this step.\n2. Watch out for unstated assumptions or edge cases.\n3. Share how you would verify it or ask for Clue #${ Math.max( 1, req.clueNumber ) } if you get stuck.`,
+            req.textLength
+        );
+    }
+
+    return formatByLength(
+        `Regarding "${ req.userInput }": ${ sourceNote } What do you suspect happens next?`,
+        `Investigating "${ req.userInput }": ${ sourceNote } What clue or relationship do you notice first, and how would you test it?`,
+        `Investigating "${ req.userInput }" in "${ req.taskPrompt || 'Detective Mode' }":\n\n${ sourceNote }\n\nInstead of giving away the final answer right away, tell me what you already observe and what single question would narrow down the next step.`,
+        req.textLength
+    );
+};
+
+const callRemoteDetectiveApi = async (
+    systemPrompt: string,
+    messages: DetectiveHistoryTurn[]
+): Promise<string> => {
     const proxyUrl = import.meta.env.VITE_AI_API_URL as string | undefined;
+    const apiKey = import.meta.env.VITE_ANTHROPIC_API_KEY as string | undefined;
 
     if ( proxyUrl ) {
         const res = await fetch( proxyUrl, {
             'method': 'POST',
-            'credentials': 'include',
             'headers': {
-                'Content-Type': 'application/json'
+                'Content-Type': 'application/json',
+                ...( apiKey ? { 'x-api-key': apiKey } : {} )
             },
             'body': JSON.stringify( {
                 'system': systemPrompt,
-                'prompt': userPrompt
+                'messages': messages
             } )
         } );
 
         if ( !res.ok ) {
-            throw new Error( `AI proxy request failed (${ res.status }).` );
+            throw new Error( `AI proxy request failed (${ res.status })` );
         }
 
-        return extractText( await res.json() );
+        const data = await res.json() as { 'reply'?: string; 'content'?: Array<{ 'text'?: string }> };
+        const text = data.reply ?? data.content?.[0]?.text;
+
+        if ( !text ) {
+            throw new Error( 'Empty AI response from proxy' );
+        }
+
+        return text;
     }
 
-    const apiKey = import.meta.env.VITE_ANTHROPIC_API_KEY as string | undefined;
-
-    if ( !apiKey ) {
-        throw new Error( 'No AI endpoint or API key configured.' );
-    }
-
-    const model = ( import.meta.env.VITE_ANTHROPIC_MODEL as string | undefined ) || 'claude-sonnet-4-5-20250929';
     const res = await fetch( 'https://api.anthropic.com/v1/messages', {
         'method': 'POST',
         'headers': {
             'Content-Type': 'application/json',
-            'x-api-key': apiKey,
+            'x-api-key': apiKey!,
             'anthropic-version': '2023-06-01',
             'anthropic-dangerous-direct-browser-access': 'true'
         },
         'body': JSON.stringify( {
-            model,
-            'max_tokens': 512,
+            'model': 'claude-sonnet-4-20250514',
+            'max_tokens': 1024,
             'system': systemPrompt,
-            'messages': [ {
-                'role': 'user',
-                'content': userPrompt
-            } ]
+            'messages': messages
         } )
     } );
 
     if ( !res.ok ) {
-        throw new Error( `Anthropic API request failed (${ res.status }).` );
+        throw new Error( `Anthropic request failed (${ res.status })` );
     }
 
-    return extractText( await res.json() );
+    const data = await res.json() as { 'content'?: Array<{ 'text'?: string }> };
+    const text = data.content?.[0]?.text;
+
+    if ( !text ) {
+        throw new Error( 'Empty response from Anthropic API' );
+    }
+
+    return text;
 };
 
-const getMockDetectiveReply = ( input: DetectivePromptInput ): string => {
-    const shortTask = input.taskPrompt.trim().slice( 0, 70 ) || 'this problem';
-    const focusedAsset = input.assets?.find( asset => asset.isFocused ) ?? input.assets?.[0];
-    const sourceHint = focusedAsset
-        ? ` Check "${ focusedAsset.name }" first`
-        : '';
-
-    if ( input.onlyFromSource && !focusedAsset ) {
-        return 'No source asset is attached right now, and "only from source" is enabled. Select an asset on the right first so we can check what is in the source.';
+export const askDetectiveTutor = async ( req: DetectiveTutorRequest ): Promise<string> => {
+    if ( isDetectiveMockEnabled() ) {
+        return createMockDetectiveReply( req );
     }
 
-    let baseReply: string;
+    const systemPrompt = buildDetectiveSystemPrompt( req );
+    const messages: DetectiveHistoryTurn[] = [
+        ...req.history,
+        { 'role': 'user', 'content': req.userInput }
+    ];
 
-    if ( input.kind === 'hint' ) {
-        baseReply = `Clue #${ input.clueNumber } for "${ shortTask }":${ sourceHint } Which given definitions or conditions fit right here, and what is the smallest step you can test next?`;
-    } else if ( input.kind === 'check' ) {
-        baseReply = `Looking at "${ input.userInput.trim() }":${ sourceHint } Which assumption does that step rely on, and could there be a case where it does not apply?`;
-    } else {
-        baseReply = `Interesting angle with "${ input.userInput.trim() }".${ sourceHint } Why do you think it connects to "${ shortTask }", and what evidence supports your idea?`;
-    }
-
-    if ( input.textLength === 'long' ) {
-        return `${ baseReply } Break the problem into: (1) what is known, (2) which rule or formula links it to the goal, and (3) what your own next step would be.`;
-    }
-
-    return baseReply;
-};
-
-export const askDetectiveTutor = async ( input: DetectivePromptInput ): Promise<string> => {
-    if ( isMockAiEnabled() ) {
-        return getMockDetectiveReply( input );
-    }
-
-    const userPrompt = buildDetectiveUserPrompt( input );
-
-    return await callLlm( DETECTIVE_SYSTEM_PROMPT, userPrompt );
+    return callRemoteDetectiveApi( systemPrompt, messages );
 };

@@ -36,6 +36,7 @@ export const useDetectiveChat = (
     selectedAsset: Ref<ModelAsset | null>,
     activeAssets?: Ref<ModelAsset[]>
 ) => {
+    const isBackendless = import.meta.env.VITE_BACKENDLESS === 'true';
     const userInput = ref( '' );
     const isSending = ref( false );
     const errorMessage = ref<string | null>( null );
@@ -58,7 +59,7 @@ export const useDetectiveChat = (
     };
 
     watch( chatId, async id => {
-        if ( !id ) {
+        if ( !id || isBackendless ) {
             messages.value = [];
 
             return;
@@ -100,6 +101,37 @@ export const useDetectiveChat = (
         } ) );
     };
 
+    const syncWithBackend = async (
+        userMessage: string,
+        modelMessage: string
+    ): Promise<{ 'chatId': number | null; 'messageId': number | null }> => {
+        let activeId = chatId.value;
+
+        if ( isBackendless ) {
+            return { 'chatId': activeId, 'messageId': null };
+        }
+
+        try {
+            if ( !activeId ) {
+                activeId = await createDetectiveChat( chatName.value );
+
+                if ( activeId ) {
+                    chatId.value = activeId;
+                }
+            }
+
+            if ( activeId && userMessage.length >= 3 ) {
+                const persistedId = await persistChatMessage( activeId, userMessage, modelMessage );
+
+                return { 'chatId': activeId, 'messageId': persistedId };
+            }
+        } catch {
+            // Backend optional: lokal weitermachen, wenn :8080 nicht erreichbar ist oder CORS blockiert
+        }
+
+        return { 'chatId': activeId, 'messageId': null };
+    };
+
     const dispatchPrompt = async ( text: string, kind: DetectiveReplyKind ) => {
         const trimmed = text.trim();
 
@@ -115,10 +147,11 @@ export const useDetectiveChat = (
         }
 
         const now = new Date().toISOString();
+        const tempId = Date.now();
         const idx = messages.value.length;
 
         messages.value.push( {
-            'id': Date.now(),
+            'id': tempId,
             'chatId': chatId.value ?? 0,
             'userMessage': trimmed,
             'modelMessage': '...',
@@ -138,31 +171,14 @@ export const useDetectiveChat = (
                 'assets': getAssets(),
                 'history': getHistory()
             } );
-
-            let activeId = chatId.value;
-
-            try {
-                if ( !activeId ) {
-                    activeId = await createDetectiveChat( chatName.value );
-
-                    if ( activeId ) {
-                        chatId.value = activeId;
-                    }
-                }
-
-                if ( activeId && trimmed.length >= 3 ) {
-                    await persistChatMessage( activeId, trimmed, reply );
-                }
-            } catch {
-                // Backend optional: lokal weitermachen, wenn :8080 nicht erreichbar ist
-            }
-
+            const synced = await syncWithBackend( trimmed, reply );
             const current = messages.value[idx];
 
             if ( current ) {
                 messages.value[idx] = {
                     ...current,
-                    'chatId': activeId ?? current.chatId,
+                    'id': synced.messageId ?? current.id,
+                    'chatId': synced.chatId ?? current.chatId,
                     'modelMessage': reply,
                     'updatedAt': new Date().toISOString()
                 };
@@ -198,6 +214,17 @@ export const useDetectiveChat = (
 
         userInput.value = '';
         await dispatchPrompt( promptText, 'hint' );
+    };
+
+    const checkHypothesis = async () => {
+        const promptText = userInput.value.trim();
+
+        if ( !promptText || isSending.value ) {
+            return;
+        }
+
+        userInput.value = '';
+        await dispatchPrompt( promptText, 'check' );
     };
 
     return {
