@@ -1,9 +1,11 @@
 <script setup lang="ts">
     import {
         computed,
+        ref,
         watch
     } from 'vue';
     import SideBar from '@/components/SideBar.vue';
+    import SubtopicDetailPopup from '@/components/techtree/SubtopicDetailPopup.vue';
     import {
         useStateStore
     } from '@/stores/statestore';
@@ -24,6 +26,8 @@
         error,
         fetchTechTree
     } = useTechTree();
+    const selectedSubtopic = ref<ModelSubtopic | null>( null );
+    const popupOpen = ref( false );
     const selectedSubjectItem = computed( () => {
         return stateStore.subjects.find( subject => subject.id === stateStore.selectedSubject ) ?? null;
     } );
@@ -73,6 +77,12 @@
             } ];
         } );
     } );
+
+    const openSubtopic = ( subtopic: ModelSubtopic ) => {
+        selectedSubtopic.value = subtopic;
+        stateStore.selectedSubtopic = subtopic.id;
+        popupOpen.value = true;
+    };
 
     const loadSelectedSubject = async ( subjectId: number ) => {
         if ( !Number.isFinite( subjectId ) || subjectId <= 0 ) {
@@ -166,6 +176,7 @@
                                 v-bind="props"
                                 class="subtopic-row mb-2"
                                 rounded="lg"
+                                @click="openSubtopic( item.subtopic )"
                             >
                                 <div class="d-flex flex-column ga-2 py-1">
                                     <div class="d-flex align-center justify-space-between ga-4">
@@ -225,6 +236,12 @@
                 </v-list>
             </main>
         </div>
+
+        <SubtopicDetailPopup
+            v-model="popupOpen"
+            :subject-id="stateStore.selectedSubject"
+            :subtopic="selectedSubtopic"
+        />
     </v-container>
 </template>
 
