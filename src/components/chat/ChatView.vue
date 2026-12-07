@@ -51,7 +51,7 @@
                     'content': msg.userMessage
                 }
             llmMsgs.push(m);
-            callLlm("", llmMsgs);
+            callLlm("", llmMsgs.value);
             userMessage.value = '';
             compKey.value++;
         }
