@@ -1,4 +1,11 @@
 <script setup lang="ts">
+    import {
+        callLlm,
+        isLlmMockEnabled
+    } from '@/ts/ai/llm-client';
+    import type {
+        LlmMessage
+    } from '@/ts/types/ai';
     import type {
         ModelAddChatMessageRequest,
         ModelChatMessage
