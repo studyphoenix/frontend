@@ -47,8 +47,8 @@
             msg.id = await createMessage( props.chatId, msg.modelMessage, userMessage.value );
             msgs.value.push( msg );
             const m: LlmMessage = {
-                    'role': 'user';
-                    'content': msg.userMessage;
+                    'role': 'user',
+                    'content': msg.userMessage
                 }
             llmMsgs.push(m);
             callLlm("", LlmMsgs);
@@ -89,8 +89,8 @@ Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deseru
             msgs.value = ( await ( await request.get( `/chats/get/${ chatId }` ) ).json() ).chatMessages;
             for (let t of msgs) {
                 const m: LlmMessage = {
-                    'role': 'user';
-                    'content': t.userMessage;
+                    'role': 'user',
+                    'content': t.userMessage
                 }
                 llmMsgs.value.push(m);
             }
