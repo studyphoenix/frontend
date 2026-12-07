@@ -137,7 +137,7 @@ export const evaluateFlashcardAnswer = async (
     if ( trimmed.length < 3 ) {
         return {
             'correct': false,
-            'feedback': 'Please enter a fuller explanation before checking your answer.'
+            'feedback': 'Please enter a more complete explanation before checking your answer.'
         };
     }
 
