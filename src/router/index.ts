@@ -43,6 +43,15 @@ const router = createRouter( {
             }
         },
         {
+            'path': '/settings',
+            'name': 'settings',
+            'component': () => import( '@/pages/SettingsPage.vue' ),
+            'meta': {
+                'title': 'Settings',
+                'auth': true
+            }
+        },
+        {
             'path': '/techtree',
             'name': 'techtree',
             'component': () => import( '@/pages/TechTreePage.vue' ),
