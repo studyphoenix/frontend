@@ -46,6 +46,12 @@
 
             msg.id = await createMessage( props.chatId, msg.modelMessage, userMessage.value );
             msgs.value.push( msg );
+            const m: LlmMessage = {
+                    'role': 'user';
+                    'content': msg.userMessage;
+                }
+            llmMsgs.push(m);
+            callLlm("", LlmMsgs);
             userMessage.value = '';
             compKey.value++;
         }
@@ -76,10 +82,18 @@ Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deseru
             }
             */
         ] );
+    const llmMsgs: Ref<LlmMessage[]> = ref ( [] );
 
     const loadMsgs = async ( chatId: number ) => {
         try {
             msgs.value = ( await ( await request.get( `/chats/get/${ chatId }` ) ).json() ).chatMessages;
+            for (let t of msgs) {
+                const m: LlmMessage = {
+                    'role': 'user';
+                    'content': t.userMessage;
+                }
+                llmMsgs.value.push(m);
+            }
         } catch ( e ) {
             console.error( e );
             alert( 'Failed to load messages' ); // This needs to use some more elaborate component that probably exists already
@@ -118,6 +132,7 @@ Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deseru
 
         if ( m ) {
             msgs.value.splice( msgs.value.indexOf( m ), 1 );
+            llmMsgs.value.splice( msgs.value.indexOf( m ), 1);
             compKey.value++;
         } else {
             alert( 'Failed to delete message. Message could not be found' );
