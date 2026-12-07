@@ -100,7 +100,7 @@
             <div
                 v-for="asset in assetsList"
                 :key="asset.id"
-                class="bg-surface-variant asset-card"
+                class="asset-card"
                 :class="{
                     'selected': selectedAssetId === asset.id,
                     'disabled': isAssetDisabled( asset.id )
@@ -122,7 +122,7 @@
                 </div>
             </div>
             <div
-                class="bg-surface-variant asset-card"
+                class="asset-card add"
                 title="Upload new asset"
                 @click="openCreateAssetDialog"
             >
@@ -154,5 +154,5 @@
 </template>
 
 <style lang="scss" scoped>
-    @use "@/styles/components/asset-manager/main.scss";
+    @use "@/styles/components/asset-manager.scss";
 </style>
