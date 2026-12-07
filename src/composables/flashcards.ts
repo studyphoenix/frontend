@@ -2,8 +2,7 @@ import type {
     ControllerBatchUpdateScoreRequest,
     ControllerCreatedResponse,
     ModelFlashcard,
-    ModelSubtopic,
-    ModelUpdateFlashcardRequest
+    ModelSubtopic
 } from '@/ts/types/api';
 import {
     clampImportanceScore,
@@ -25,10 +24,6 @@ import {
 export interface SubtopicFlashcard extends ModelFlashcard {
     'subtopicId': number;
     'subtopicName': string;
-}
-
-interface SubtopicWithFlashcards extends ModelSubtopic {
-    'flashcards'?: ModelFlashcard[];
 }
 
 const BACKENDLESS_SEED_SCORES = [
@@ -104,24 +99,10 @@ export const useFlashcards = () => {
         loading.value = true;
 
         try {
-            if ( subtopicId && subtopicId > 0 ) {
-                const subRes = await request.get( `/subtopics/get/${ subtopicId }` );
-
-                if ( subRes.ok ) {
-                    const subCards = asFlashcards( ( await subRes.json() as SubtopicWithFlashcards ).flashcards );
-
-                    if ( subCards.length > 0 ) {
-                        flashcards.value = subCards.map( card => ( {
-                            ...card,
-                            'score': normalizeImportanceScore( card.score )
-                        } ) );
-
-                        return flashcards.value;
-                    }
-                }
-            }
-
-            const res = await request.get( '/flashcards/search' );
+            const url = subtopicId && subtopicId > 0
+                ? `/flashcards/search?subtopic=${ subtopicId }`
+                : '/flashcards/search';
+            const res = await request.get( url );
 
             if ( !res.ok ) {
                 throw new Error( `Failed to load flashcards (${ res.status })` );
@@ -194,15 +175,13 @@ export const useFlashcards = () => {
             }
 
             const results = await Promise.all( subtopicsList.map( async st => {
-                const subRes = await request.get( `/subtopics/get/${ st.id }` );
+                const res = await request.get( `/flashcards/search?subtopic=${ st.id }` );
 
-                if ( !subRes.ok ) {
+                if ( !res.ok ) {
                     return [];
                 }
 
-                const detail = await subRes.json() as SubtopicWithFlashcards;
-
-                return asFlashcards( detail.flashcards ).map( card => ( {
+                return asFlashcards( await res.json() ).map( card => ( {
                     ...card,
                     'score': normalizeImportanceScore( card.score ),
                     'subtopicId': st.id,
@@ -374,18 +353,13 @@ export const useFlashcards = () => {
             return;
         }
 
-        await Promise.all( Object.entries( batchRequest ).map( async ( [
-            rawId,
-            score
-        ] ) => {
-            const payload: ModelUpdateFlashcardRequest = {
-                score
-            };
+        if ( Object.keys( batchRequest ).length === 0 ) {
+            return;
+        }
 
-            try {
-                await request.patch( `/flashcards/update/${ rawId }`, JSON.stringify( payload ) );
-            } catch { /* non-blocking */ }
-        } ) );
+        try {
+            await request.post( '/flashcards/scores', JSON.stringify( batchRequest ) );
+        } catch { /* non-blocking */ }
     };
 
     const markFlashcardCompleted = async (

@@ -1,287 +1,72 @@
 <script setup lang="ts">
-    import type {
-        ModelAsset,
-        ModelFlashcard,
-        ModelSubject,
-        ModelSubtopic
-    } from '@/ts/types/api';
-    import {
-        clampImportanceScore,
-        computeNextImportanceScores,
-        normalizeImportanceScore,
-        solveFlashcardsIlp
-    } from '@/ts/util/flashcard-ilp';
     import {
         computed,
-        ref,
         watch
     } from 'vue';
     import ChatView from '@/components/chat/ChatView.vue';
-    import type {
-        SubtopicFlashcard
-    } from '@/composables/flashcards';
-    import {
-        evaluateFlashcardAnswer
-    } from '@/ts/ai/flashcard-generator';
-    import {
-        request
-    } from '@janishutz/oidc-login-sdk-browser';
-    import {
-        useFlashcards
-    } from '@/composables/flashcards';
     import {
         useRoute
     } from 'vue-router';
     import {
         useStateStore
     } from '@/stores/statestore';
+    import {
+        useStudentMode
+    } from '@/composables/student-mode';
 
-    interface ActiveDeckCard extends ModelFlashcard {
-        'subtopicId'?: number;
-        'subtopicName'?: string;
-    }
-
-    const ILP_BATCH_SIZE = 4;
-    const ILP_LAMBDA_CAP = 0.25;
     const props = defineProps<{
         'chatId': number | null;
         'chatName': string;
     }>();
-    const isBackendless = import.meta.env.VITE_BACKENDLESS === 'true';
     const route = useRoute();
     const stateStore = useStateStore();
+
+    const resolvePositiveId = ( queryVal: unknown, fallback: number ): number | null => {
+        const fromQuery = Number( queryVal );
+
+        if ( Number.isFinite( fromQuery ) && fromQuery > 0 ) {
+            return fromQuery;
+        }
+
+        return fallback > 0 ? fallback : null;
+    };
+
+    const isSubjectScope = computed( () => route.query.scope === 'subject' );
+    const activeSubjectId = computed( () => resolvePositiveId( route.query.subjectId, stateStore.selectedSubject ) );
+    const activeSubtopicId = computed( () => {
+        return isSubjectScope.value ? null : resolvePositiveId( route.query.subtopicId, stateStore.selectedSubtopic );
+    } );
     const {
-        flashcards,
-        subjectPot,
         loading,
         generating,
         error,
-        loadFlashcards,
-        loadSubjectFlashcardPot,
-        generateAndSaveFlashcards,
-        updateFlashcardScores,
-        markFlashcardCompleted
-    } = useFlashcards();
-    const isSubjectScope = computed( () => route.query.scope === 'subject' );
-    const activeSubjectId = computed<number | null>( () => {
-        const fromQuery = Number( route.query.subjectId );
-
-        if ( Number.isFinite( fromQuery ) && fromQuery > 0 ) {
-            return fromQuery;
-        }
-
-        return stateStore.selectedSubject > 0 ? stateStore.selectedSubject : null;
+        userAnswer,
+        lastAttempt,
+        isStickyChatOpen,
+        checking,
+        feedbackBanner,
+        topicTitle,
+        deckCards,
+        completedCount,
+        correctCount,
+        isCompleted,
+        currentCard,
+        currentIndex,
+        deckProgress,
+        progressColor,
+        initSession,
+        advanceToNextCard,
+        handleCheckAnswer,
+        openStickyChatForHelp,
+        handleGenerateMore,
+        startNextRound
+    } = useStudentMode( {
+        'chatId': () => props.chatId,
+        'chatName': () => props.chatName,
+        'subjectId': () => activeSubjectId.value,
+        'subtopicId': () => activeSubtopicId.value,
+        'isSubjectScope': () => isSubjectScope.value
     } );
-    const activeSubtopicId = computed<number | null>( () => {
-        if ( isSubjectScope.value ) {
-            return null;
-        }
-
-        const fromQuery = Number( route.query.subtopicId );
-
-        if ( Number.isFinite( fromQuery ) && fromQuery > 0 ) {
-            return fromQuery;
-        }
-
-        return stateStore.selectedSubtopic > 0 ? stateStore.selectedSubtopic : null;
-    } );
-    const subtopic = ref<ModelSubtopic | null>( null );
-    const subject = ref<ModelSubject | null>( null );
-    const assets = ref<ModelAsset[]>( [] );
-    const activeBatch = ref<ActiveDeckCard[]>( [] );
-    const roundOutcomes = ref<Record<number, boolean>>( {} );
-    const roundStartScores = ref<Record<number, number>>( {} );
-    const currentIndex = ref( 0 );
-    const userAnswer = ref( '' );
-    const lastAttempt = ref( '' );
-    const isStickyChatOpen = ref( false );
-    const checking = ref( false );
-    const feedbackBanner = ref<{
-        'type': 'success' | 'error';
-        'text': string;
-    } | null>( null );
-    const topicTitle = computed( () => {
-        if ( isSubjectScope.value ) {
-            return subject.value?.name || props.chatName || 'Subject Flashcards';
-        }
-
-        return subtopic.value?.name || props.chatName || 'Study Topic';
-    } );
-    const deckCards = computed<ActiveDeckCard[]>( () => {
-        return isSubjectScope.value ? activeBatch.value : flashcards.value;
-    } );
-    const completedCount = computed( () => Math.min( currentIndex.value, deckCards.value.length ) );
-    const correctCount = computed( () => {
-        return deckCards.value.filter( card => roundOutcomes.value[card.id] === true ).length;
-    } );
-    const isCompleted = computed( () => deckCards.value.length > 0 && completedCount.value >= deckCards.value.length );
-    const currentCard = computed<ActiveDeckCard | null>( () => deckCards.value[currentIndex.value] ?? null );
-    const deckProgress = computed( () => {
-        if ( deckCards.value.length === 0 ) {
-            return 0;
-        }
-
-        return Math.round( ( completedCount.value / deckCards.value.length ) * 100 );
-    } );
-    const progressColor = computed( () => {
-        if ( deckProgress.value >= 100 ) {
-            return 'success';
-        }
-
-        if ( deckProgress.value > 0 ) {
-            return 'primary';
-        }
-
-        return 'surface-variant';
-    } );
-
-    const loadTopicContext = async () => {
-        assets.value = [];
-        subtopic.value = null;
-        subject.value = null;
-
-        if ( isBackendless ) {
-            return;
-        }
-
-        if ( isSubjectScope.value && activeSubjectId.value ) {
-            try {
-                const res = await request.get( `/subjects/get/${ activeSubjectId.value }` );
-
-                if ( res.ok ) {
-                    subject.value = await res.json() as ModelSubject;
-                    assets.value = Array.isArray( data.assets ) ? data.assets : [];
-                }
-            } catch { /* optional context */ }
-
-            return;
-        }
-
-        if ( !activeSubtopicId.value ) {
-            return;
-        }
-
-        try {
-            const res = await request.get( `/subtopics/get/${ activeSubtopicId.value }` );
-
-            if ( res.ok ) {
-                const data = await res.json() as ModelSubtopic;
-
-                subtopic.value = data;
-                assets.value = Array.isArray( data.assets ) ? data.assets : [];
-            }
-        } catch { /* optional context */ }
-    };
-
-    const resetRoundUiState = () => {
-        currentIndex.value = 0;
-        userAnswer.value = '';
-        lastAttempt.value = '';
-        isStickyChatOpen.value = false;
-        feedbackBanner.value = null;
-        roundOutcomes.value = {};
-    };
-
-    const selectNextIlpBatch = ( pot: SubtopicFlashcard[] ) => {
-        resetRoundUiState();
-
-        if ( pot.length === 0 ) {
-            activeBatch.value = [];
-
-            return;
-        }
-
-        const subtopicOf: Record<number, number> = {};
-        const importance: Record<number, number> = {};
-        const subtopicSet = new Set<number>();
-        const cardById = new Map<number, SubtopicFlashcard>();
-
-        for ( const card of pot ) {
-            const normalized = normalizeImportanceScore( card.score );
-
-            subtopicOf[card.id] = card.subtopicId;
-            importance[card.id] = normalized;
-            subtopicSet.add( card.subtopicId );
-            cardById.set( card.id, {
-                ...card,
-                'score': normalized
-            } );
-        }
-
-        roundStartScores.value = {
-            ...importance
-        };
-
-        const result = solveFlashcardsIlp( {
-            'flashcards': pot.map( c => c.id ),
-            'subtopics': Array.from( subtopicSet ),
-            subtopicOf,
-            importance,
-            'batchSize': ILP_BATCH_SIZE,
-            'lambdaCap': ILP_LAMBDA_CAP
-        } );
-
-        activeBatch.value = result.selectedCardIds
-            .map( id => cardById.get( id ) )
-            .filter( ( card ): card is SubtopicFlashcard => card !== undefined )
-            .sort( ( a, b ) => b.score - a.score );
-    };
-
-    const finalizeIlpRound = async () => {
-        if ( !isSubjectScope.value || subjectPot.value.length === 0 ) {
-            return;
-        }
-
-        const allIds = subjectPot.value.map( c => c.id );
-        const selectedIds = activeBatch.value.map( c => c.id );
-        const beforeMap: Record<number, number> = {};
-
-        for ( const card of subjectPot.value ) {
-            beforeMap[card.id] = roundStartScores.value[card.id] ?? normalizeImportanceScore( card.score );
-        }
-
-        const updatedScores = computeNextImportanceScores( {
-            'flashcards': allIds,
-            'selectedCardIds': selectedIds,
-            'importance': beforeMap,
-            'answeredCorrectly': roundOutcomes.value
-        } );
-
-        await updateFlashcardScores( updatedScores, null, props.chatId );
-    };
-
-    const initSession = async () => {
-        resetRoundUiState();
-        await loadTopicContext();
-
-        if ( isSubjectScope.value && activeSubjectId.value ) {
-            const pot = await loadSubjectFlashcardPot( activeSubjectId.value );
-
-            selectNextIlpBatch( pot );
-
-            return;
-        }
-
-        const existing = await loadFlashcards( activeSubtopicId.value, props.chatId );
-
-        if ( existing.length === 0 ) {
-            await generateAndSaveFlashcards( {
-                'subtopicId': activeSubtopicId.value,
-                'chatId': props.chatId,
-                'topicName': topicTitle.value,
-                'assetNames': assets.value.map( a => a.name ),
-                'count': 4
-            } );
-        }
-
-        const startScores: Record<number, number> = {};
-
-        for ( const card of flashcards.value ) {
-            startScores[card.id] = normalizeImportanceScore( card.score );
-        }
-
-        roundStartScores.value = startScores;
-    };
 
     watch( [
         () => props.chatId,
@@ -293,121 +78,6 @@
     }, {
         'immediate': true
     } );
-
-    const recordAttemptOutcome = ( cardId: number, correct: boolean ) => {
-        if ( !( cardId in roundOutcomes.value ) ) {
-            roundOutcomes.value[cardId] = correct;
-        } else if ( !correct ) {
-            roundOutcomes.value[cardId] = false;
-        }
-    };
-
-    const advanceToNextCard = async () => {
-        const finishedCard = currentCard.value;
-
-        feedbackBanner.value = null;
-        isStickyChatOpen.value = false;
-        userAnswer.value = '';
-        lastAttempt.value = '';
-        currentIndex.value++;
-
-        if ( finishedCard ) {
-            await markFlashcardCompleted( finishedCard.id, activeSubtopicId.value, props.chatId );
-        }
-
-        if ( currentIndex.value >= deckCards.value.length ) {
-            if ( isSubjectScope.value ) {
-                await finalizeIlpRound();
-            } else {
-                const updated: Record<number, number> = {};
-
-                for ( const card of flashcards.value ) {
-                    const base = roundStartScores.value[card.id] ?? normalizeImportanceScore( card.score );
-
-                    updated[card.id] = roundOutcomes.value[card.id]
-                        ? clampImportanceScore( base - 0.25 )
-                        : clampImportanceScore( base + 0.30 );
-                }
-
-                await updateFlashcardScores( updated, activeSubtopicId.value, props.chatId );
-            }
-        }
-    };
-
-    const handleCheckAnswer = async () => {
-        const card = currentCard.value;
-
-        if ( !card || !userAnswer.value.trim() || checking.value ) {
-            return;
-        }
-
-        const attempt = userAnswer.value.trim();
-
-        checking.value = true;
-
-        try {
-            const result = await evaluateFlashcardAnswer( card, attempt );
-
-            recordAttemptOutcome( card.id, result.correct );
-
-            if ( result.correct ) {
-                feedbackBanner.value = {
-                    'type': 'success',
-                    'text': result.feedback
-                };
-                setTimeout( () => {
-                    void advanceToNextCard();
-                }, 800 );
-            } else {
-                lastAttempt.value = attempt;
-                feedbackBanner.value = {
-                    'type': 'error',
-                    'text': result.feedback
-                };
-                isStickyChatOpen.value = true;
-            }
-        } finally {
-            checking.value = false;
-        }
-    };
-
-    const openStickyChatForHelp = () => {
-        if ( !currentCard.value ) {
-            return;
-        }
-
-        recordAttemptOutcome( currentCard.value.id, false );
-        lastAttempt.value = userAnswer.value.trim();
-        feedbackBanner.value = null;
-        isStickyChatOpen.value = true;
-    };
-
-    const handleGenerateMore = async () => {
-        await generateAndSaveFlashcards( {
-            'subtopicId': activeSubtopicId.value,
-            'chatId': props.chatId,
-            'topicName': topicTitle.value,
-            'assetNames': assets.value.map( a => a.name ),
-            'count': 4
-        } );
-    };
-
-    const startNextRound = () => {
-        if ( isSubjectScope.value ) {
-            selectNextIlpBatch( subjectPot.value );
-
-            return;
-        }
-
-        const startScores: Record<number, number> = {};
-
-        for ( const card of flashcards.value ) {
-            startScores[card.id] = normalizeImportanceScore( card.score );
-        }
-
-        roundStartScores.value = startScores;
-        resetRoundUiState();
-    };
 </script>
 
 <template>
@@ -498,8 +168,8 @@
             <p class="text-body-2 mb-0">
                 {{
                     isSubjectScope
-                        ? `No flashcards available for this subject yet. Start a Student Mode chat
-on a subtopic first to generate flashcards.`
+                        ? 'No flashcards available for this subject yet. Start a Student Mode chat '
+                            + 'on a subtopic first to generate flashcards.'
                         : 'No flashcards available yet.'
                 }}
             </p>
