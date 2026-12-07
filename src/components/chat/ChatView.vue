@@ -87,7 +87,7 @@ Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deseru
     const loadMsgs = async ( chatId: number ) => {
         try {
             msgs.value = ( await ( await request.get( `/chats/get/${ chatId }` ) ).json() ).chatMessages;
-            for (let t of msgs) {
+            for (let t of msgs.value) {
                 const m: LlmMessage = {
                     'role': 'user',
                     'content': t.userMessage
