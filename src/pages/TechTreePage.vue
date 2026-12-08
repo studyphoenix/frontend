@@ -63,7 +63,7 @@
     const graph = computed( () => buildTechTreeGraph( subtopics.value ) );
     const flowInstance = ref<VueFlowStore | null>( null );
     const selectedSubtopic = ref<ModelSubtopic | null>( null );
-        // A/B test
+    // A/B test
     const studyTaskPromptOpen = ref( import.meta.env.VITE_ENABLE_AB_TEST === 'true' );
     const popupOpen = ref( false );
     const createSubjectDialogOpen = ref( false );
