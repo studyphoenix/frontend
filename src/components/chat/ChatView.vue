@@ -1,20 +1,21 @@
 <script setup lang="ts">
-    import {
-        callLlm
-        // isLlmMockEnabled
-    } from '@/ts/ai/llm-client';
     import type {
-        LlmMessage
-    } from '@/ts/types/ai';
-    import type {
+        ControllerCreatedResponse,
         ModelAddChatMessageRequest,
         ModelChatMessage
     } from '@/ts/types/api';
     import {
-        type Ref,
-        ref
+        callLlm,
+        isLlmMockEnabled
+    } from '@/ts/ai/llm-client';
+    import {
+        ref,
+        watch
     } from 'vue';
     import ChatRenderer from '@/components/chat/ChatRenderer.vue';
+    import type {
+        LlmMessage
+    } from '@/ts/types/ai';
     import {
         request
     } from '@janishutz/oidc-login-sdk-browser';
@@ -22,135 +23,179 @@
     const props = defineProps<{
         'chatId': number | null;
     }>();
+    const CHAT_SYSTEM_PROMPT = 'You are a helpful university study tutor in StudyPhoenix. Answer the student clearly and concisely, encouraging active understanding rather than just giving bare answers.';
+    const isBackendless = import.meta.env.VITE_BACKENDLESS === 'true';
     const canSend = ref( true );
     const compKey = ref( 0 );
     const userMessage = ref( '' );
+    const error = ref<string | null>( null );
+    const msgs = ref<ModelChatMessage[]>( [] );
 
-    const send = async () => {
-        if ( canSend.value ) {
-            let msg: ModelChatMessage
-                = {
-                    'chatId': 0, // need to actually pick the right value
-                    'id': 0,
-                    'userMessage': userMessage.value,
-                    'modelMessage': 'insertmodelmessagehere',
-                    'summary': '',
-                    'updatedAt': ''
-                };
+    const buildLlmHistory = ( history: ModelChatMessage[], prompt: string ): LlmMessage[] => {
+        const llmMessages: LlmMessage[] = [];
 
-            if ( props.chatId === null ) {
-                alert( 'Chat ID not defined' );
-
-                return;
-            }
-
-            msg.id = await createMessage( props.chatId, msg.modelMessage, userMessage.value );
-            msgs.value.push( msg );
-            const m: LlmMessage = {
-                'role': 'user',
-                'content': msg.userMessage
-            };
-
-            llmMsgs.value.push( m );
-            callLlm( '', llmMsgs.value );
-            userMessage.value = '';
-            compKey.value++;
-        }
-    };
-
-    const msgs: Ref<ModelChatMessage[]>
-        = ref( [
-        /*
-            {
-                'chatId': 0,
-                'id': 0,
-                'userMessage': 'Give me a summary of this one topic por favor',
-                'modelMessage': `Sure! here is a summary of ...
-Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
-Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
-Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.
-Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.`,
-                'summary': '',
-                'updatedAt': ''
-            },
-            {
-                'chatId': 0,
-                'id': 1,
-                'userMessage': 'What does ... mean?',
-                'modelMessage': '...',
-                'summary': '',
-                'updatedAt': ''
-            }
-            */
-        ] );
-    const llmMsgs: Ref<LlmMessage[]> = ref( [] );
-
-    const loadMsgs = async ( chatId: number ) => {
-        try {
-            msgs.value = ( await ( await request.get( `/chats/get/${ chatId }` ) ).json() ).chatMessages;
-
-            for ( let t of msgs.value ) {
-                const m: LlmMessage = {
+        for ( const turn of history ) {
+            if ( turn.userMessage.trim() ) {
+                llmMessages.push( {
                     'role': 'user',
-                    'content': t.userMessage
-                };
-
-                llmMsgs.value.push( m );
+                    'content': turn.userMessage
+                } );
             }
-        } catch ( e ) {
-            console.error( e );
-            alert( 'Failed to load messages' ); // This needs to use some more elaborate component that probably exists already
+
+            if ( turn.modelMessage.trim() ) {
+                llmMessages.push( {
+                    'role': 'assistant',
+                    'content': turn.modelMessage
+                } );
+            }
         }
-    };
 
-    const createMessage = async ( chatId: number, modelMessage: string, userMessage: string ) => {
-        const data: ModelAddChatMessageRequest = {
-            'modelMessage': modelMessage,
-            'summary': 'insertsummaryhere',
-            'userMessage': userMessage
-        };
-
-        try {
-            return ( await ( await request.put( `/chats/messages/add/${ chatId }`, JSON.stringify( data ) ) ).json() ).id;
-        } catch ( e ) {
-            console.error( e );
-            alert( 'Failed to create message' ); // This needs to use some more elaborate component that probably exists already
-        }
-    };
-
-    const deleteMessage = async ( id: number ) => {
-        try {
-            return await request.deleteRequest( `/chats/messages/delete/${ id }` );
-        } catch ( e ) {
-            console.error( e );
-            alert( 'Failed to delete message' ); // This needs to use some more elaborate component that probably exists already
-        }
-    };
-
-    const del = async ( index: number ) => {
-        await deleteMessage( index );
-        const m = msgs.value.find( obj => {
-            return obj.id === index;
+        llmMessages.push( {
+            'role': 'user',
+            'content': prompt
         } );
 
-        if ( m ) {
-            msgs.value.splice( msgs.value.indexOf( m ), 1 );
-            llmMsgs.value.splice( msgs.value.indexOf( m ), 1 );
-            compKey.value++;
-        } else {
-            alert( 'Failed to delete message. Message could not be found' );
+        return llmMessages;
+    };
+
+    const requestChatReply = async ( history: ModelChatMessage[], prompt: string ): Promise<string> => {
+        if ( isLlmMockEnabled() ) {
+            return `Mock tutor reply regarding "${ prompt.slice( 0, 80 ) }": focus on the underlying definition and trace one small example step by step.`;
+        }
+
+        const llmMessages = buildLlmHistory( history, prompt );
+
+        return await callLlm( CHAT_SYSTEM_PROMPT, llmMessages, 1536 );
+    };
+
+    const loadMsgs = async ( chatId: number | null ) => {
+        error.value = null;
+
+        if ( isBackendless || chatId === null || chatId <= 0 ) {
+            msgs.value = [];
+
+            return;
+        }
+
+        try {
+            const res = await request.get( `/chats/get/${ chatId }` );
+
+            if ( !res.ok ) {
+                throw new Error( `Failed to load messages (${ res.status }).` );
+            }
+
+            const data = await res.json();
+
+            msgs.value = Array.isArray( data?.chatMessages ) ? data.chatMessages : [];
+        } catch ( err ) {
+            error.value = err instanceof Error ? err.message : 'Failed to load messages.';
+            msgs.value = [];
         }
     };
 
-    if ( props.chatId === null ) {
-        alert( 'Chat ID not defined' );
-    } else {
-        loadMsgs( props.chatId );
-    }
+    const createMessage = async ( chatId: number, modelMessage: string, prompt: string ): Promise<number> => {
+        const data: ModelAddChatMessageRequest = {
+            'modelMessage': modelMessage,
+            'summary': prompt.slice( 0, 240 ),
+            'userMessage': prompt
+        };
+        const res = await request.put( `/chats/messages/add/${ chatId }`, JSON.stringify( data ) );
+
+        if ( !res.ok ) {
+            throw new Error( `Failed to save message (${ res.status }).` );
+        }
+
+        const created = await res.json() as ControllerCreatedResponse;
+
+        return created.id;
+    };
+
+    const send = async () => {
+        const trimmed = userMessage.value.trim();
+
+        if ( !trimmed || !canSend.value ) {
+            return;
+        }
+
+        error.value = null;
+        canSend.value = false;
+        userMessage.value = '';
+
+        try {
+            const reply = await requestChatReply( msgs.value, trimmed );
+            const persistedId = !isBackendless && props.chatId !== null && props.chatId > 0
+                ? await createMessage( props.chatId, reply, trimmed )
+                : Date.now();
+
+            msgs.value.push( {
+                'chatId': props.chatId ?? 0,
+                'id': persistedId,
+                'userMessage': trimmed,
+                'modelMessage': reply,
+                'summary': trimmed.slice( 0, 240 ),
+                'updatedAt': new Date().toISOString()
+            } );
+            compKey.value++;
+        } catch ( err ) {
+            userMessage.value = trimmed;
+            error.value = err instanceof Error ? err.message : 'Failed to send message.';
+        } finally {
+            canSend.value = true;
+        }
+    };
+
+    const del = async ( messageId: number ) => {
+        error.value = null;
+
+        try {
+            if ( !isBackendless && props.chatId !== null && props.chatId > 0 ) {
+                const res = await request.deleteRequest( `/chats/messages/delete/${ messageId }` );
+
+                if ( !res.ok ) {
+                    throw new Error( `Failed to delete message (${ res.status }).` );
+                }
+            }
+
+            const idx = msgs.value.findIndex( obj => obj.id === messageId );
+
+            if ( idx !== -1 ) {
+                msgs.value.splice( idx, 1 );
+                compKey.value++;
+            }
+        } catch ( err ) {
+            error.value = err instanceof Error ? err.message : 'Failed to delete message.';
+        }
+    };
+
+    watch( () => props.chatId, chatId => {
+        loadMsgs( chatId );
+    }, {
+        'immediate': true
+    } );
 </script>
 
 <template>
     <v-container class="fill-height d-flex flex-column justify-center">
+        <v-alert
+            v-if="error"
+            class="mb-3 w-100"
+            closable
+            density="compact"
+            :icon="false"
+            type="error"
+            variant="tonal"
+            @click:close="error = null"
+        >
+            {{ error }}
+
+            <template #close="{ props: closeProps }">
+                <v-btn
+                    v-bind="closeProps"
+                    color="error"
+                />
+            </template>
+        </v-alert>
+
         <ChatRenderer
             :key="compKey"
             class="h-100 flex-column d-flex text-body-large"
@@ -168,6 +213,7 @@ Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deseru
             />
             <v-btn
                 :disabled="!canSend"
+                :loading="!canSend"
                 class="align-self-start"
                 icon="mdi-send"
                 width="56"
