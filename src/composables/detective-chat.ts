@@ -283,7 +283,7 @@ export const useDetectiveChat = (
     };
 
     const triggerHint = async () => {
-        const promptText = userInput.value.trim() || 'Give me a clue for the next step.';
+        const promptText = userInput.value.trim() || 'Give me a hint for the next step.';
 
         userInput.value = '';
         await dispatchPrompt( promptText, 'hint' );

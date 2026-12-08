@@ -119,14 +119,14 @@
             />
 
             <v-btn
-                aria-label="Get a clue"
+                aria-label="Get a hint"
                 color="amber-darken-2"
                 density="compact"
                 :disabled="isSending"
                 height="32"
                 icon="mdi-lightbulb-outline"
                 size="small"
-                title="Get a clue"
+                title="Get a hint"
                 variant="text"
                 @click="triggerHint"
             />

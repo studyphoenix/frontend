@@ -10,7 +10,7 @@ export interface DetectiveAssetContext {
     'isFocused': boolean;
 }
 
-export interface DetectiveTutorRequest {
+export interface DetectiveTutorRequest { 
     'taskPrompt': string;
     'userInput': string;
     'kind': DetectiveReplyKind;
@@ -78,9 +78,9 @@ const createMockDetectiveReply = ( req: DetectiveTutorRequest ): string => {
 
     if ( req.kind === 'hint' ) {
         return formatByLength(
-            `Clue #${ req.clueNumber }: ${ sourceNote } What pattern stands out first?`,
-            `Clue #${ req.clueNumber } on "${ req.taskPrompt || 'the case' }": ${ sourceNote } Test one small assumption before jumping ahead.`,
-            `Clue #${ req.clueNumber } for "${ req.taskPrompt || 'the case' }": ${ sourceNote }\n\nBreak the problem into smaller evidence pieces, verify which condition constrains the next step, and tell me what hypothesis you form from it.`,
+            `Hint #${ req.clueNumber }: ${ sourceNote } What pattern stands out first?`,
+            `Hint #${ req.clueNumber } on "${ req.taskPrompt || 'the case' }": ${ sourceNote } Test one small assumption before jumping ahead.`,
+            `Hint #${ req.clueNumber } for "${ req.taskPrompt || 'the case' }": ${ sourceNote }\n\nBreak the problem into smaller evidence pieces, verify which condition constrains the next step, and tell me what hypothesis you form from it.`,
             req.textLength
         );
     }
