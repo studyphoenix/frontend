@@ -18,6 +18,8 @@
     import SideBar from '@/components/SideBar.vue';
     import SubjectAssetsDialog from '@/components/techtree/SubjectAssetsDialog.vue';
     import SubtopicDetailPopup from '@/components/techtree/SubtopicDetailPopup.vue';
+    // A/B test
+    import StudyTaskPromptDialog from '@/components/techtree/StudyTaskPromptDialog.vue';
     import TechTreeNode from '@/components/techtree/TechTreeNode.vue';
     import UpdateTechTreeDialog from '@/components/techtree/UpdateTechTreeDialog.vue';
     import {
@@ -61,6 +63,8 @@
     const graph = computed( () => buildTechTreeGraph( subtopics.value ) );
     const flowInstance = ref<VueFlowStore | null>( null );
     const selectedSubtopic = ref<ModelSubtopic | null>( null );
+        // A/B test
+    const studyTaskPromptOpen = ref( import.meta.env.VITE_ENABLE_AB_TEST === 'true' );
     const popupOpen = ref( false );
     const createSubjectDialogOpen = ref( false );
     const generateDialogOpen = ref( false );
@@ -314,6 +318,9 @@
             :subject-id="stateStore.selectedSubject"
             :subtopic="selectedSubtopic"
         />
+
+        <!-- A/B test -->
+        <StudyTaskPromptDialog v-model="studyTaskPromptOpen" />
 
         <CreateSubjectDialog v-model="createSubjectDialogOpen" />
 
