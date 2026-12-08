@@ -10,7 +10,7 @@ export interface DetectiveAssetContext {
     'isFocused': boolean;
 }
 
-export interface DetectiveTutorRequest { 
+export interface DetectiveTutorRequest {
     'taskPrompt': string;
     'userInput': string;
     'kind': DetectiveReplyKind;
