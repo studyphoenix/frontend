@@ -145,11 +145,12 @@
         </div>
 
         <template v-else>
-            <div class="d-flex align-center justify-space-between ga-2 mb-3 flex-wrap">
-                <div class="d-flex align-center ga-1 flex-wrap">
+            <div class="d-flex align-center justify-space-between ga-2 mb-3 flex-nowrap">
+                <div class="asset-chips-scroll d-flex align-center ga-1 flex-nowrap">
                     <v-chip
                         v-for="asset in props.assets"
                         :key="asset.id"
+                        class="asset-chip flex-shrink-0"
                         :color="asset.id === selectedAsset?.id ? 'primary' : undefined"
                         :prepend-icon="asset.icon || 'mdi-file-document-outline'"
                         size="small"
@@ -162,6 +163,7 @@
 
                 <v-btn
                     v-if="selectedAsset && !isBackendless"
+                    class="flex-shrink-0"
                     color="on-surface"
                     density="compact"
                     :href="getAssetDownloadUrl( selectedAsset.id )"
@@ -260,6 +262,32 @@
 <style scoped lang="scss">
     .asset-panel {
         min-height: 0;
+    }
+
+    .asset-chips-scroll {
+        flex: 1 1 auto;
+        min-width: 0;
+        overflow-x: auto;
+        padding-bottom: 2px;
+    }
+
+    .asset-chip {
+        max-width: 220px;
+
+        :deep(.v-chip__content) {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        &.v-chip--variant-outlined {
+            opacity: 0.45;
+            transition: opacity 0.15s ease;
+
+            &:hover {
+                opacity: 0.85;
+            }
+        }
     }
 
     .preview-frame {

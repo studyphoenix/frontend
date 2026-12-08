@@ -1,28 +1,95 @@
 <script setup lang="ts">
     import {
-        computed, ref
+        computed,
+        onMounted,
+        onUnmounted,
+        ref,
+        watch
     } from 'vue';
     import {
         useRoute
     } from 'vue-router';
-    import SplitView from '@/components/custom-ui-elements/SplitView.vue';
-    import DetectiveAssetPane from '@/components/chat/DetectiveAssetPane.vue';
+    import {
+        assetsList,
+        loadAssets,
+        openAssetManager
+    } from '@/composables/asset-manager';
+    import {
+        useSubjectAssets
+    } from '@/composables/subject-assets';
     import DetectiveChatPane from '@/components/chat/DetectiveChatPane.vue';
-    import type {
-        ModelAsset
-    } from '@/ts/types/api';
+    import ProfessorAssetPanel from '@/components/chat/ProfessorAssetPanel.vue';
+    import SplitView from '@/components/custom-ui-elements/SplitView.vue';
 
     const props = defineProps<{
         'chatId': number | null;
         'chatName': string;
     }>();
     const route = useRoute();
-    const selectedAsset = ref<ModelAsset | null>( null );
     const showAssetPane = ref( true );
+    const selectedAssetId = ref<number | null>( null );
     const subjectId = computed( () => {
         const raw = Number( route.query.subjectId );
 
         return Number.isFinite( raw ) && raw > 0 ? raw : null;
+    } );
+    const {
+        subjectAssets,
+        fetchSubjectAssets,
+        associateAssetToSubject
+    } = useSubjectAssets();
+    const displayedAssets = computed( () => {
+        return subjectAssets.value.length > 0 ? subjectAssets.value : assetsList.value;
+    } );
+    const selectedAsset = computed( () => {
+        return displayedAssets.value.find( a => a.id === selectedAssetId.value ) ?? null;
+    } );
+
+    const openSelector = () => {
+        openAssetManager( 'select', {
+            'disabledIds': subjectAssets.value.map( a => a.id )
+        } );
+    };
+
+    const handleAssetSelected = async ( ev: Event ) => {
+        const assetId = ( ev as CustomEvent<number> ).detail;
+
+        if ( typeof assetId !== 'number' ) {
+            return;
+        }
+
+        if ( subjectId.value ) {
+            await associateAssetToSubject( subjectId.value, assetId );
+        }
+
+        selectedAssetId.value = assetId;
+    };
+
+    watch( displayedAssets, list => {
+        if ( list.length === 0 ) {
+            selectedAssetId.value = null;
+        } else if ( !list.some( a => a.id === selectedAssetId.value ) ) {
+            selectedAssetId.value = list[0].id;
+        }
+    }, {
+        'immediate': true
+    } );
+
+    watch( subjectId, id => {
+        if ( id ) {
+            fetchSubjectAssets( id );
+        }
+    }, {
+        'immediate': true
+    } );
+
+    onMounted( () => {
+        loadAssets();
+        document.addEventListener( 'studyphoenix:assets:select', handleAssetSelected );
+    } );
+
+    onUnmounted( () => {
+        document.removeEventListener( 'studyphoenix:assets:select', handleAssetSelected );
     } );
 </script>
 
@@ -44,15 +111,29 @@
                 <span class="text-caption text-medium-emphasis">· Detective</span>
             </div>
 
-            <v-btn
-                density="compact"
-                :prepend-icon="showAssetPane ? 'mdi-eye-off-outline' : 'mdi-file-document-outline'"
-                size="small"
-                variant="tonal"
-                @click="showAssetPane = !showAssetPane"
-            >
-                {{ showAssetPane ? 'Hide Asset' : 'Show Asset' }}
-            </v-btn>
+            <div class="d-flex align-center ga-2">
+                <v-btn
+                    v-if="showAssetPane"
+                    color="primary"
+                    density="compact"
+                    prepend-icon="mdi-folder-plus-outline"
+                    size="small"
+                    variant="tonal"
+                    @click="openSelector"
+                >
+                    Add Materials
+                </v-btn>
+
+                <v-btn
+                    density="compact"
+                    :prepend-icon="showAssetPane ? 'mdi-eye-off-outline' : 'mdi-file-document-outline'"
+                    size="small"
+                    variant="tonal"
+                    @click="showAssetPane = !showAssetPane"
+                >
+                    {{ showAssetPane ? 'Hide Materials' : 'Show Materials' }}
+                </v-btn>
+            </div>
         </div>
 
         <div class="split-wrapper">
@@ -67,7 +148,7 @@
                 </template>
 
                 <template #right>
-                    <DetectiveAssetPane v-model:selected-asset="selectedAsset" :subject-id="subjectId" />
+                    <ProfessorAssetPanel :assets="displayedAssets" />
                 </template>
             </SplitView>
 
@@ -103,4 +184,13 @@
             overflow: hidden;
         }
     }
+
+    .split-wrapper {
+        :deep(.asset-panel) {
+            padding-top: 0 !important;
+            padding-right: 0 !important;
+        }
+    }
+
 </style>
+
