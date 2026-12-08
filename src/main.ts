@@ -23,7 +23,8 @@ if ( import.meta.env.PROD ) {
 configure( {
     'backendURL': new URL( backendURL ),
     'defaultAuthErrorResolution': 'resolve',
-    'authErrorEvent': 'autherror'
+    'authErrorEvent': 'autherror',
+    'throwOnNotOkResponse': false
 } );
 
 const app = createApp( App );

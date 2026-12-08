@@ -17,6 +17,11 @@
     cursor: pointer;
     border: 2px solid transparent;
     transition: border-color 0.15s ease, opacity 0.15s ease;
+    border: 1px solid rgb(var(--v-theme-primary));
+
+    &.add {
+      border: 1px dashed rgb(var(--v-theme-primary));
+    }
 
     &.selected {
       border-color: rgb(var(--v-theme-primary));
