@@ -57,7 +57,10 @@
             >
                 Ask a question or share a clue to start investigating.
             </v-sheet>
-            <ChatRenderer v-else :messages="messages" />
+            <ChatRenderer
+                :deletable="false"
+                :messages="messages"
+            />
         </div>
 
         <v-sheet

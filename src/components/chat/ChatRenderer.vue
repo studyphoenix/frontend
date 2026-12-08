@@ -9,6 +9,7 @@
 
     const props = defineProps<{
         'messages': ModelChatMessage[];
+        'deletable'?: boolean;
     }>();
 </script>
 
@@ -27,6 +28,7 @@
                 style="word-wrap: break-word;"
             >
                 <v-btn
+                    v-if="props.deletable !== false"
                     class="ma-n4 position-absolute"
                     color="secondary"
                     icon="mdi-trash-can"
