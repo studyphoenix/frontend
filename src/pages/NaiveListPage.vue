@@ -137,7 +137,7 @@
                 />
             </header>
 
-            <main class="list-content">
+            <div class="list-content">
                 <div v-if="loading" class="d-flex align-center justify-center fill-height">
                     <v-progress-circular indeterminate />
                 </div>
@@ -169,7 +169,7 @@
                     <v-tooltip
                         v-for="item in listItems"
                         :key="item.subtopic.id"
-                        location="right"
+                        location="bottom"
                     >
                         <template #activator="{ props }">
                             <v-list-item
@@ -220,21 +220,22 @@
                             </div>
                             <div
                                 v-if="item.prerequisites.length === 0"
-                                class="text-body-2 text-medium-emphasis"
+                                class="text-body-2"
                             >
                                 No prerequisites
                             </div>
-                            <v-list v-else density="compact" class="pa-0">
-                                <v-list-item
+                            <ul v-else class="prerequisite-list">
+                                <li
                                     v-for="prerequisite in item.prerequisites"
                                     :key="prerequisite.id"
-                                    :title="prerequisite.name"
-                                />
-                            </v-list>
+                                >
+                                    {{ prerequisite.name }}
+                                </li>
+                            </ul>
                         </div>
                     </v-tooltip>
                 </v-list>
-            </main>
+            </div>
         </div>
 
         <SubtopicDetailPopup
