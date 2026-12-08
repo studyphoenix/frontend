@@ -24,8 +24,6 @@
                 prepend-avatar="https://randomuser.me/api/portraits/women/84.jpg"
                 :subtitle="email"
                 :title="username"
-                link
-                href="/account"
             />
         </v-list>
 
@@ -63,13 +61,6 @@
         </v-list>
         <template #append>
             <v-list density="compact">
-                <v-list-item
-                    prepend-icon="mdi-cog"
-                    title="Settings"
-                    value="settings"
-                    link
-                    href="/settings"
-                />
                 <v-list-item
                     prepend-icon="mdi-theme-light-dark"
                     title="Theme"
