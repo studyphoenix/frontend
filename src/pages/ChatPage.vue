@@ -8,6 +8,7 @@
     import type {
         ModelChat
     } from '@/ts/types/api';
+    import ProfessorModeView from '@/components/chat/ProfessorModeView.vue';
     import SideBar from '@/components/SideBar.vue';
     import StudentModeView from '@/components/chat/StudentModeView.vue';
     import DetectiveModeView from '@/components/chat/DetectiveModeView.vue';
@@ -27,13 +28,11 @@
     const loading = ref( false );
     const chat = ref<ModelChat | null>( null );
     const isBackendless = import.meta.env.VITE_BACKENDLESS === 'true';
-
     const chatId = computed( () => {
         const raw = Number( route.params.id );
 
         return Number.isFinite( raw ) && raw > 0 ? raw : null;
     } );
-
     const displayName = computed( () => {
         if ( chat.value?.name ) {
             return chat.value.name;
@@ -45,17 +44,17 @@
 
         return chatId.value ? `Chat #${ chatId.value }` : 'Study Chat';
     } );
-
     const modeMeta = computed( () => {
         const rawMode = chat.value?.mode ?? Number( route.query.mode ?? 0 );
 
         return getChatModeMeta( rawMode );
     } );
-
     const isActiveMode = computed( () => {
-        return [ 2, 3 ].includes( modeMeta.value.mode ) && ( Boolean( chat.value?.mode ) || Boolean( route.query.mode ) );
+        return [
+            2,
+            3
+        ].includes( modeMeta.value.mode ) && ( Boolean( chat.value?.mode ) || Boolean( route.query.mode ) );
     } );
-
     const availableModes = computed( () => [
         {
             ...getChatModeMeta( 1 ),
@@ -115,7 +114,7 @@
 <template>
     <v-container
         class="fill-height d-flex flex-column"
-        :class="isActiveMode ? 'align-stretch chat-viewport pa-4' : 'align-center justify-center text-center pa-6'"
+        :class="modeMeta.mode === 1 ? 'align-stretch professor-container pa-6' : isActiveMode ? 'align-stretch chat-viewport pa-4' : 'align-center justify-center text-center pa-6'"
         fluid
     >
         <SideBar />
@@ -127,6 +126,12 @@
             <v-progress-circular indeterminate />
         </div>
 
+        <ProfessorModeView
+            v-else-if="modeMeta.mode === 1"
+            :chat="chat"
+            :chat-id="chatId"
+            :chat-name="displayName"
+        />
         <StudentModeView
             v-else-if="isActiveMode && modeMeta.mode === 2"
             :chat-id="chatId"
@@ -202,6 +207,11 @@
 </template>
 
 <style scoped lang="scss">
+    .professor-container {
+        height: 100dvh;
+        flex-wrap: nowrap;
+    }
+
     .wip-card {
         border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
     }

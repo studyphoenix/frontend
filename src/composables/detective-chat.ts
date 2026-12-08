@@ -1,9 +1,9 @@
 import {
+    type Ref,
     computed,
     nextTick,
     ref,
-    watch,
-    type Ref
+    watch
 } from 'vue';
 import {
     createDetectiveChat,
@@ -23,7 +23,11 @@ import type {
     ModelChatMessage
 } from '@/ts/types/api';
 
-const LENGTHS: DetectiveTextLength[] = [ 'short', 'medium', 'long' ];
+const LENGTHS: DetectiveTextLength[] = [
+    'short',
+    'medium',
+    'long'
+];
 const LABELS: Record<DetectiveTextLength, string> = {
     'short': 'Short',
     'medium': 'Medium',
@@ -44,9 +48,7 @@ export const useDetectiveChat = (
     const scrollContainer = ref<HTMLElement | null>( null );
     const textLength = ref( 1 );
     const onlyFromSource = ref( false );
-    const clueCounter = ref( 0 );
-
-    const mappedLength = computed<DetectiveTextLength>( () => LENGTHS[textLength.value] ?? 'medium' );
+    const clueCounter = ref( 0 );    const mappedLength = computed<DetectiveTextLength>( () => LENGTHS[textLength.value] ?? 'medium' );
     const textLengthLabel = computed( () => LABELS[mappedLength.value] );
     const canSend = computed( () => !isSending.value && userInput.value.trim().length > 0 );
 
@@ -71,18 +73,26 @@ export const useDetectiveChat = (
         } catch {
             messages.value = [];
         }
-    }, { 'immediate': true } );
+    }, {
+        'immediate': true
+    } );
 
     const getHistory = (): DetectiveHistoryTurn[] => {
         return messages.value.slice( -4 ).flatMap( entry => {
             const turns: DetectiveHistoryTurn[] = [];
 
             if ( entry.userMessage ) {
-                turns.push( { 'role': 'user', 'content': entry.userMessage } );
+                turns.push( {
+                    'role': 'user',
+                    'content': entry.userMessage
+                } );
             }
 
             if ( entry.modelMessage && entry.modelMessage !== '...' ) {
-                turns.push( { 'role': 'assistant', 'content': entry.modelMessage } );
+                turns.push( {
+                    'role': 'assistant',
+                    'content': entry.modelMessage
+                } );
             }
 
             return turns;
@@ -104,11 +114,17 @@ export const useDetectiveChat = (
     const syncWithBackend = async (
         userMessage: string,
         modelMessage: string
-    ): Promise<{ 'chatId': number | null; 'messageId': number | null }> => {
+    ): Promise<{
+        'chatId': number | null;
+        'messageId': number | null
+    }> => {
         let activeId = chatId.value;
 
         if ( isBackendless ) {
-            return { 'chatId': activeId, 'messageId': null };
+            return {
+                'chatId': activeId,
+                'messageId': null
+            };
         }
 
         try {
@@ -123,13 +139,19 @@ export const useDetectiveChat = (
             if ( activeId && userMessage.length >= 3 ) {
                 const persistedId = await persistChatMessage( activeId, userMessage, modelMessage );
 
-                return { 'chatId': activeId, 'messageId': persistedId };
+                return {
+                    'chatId': activeId,
+                    'messageId': persistedId
+                };
             }
         } catch {
             // Backend optional: lokal weitermachen, wenn :8080 nicht erreichbar ist oder CORS blockiert
         }
 
-        return { 'chatId': activeId, 'messageId': null };
+        return {
+            'chatId': activeId,
+            'messageId': null
+        };
     };
 
     const dispatchPrompt = async ( text: string, kind: DetectiveReplyKind ) => {
@@ -189,7 +211,10 @@ export const useDetectiveChat = (
             const current = messages.value[idx];
 
             if ( current ) {
-                messages.value[idx] = { ...current, 'modelMessage': '' };
+                messages.value[idx] = {
+                    ...current,
+                    'modelMessage': ''
+                };
             }
 
             errorMessage.value = err instanceof Error ? err.message : 'Failed to get response from tutor.';
@@ -214,17 +239,6 @@ export const useDetectiveChat = (
 
         userInput.value = '';
         await dispatchPrompt( promptText, 'hint' );
-    };
-
-    const checkHypothesis = async () => {
-        const promptText = userInput.value.trim();
-
-        if ( !promptText || isSending.value ) {
-            return;
-        }
-
-        userInput.value = '';
-        await dispatchPrompt( promptText, 'check' );
     };
 
     return {

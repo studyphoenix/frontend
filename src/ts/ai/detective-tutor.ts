@@ -114,7 +114,11 @@ const callRemoteDetectiveApi = async (
             'method': 'POST',
             'headers': {
                 'Content-Type': 'application/json',
-                ...( apiKey ? { 'x-api-key': apiKey } : {} )
+                ...apiKey
+                    ? {
+                        'x-api-key': apiKey
+                    }
+                    : {}
             },
             'body': JSON.stringify( {
                 'system': systemPrompt,
@@ -126,7 +130,12 @@ const callRemoteDetectiveApi = async (
             throw new Error( `AI proxy request failed (${ res.status })` );
         }
 
-        const data = await res.json() as { 'reply'?: string; 'content'?: Array<{ 'text'?: string }> };
+        const data = await res.json() as {
+            'reply'?: string;
+            'content'?: Array<{
+                'text'?: string
+            }>
+        };
         const text = data.reply ?? data.content?.[0]?.text;
 
         if ( !text ) {
@@ -156,7 +165,11 @@ const callRemoteDetectiveApi = async (
         throw new Error( `Anthropic request failed (${ res.status })` );
     }
 
-    const data = await res.json() as { 'content'?: Array<{ 'text'?: string }> };
+    const data = await res.json() as {
+        'content'?: Array<{
+            'text'?: string
+        }>
+    };
     const text = data.content?.[0]?.text;
 
     if ( !text ) {
@@ -174,7 +187,10 @@ export const askDetectiveTutor = async ( req: DetectiveTutorRequest ): Promise<s
     const systemPrompt = buildDetectiveSystemPrompt( req );
     const messages: DetectiveHistoryTurn[] = [
         ...req.history,
-        { 'role': 'user', 'content': req.userInput }
+        {
+            'role': 'user',
+            'content': req.userInput
+        }
     ];
 
     return callRemoteDetectiveApi( systemPrompt, messages );

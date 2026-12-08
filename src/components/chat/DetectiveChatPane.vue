@@ -1,17 +1,21 @@
 <script setup lang="ts">
-    import { ref, toRef } from 'vue';
+    import {
+        ref, toRef
+    } from 'vue';
     import ChatRenderer from '@/components/chat/ChatRenderer.vue';
-    import { useDetectiveChat } from '@/composables/detective-chat';
-    import type { ModelAsset } from '@/ts/types/api';
+    import {
+        useDetectiveChat
+    } from '@/composables/detective-chat';
+    import type {
+        ModelAsset
+    } from '@/ts/types/api';
 
     const props = defineProps<{
         'chatId': number | null;
         'chatName': string;
         'selectedAsset': ModelAsset | null;
     }>();
-
     const settingsMenuOpen = ref( false );
-
     const {
         userInput,
         isSending,

@@ -1,20 +1,24 @@
 <script setup lang="ts">
-    import { computed, ref } from 'vue';
-    import { useRoute } from 'vue-router';
+    import {
+        computed, ref
+    } from 'vue';
+    import {
+        useRoute
+    } from 'vue-router';
     import SplitView from '@/components/custom-ui-elements/SplitView.vue';
     import DetectiveAssetPane from '@/components/chat/DetectiveAssetPane.vue';
     import DetectiveChatPane from '@/components/chat/DetectiveChatPane.vue';
-    import type { ModelAsset } from '@/ts/types/api';
+    import type {
+        ModelAsset
+    } from '@/ts/types/api';
 
     const props = defineProps<{
         'chatId': number | null;
         'chatName': string;
     }>();
-
     const route = useRoute();
     const selectedAsset = ref<ModelAsset | null>( null );
     const showAssetPane = ref( true );
-
     const subjectId = computed( () => {
         const raw = Number( route.query.subjectId );
 

@@ -46,9 +46,7 @@ export const buildDetectiveUserPrompt = ( input: DetectivePromptInput ): string 
     ];
 
     if ( input.assets && input.assets.length > 0 ) {
-        const assetLines = input.assets.map( asset =>
-            `- ${ asset.name } (${ asset.mediaType })${ asset.isFocused ? ' [currently open in viewer]' : '' }`
-        );
+        const assetLines = input.assets.map( asset => `- ${ asset.name } (${ asset.mediaType })${ asset.isFocused ? ' [currently open in viewer]' : '' }` );
 
         sections.push( `Attached study assets:\n${ assetLines.join( '\n' ) }` );
     }

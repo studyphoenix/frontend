@@ -21,10 +21,10 @@
     const props = defineProps<{
         'subjectId': number | null;
     }>();
-
-    const selectedAsset = defineModel<ModelAsset | null>( 'selectedAsset', { 'default': null } );
+    const selectedAsset = defineModel<ModelAsset | null>( 'selectedAsset', {
+        'default': null
+    } );
     const isBackendless = import.meta.env.VITE_BACKENDLESS === 'true';
-
     const {
         subjectAssets,
         loading,
@@ -32,11 +32,9 @@
         associateAssetToSubject,
         deassociateAssetFromSubject
     } = useSubjectAssets();
-
     const displayedAssets = computed( () => {
         return subjectAssets.value.length > 0 ? subjectAssets.value : assetsList.value;
     } );
-
     const downloadUrl = computed( () => {
         if ( !selectedAsset.value || isBackendless ) {
             return '';
@@ -44,7 +42,6 @@
 
         return getAssetDownloadUrl( selectedAsset.value.id );
     } );
-
     const isImage = computed( () => Boolean( selectedAsset.value?.mediaType.startsWith( 'image/' ) ) );
     const isPdf = computed( () => selectedAsset.value?.mediaType === 'application/pdf' );
 
@@ -91,13 +88,17 @@
         if ( list.length > 0 && !selectedAsset.value ) {
             selectedAsset.value = list[0];
         }
-    }, { 'immediate': true } );
+    }, {
+        'immediate': true
+    } );
 
     watch( () => props.subjectId, id => {
         if ( id ) {
             fetchSubjectAssets( id );
         }
-    }, { 'immediate': true } );
+    }, {
+        'immediate': true
+    } );
 
     onMounted( () => {
         loadAssets();
@@ -190,7 +191,7 @@
                     class="pdf-frame rounded flex-grow-1 w-100"
                     :src="downloadUrl"
                     title="Asset PDF preview"
-                />
+                ></iframe>
 
                 <v-sheet
                     v-else
@@ -212,7 +213,9 @@
                 class="d-flex flex-column align-center justify-center flex-grow-1 text-center text-medium-emphasis pa-4"
             >
                 <v-icon class="mb-2" icon="mdi-file-document-outline" size="36" />
-                <div class="text-body-2">No asset selected yet.</div>
+                <div class="text-body-2">
+                    No asset selected yet.
+                </div>
             </div>
         </v-sheet>
     </div>

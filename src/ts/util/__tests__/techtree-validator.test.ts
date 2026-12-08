@@ -1,7 +1,7 @@
 import {
     parseAndValidateTechTree,
     toBulkCreatePayload
-} from '../techtree-validator.ts';
+} from '../techtree/create-validator.ts';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 

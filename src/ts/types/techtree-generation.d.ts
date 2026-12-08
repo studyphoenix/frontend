@@ -39,3 +39,39 @@ export interface TechTreePromptContext {
 }
 
 export type TechTreeLlmClient = ( systemPrompt: string, userPrompt: string ) => Promise<string>;
+
+export interface ExistingTechTreeSubtopic {
+    'id': number;
+    'name': string;
+    'progress'?: number;
+}
+
+export interface ExistingTechTreeEdge {
+    'from': number;
+    'to': number;
+}
+
+export interface TechTreeUpdateContext {
+    'subjectName': string;
+    'existingSubtopics': ExistingTechTreeSubtopic[];
+    'existingEdges': ExistingTechTreeEdge[];
+    'assetNames': string[];
+    'newAssetNames'?: string[];
+    'syllabusContext'?: string;
+}
+
+export interface NewTechTreeSubtopic {
+    'tempId': number;
+    'name': string;
+}
+
+export interface NewTechTreeEdge {
+    'fromExistingId'?: number;
+    'fromNewTempId'?: number;
+    'toNewTempId': number;
+}
+
+export interface GeneratedTechTreeUpdate {
+    'newSubtopics': NewTechTreeSubtopic[];
+    'newEdges': NewTechTreeEdge[];
+}
