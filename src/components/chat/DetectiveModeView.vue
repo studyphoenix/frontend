@@ -136,7 +136,7 @@
             </div>
         </div>
 
-        <div class="split-wrapper">
+        <div class="split-wrapper d-flex w-100">
             <SplitView v-if="showAssetPane" :max-split="75" :min-split="25">
                 <template #left>
                     <DetectiveChatPane
@@ -154,6 +154,7 @@
 
             <DetectiveChatPane
                 v-else
+                class="w-100"
                 :chat-id="props.chatId"
                 :chat-name="props.chatName"
                 :selected-asset="selectedAsset"

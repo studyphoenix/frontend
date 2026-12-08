@@ -23,6 +23,11 @@ import type {
     ModelChatMessage
 } from '@/ts/types/api';
 
+interface ChatSessionState {
+    'messages': ModelChatMessage[];
+    'clueCounter': number;
+}
+
 const LENGTHS: DetectiveTextLength[] = [
     'short',
     'medium',
@@ -33,6 +38,21 @@ const LABELS: Record<DetectiveTextLength, string> = {
     'medium': 'Medium',
     'long': 'Long'
 };
+const sessionStore = new Map<string, ChatSessionState>();
+
+const getSessionState = ( key: string ): ChatSessionState => {
+    let entry = sessionStore.get( key );
+
+    if ( !entry ) {
+        entry = {
+            'messages': [],
+            'clueCounter': 0
+        };
+        sessionStore.set( key, entry );
+    }
+
+    return entry;
+};
 
 export const useDetectiveChat = (
     chatId: Ref<number | null>,
@@ -41,14 +61,21 @@ export const useDetectiveChat = (
     activeAssets?: Ref<ModelAsset[]>
 ) => {
     const isBackendless = import.meta.env.VITE_BACKENDLESS === 'true';
+    const sessionKey = computed( () => {
+        return chatId.value ? `id:${ chatId.value }` : `name:${ chatName.value }`;
+    } );
+    const initialSession = getSessionState( sessionKey.value );
     const userInput = ref( '' );
     const isSending = ref( false );
     const errorMessage = ref<string | null>( null );
-    const messages = ref<ModelChatMessage[]>( [] );
+    const messages = ref<ModelChatMessage[]>( initialSession.messages );
     const scrollContainer = ref<HTMLElement | null>( null );
     const textLength = ref( 1 );
     const onlyFromSource = ref( false );
-    const clueCounter = ref( 0 );    const mappedLength = computed<DetectiveTextLength>( () => LENGTHS[textLength.value] ?? 'medium' );
+    const clueCounter = ref( initialSession.clueCounter );
+    const mappedLength = computed<DetectiveTextLength>( () => {
+        return LENGTHS[textLength.value] ?? 'medium';
+    } );
     const textLengthLabel = computed( () => LABELS[mappedLength.value] );
     const canSend = computed( () => !isSending.value && userInput.value.trim().length > 0 );
 
@@ -60,18 +87,39 @@ export const useDetectiveChat = (
         }
     };
 
-    watch( chatId, async id => {
-        if ( !id || isBackendless ) {
-            messages.value = [];
+    watch( [
+        messages,
+        clueCounter
+    ], () => {
+        sessionStore.set( sessionKey.value, {
+            'messages': messages.value,
+            'clueCounter': clueCounter.value
+        } );
+    }, {
+        'deep': true
+    } );
 
+    watch( chatId, async ( id, prevId ) => {
+        const nextSession = getSessionState( id ? `id:${ id }` : `name:${ chatName.value }` );
+
+        messages.value = nextSession.messages;
+        clueCounter.value = nextSession.clueCounter;
+
+        if ( !id || isBackendless || id === prevId ) {
             return;
         }
 
         try {
-            messages.value = await fetchChatMessages( id );
+            const fetched = await fetchChatMessages( id );
+
+            if ( fetched.length > 0 || messages.value.length === 0 ) {
+                messages.value = fetched;
+                nextSession.messages = fetched;
+            }
+
             await scrollToBottom();
         } catch {
-            messages.value = [];
+            // Lokale Nachrichten bei Fehler oder Offline-Modus behalten
         }
     }, {
         'immediate': true
