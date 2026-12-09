@@ -21,25 +21,25 @@ const initTracking = ( cursorTrackingInterval?: number, interval?: number ) => {
         'loggingEndpoint': '/user/log'
     }, interval ?? 60 );
 
+    let lastEventTimestamp = new Date().getTime();
+
     window.addEventListener( 'mousemove', ev => {
-        flaglogr.log( 'mouse-pos', {
-            'x': ev.x,
-            'y': ev.y
-        } );
+        if ( new Date().getTime() - lastEventTimestamp > cursorTrackingTimeout ) {
+            lastEventTimestamp = new Date().getTime();
+            flaglogr.log( 'mouse-pos', {
+                'x': ev.x,
+                'y': ev.y
+            } );
+        }
     } );
 };
 
-let lastEventTimestamp = new Date().getTime();
-
 const logMouseClick = ( ev: MouseEvent, target: string ) => {
-    if ( new Date().getTime() - lastEventTimestamp > cursorTrackingTimeout ) {
-        lastEventTimestamp = new Date().getTime();
-        flaglogr.log( 'mouse-click', {
-            'x': ev.x,
-            'y': ev.y,
-            'target': target
-        } );
-    }
+    flaglogr.log( 'mouse-click', {
+        'x': ev.x,
+        'y': ev.y,
+        'target': target
+    } );
 };
 
 const logSurveyStart = ( id: string ) => {
