@@ -56,16 +56,8 @@
         ].includes( modeMeta.value.mode ) && ( Boolean( chat.value?.mode ) || Boolean( route.query.mode ) );
     } );
     const containerClass = computed( () => {
-        if ( modeMeta.value.mode === 1 ) {
+        if ( modeMeta.value.mode === 1 || isActiveMode.value ) {
             return 'align-stretch mode-container pa-6';
-        }
-
-        if ( isActiveMode.value && modeMeta.value.mode === 2 ) {
-            return 'align-stretch mode-container px-6 pt-3 pb-3';
-        }
-
-        if ( isActiveMode.value && modeMeta.value.mode === 3 ) {
-            return 'align-stretch mode-container pa-4';
         }
 
         return 'align-center justify-center pa-6 text-center';
