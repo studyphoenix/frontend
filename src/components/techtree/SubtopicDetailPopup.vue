@@ -1,7 +1,7 @@
 <script setup lang="ts">
     import {
-        AB_TEST_TARGET_SUBTOPIC_1_NAME,
-        AB_TEST_TARGET_SUBTOPIC_2_NAME,
+        AB_TEST_1_CORRECT,
+        AB_TEST_2_CORRECT,
         activeFormat,
         abTestInProgress,
         studyPhase
@@ -167,8 +167,7 @@
             await fetchSubtopicDetails( subtopicId, props.subtopic );
 
             if ( import.meta.env.VITE_ENABLE_AB_TEST === 'true' && studyPhase.value < 2 ) {
-                if ( activeSubtopic.value?.name
-                    === ( studyPhase.value === 0 ? AB_TEST_TARGET_SUBTOPIC_1_NAME : AB_TEST_TARGET_SUBTOPIC_2_NAME ) ) {
+                if ( ( studyPhase.value === 0 ? AB_TEST_1_CORRECT : AB_TEST_2_CORRECT ).includes( activeSubtopic.value?.name ?? '' ) ) {
                     studyPhase.value += 1;
 
                     if ( studyPhase.value === 2 ) {
