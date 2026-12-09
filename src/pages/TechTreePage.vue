@@ -26,6 +26,7 @@
     import {
         buildTechTreeGraph
     } from '@/ts/util/techtree-layout';
+    import logger from '@/ts/logger';
     import {
         useStateStore
     } from '@/stores/statestore';
@@ -86,6 +87,7 @@
 
         selectedSubtopic.value = subtopic;
         stateStore.selectedSubtopic = subtopic.id;
+        logger.logSubtopicOpened( 'tech-tree', subtopic.id );
         popupOpen.value = true;
     };
 

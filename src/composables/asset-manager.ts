@@ -9,6 +9,7 @@ import {
 import type {
     ModelAsset
 } from '@/ts/types/api';
+import logger from '@/ts/logger';
 import {
     request
 } from '@janishutz/oidc-login-sdk-browser';
@@ -113,6 +114,8 @@ export const doDeleteAsset = async () => {
                 throw new Error( 'ERR_' + res.status );
             }
         }
+
+        logger.logDeleted( 'asset', deletedId );
 
         if ( selectedAssetId.value === deletedId ) {
             selectedAssetId.value = -1;

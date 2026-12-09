@@ -12,6 +12,7 @@ import {
 import {
     createSampleSubtopics
 } from './techtree-sample';
+import logger from '@/ts/logger';
 import {
     ref
 } from 'vue';
@@ -110,6 +111,8 @@ export const useTechTree = () => {
 
             const created = await createRes.json() as ControllerCreatedResponse;
 
+            logger.logCreated( 'subtopic', created.id );
+
             await fetchTechTree( subjectId );
 
             return subtopics.value.find( st => st.id === created.id ) ?? null;
@@ -206,6 +209,8 @@ export const useTechTree = () => {
                 JSON.stringify( [ created.id ] )
             );
 
+            logger.logCreated( 'chat', created.id );
+
             if ( !assocRes.ok ) {
                 throw new Error( `Failed to attach chat (${ assocRes.status })` );
             }
@@ -237,6 +242,8 @@ export const useTechTree = () => {
             if ( !res.ok ) {
                 throw new Error( `Failed to delete chat (${ res.status })` );
             }
+
+            logger.logDeleted( 'chat', chatId );
 
             await fetchSubtopicDetails( subtopicId );
         } catch ( err ) {
@@ -280,6 +287,12 @@ export const useTechTree = () => {
 
             if ( !res.ok ) {
                 throw new Error( `Failed to ${ action } asset (${ res.status })` );
+            }
+
+            if ( action === 'associate' ) {
+                logger.logAssociated( 'subtopic-assets', subtopicId, [ assetId ] );
+            } else {
+                logger.logDeassociated( 'subtopic-assets', subtopicId, [ assetId ] );
             }
 
             await fetchSubtopicDetails( subtopicId );
@@ -353,6 +366,8 @@ export const useTechTree = () => {
             if ( !res.ok ) {
                 throw new Error( `Failed to save tech tree (${ res.status })` );
             }
+
+            logger.logCreated( 'techtree', subjectId );
 
             await fetchTechTree( subjectId );
 

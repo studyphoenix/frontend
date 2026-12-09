@@ -1,3 +1,12 @@
+import type {
+    DetectiveHistoryTurn,
+    DetectiveReplyKind,
+    DetectiveTextLength
+} from '@/ts/prompts/detective';
+import type {
+    ModelAsset,
+    ModelChatMessage
+} from '@/ts/types/api';
 import {
     type Ref,
     computed,
@@ -13,15 +22,7 @@ import {
 import {
     askDetectiveTutor
 } from '@/ts/ai/detective-tutor';
-import type {
-    DetectiveHistoryTurn,
-    DetectiveReplyKind,
-    DetectiveTextLength
-} from '@/ts/prompts/detective';
-import type {
-    ModelAsset,
-    ModelChatMessage
-} from '@/ts/types/api';
+import logger from '@/ts/logger';
 
 interface ChatSessionState {
     'messages': ModelChatMessage[];
@@ -285,6 +286,7 @@ export const useDetectiveChat = (
     const triggerHint = async () => {
         const promptText = userInput.value.trim() || 'Give me a hint for the next step.';
 
+        logger.logFeatureUsage( 'detective-hint' );
         userInput.value = '';
         await dispatchPrompt( promptText, 'hint' );
     };

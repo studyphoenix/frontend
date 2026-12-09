@@ -16,6 +16,7 @@
     import type {
         LlmMessage
     } from '@/ts/types/ai';
+    import logger from '@/ts/logger';
     import {
         request
     } from '@janishutz/oidc-login-sdk-browser';
@@ -106,6 +107,8 @@
         }
 
         const created = await res.json() as ControllerCreatedResponse;
+
+        logger.logAIChatUsage( prompt, modelMessage, 'standard-chat', created.id );
 
         return created.id;
     };
