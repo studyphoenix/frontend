@@ -13,6 +13,10 @@ export const AB_TEST_TARGET_SUBTOPIC_1_NAME = '';
 
 export const AB_TEST_TARGET_SUBTOPIC_2_NAME = '';
 
+export const AB_TEST_1_CORRECT: string[] = [];
+
+export const AB_TEST_2_CORRECT: string[] = [];
+
 export const studyPhase = ref( 0 );
 
 export const activeFormat = ref<SubtopicFormat>( 'naive-list' );
