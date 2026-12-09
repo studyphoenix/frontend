@@ -17,6 +17,11 @@ export const studyPhase = ref( 0 );
 
 export const activeFormat = ref<SubtopicFormat>( 'naive-list' );
 
+export const AB_TEST_ENABLED = import.meta.env.VITE_ENABLE_AB_TEST === 'true';
+
+// FIXME: this needs to be set to false when the test completes so the user can explore properly
+export const abTestInProgress = ref( AB_TEST_ENABLED );
+
 const STUDY_PHASE_KEY = 'sp-study-phase';
 
 export const loadPhase = () => {
@@ -25,6 +30,8 @@ export const loadPhase = () => {
     if ( phase === '1' ) {
         studyPhase.value = 1;
         activeFormat.value = activeFormat.value === 'naive-list' ? 'tech-tree' : 'naive-list';
+    } else if ( phase === '2' ) {
+        abTestInProgress.value = false;
     } else if ( phase !== '0' ) {
         localStorage.setItem( STUDY_PHASE_KEY, '0' );
     }
