@@ -8,7 +8,6 @@
     } from '@/stores/authstore';
 
     const dialog = ref( false );
-
     const props = defineProps<{
         'useListItem'?: boolean
     }>();
@@ -30,7 +29,7 @@
         title="Logout"
         @click="dialog = true"
     />
-    <v-btn 
+    <v-btn
         v-else
         @click="dialog = true"
     >
