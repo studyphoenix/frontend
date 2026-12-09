@@ -95,7 +95,7 @@ router.beforeEach( async to => {
                 'name': 'home'
             };
         } else {
-            loadUserProfile();
+            await loadUserProfile();
         }
     } else if ( to.name === 'home' && store.isAuth ) {
         return {

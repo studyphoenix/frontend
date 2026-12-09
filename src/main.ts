@@ -28,9 +28,6 @@ configure( {
     'throwOnNotOkResponse': false
 } );
 
-// FIX: run this after the user has accepted the ethics agreement instead of here
-// logger.initTracking();
-
 const app = createApp( App );
 
 registerPlugins( app );

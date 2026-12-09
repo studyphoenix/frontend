@@ -6,6 +6,14 @@ import {
 let cursorTrackingTimeout = 250;
 let trackingInitialized = false;
 
+const logIfEnabled = ( name: string, payload: number | string | object | boolean ) => {
+    if ( !trackingInitialized ) {
+        return;
+    }
+
+    flaglogr.log( name, payload );
+};
+
 const describeClickTarget = ( target: EventTarget | null ): string => {
     if ( !( target instanceof HTMLElement ) ) {
         return 'unknown';
@@ -46,7 +54,7 @@ const initTracking = ( cursorTrackingInterval?: number, interval?: number ) => {
 
     trackingInitialized = true;
 
-    flaglogr.log( 'viewport', {
+    logIfEnabled( 'viewport', {
         'w': window.innerWidth,
         'h': window.innerHeight
     } );
@@ -56,7 +64,7 @@ const initTracking = ( cursorTrackingInterval?: number, interval?: number ) => {
     window.addEventListener( 'mousemove', ev => {
         if ( new Date().getTime() - lastEventTimestamp > cursorTrackingTimeout ) {
             lastEventTimestamp = new Date().getTime();
-            flaglogr.log( 'mouse-pos', {
+            logIfEnabled( 'mouse-pos', {
                 'x': ev.x,
                 'y': ev.y
             } );
@@ -69,7 +77,7 @@ const initTracking = ( cursorTrackingInterval?: number, interval?: number ) => {
 };
 
 const logMouseClick = ( ev: MouseEvent, target: string ) => {
-    flaglogr.log( 'mouse-click', {
+    logIfEnabled( 'mouse-click', {
         'x': ev.x,
         'y': ev.y,
         'target': target
@@ -77,19 +85,19 @@ const logMouseClick = ( ev: MouseEvent, target: string ) => {
 };
 
 const logSurveyStart = ( id: string ) => {
-    flaglogr.log( 'survey-start', id );
+    logIfEnabled( 'survey-start', id );
 };
 
 const logSurveyCompletion = ( id: string ) => {
-    flaglogr.log( 'survey-end', id );
+    logIfEnabled( 'survey-end', id );
 };
 
 const logFeatureUsage = ( featureName: string ) => {
-    flaglogr.log( 'feature-usage', featureName );
+    logIfEnabled( 'feature-usage', featureName );
 };
 
 const logUserSelectedCorrectItem = ( id: string ) => {
-    flaglogr.log( 'correct-selection', id );
+    logIfEnabled( 'correct-selection', id );
 };
 
 /**
@@ -97,7 +105,7 @@ const logUserSelectedCorrectItem = ( id: string ) => {
  * @param feature - The feature it was used for
  */
 const logAIUsage = ( feature: string ) => {
-    flaglogr.log( 'ai-usage', feature );
+    logIfEnabled( 'ai-usage', feature );
 };
 
 /**
@@ -109,7 +117,7 @@ const logAIUsage = ( feature: string ) => {
  * @param backendId - the id of the chat message on the backend
  */
 const logAIChatUsage = ( request: string, response: string, feature: string, backendId: number ) => {
-    flaglogr.log( 'ai-details', {
+    logIfEnabled( 'ai-details', {
         'req-len': request.length,
         'req-words': request.split( ' ' ).length,
         'res-len': response.length,
@@ -120,53 +128,55 @@ const logAIChatUsage = ( request: string, response: string, feature: string, bac
 };
 
 const logCreated = ( kind: string, backendId: number ) => {
-    flaglogr.log( 'created-' + kind, backendId );
+    logIfEnabled( 'created-' + kind, backendId );
 };
 
 const logUpdated = ( kind: string, backendId: number ) => {
-    flaglogr.log( 'updated-' + kind, backendId );
+    logIfEnabled( 'updated-' + kind, backendId );
 };
 
 const logDeleted = ( kind: string, backendId: number ) => {
-    flaglogr.log( 'deleted-' + kind, backendId );
+    logIfEnabled( 'deleted-' + kind, backendId );
 };
 
 const logAssociated = ( kind: string, parent: number, children: number[] ) => {
-    flaglogr.log( 'associated-' + kind, {
+    logIfEnabled( 'associated-' + kind, {
         'p': parent,
         'c': children
     } );
 };
 
 const logDeassociated = ( kind: string, parent: number, children: number[] ) => {
-    flaglogr.log( 'deassociated-' + kind, {
+    logIfEnabled( 'deassociated-' + kind, {
         'p': parent,
         'c': children
     } );
 };
 
 const logPageView = ( name: string, path: string ) => {
-    flaglogr.log( 'page-view', {
+    logIfEnabled( 'page-view', {
         'name': name,
         'path': path
     } );
 };
 
 const logTaskEvent = ( phase: 'start' | 'complete', variant: string, taskId: string ) => {
-    flaglogr.log( 'task-' + phase, {
+    logIfEnabled( 'task-' + phase, {
         'variant': variant,
         'taskId': taskId
     } );
 };
 
 const logSubtopicOpened = ( variant: 'tech-tree' | 'naive-list', subtopicId: number ) => {
-    flaglogr.log( 'subtopic-opened', {
+    logIfEnabled( 'subtopic-opened', {
         'variant': variant,
         'id': subtopicId
     } );
 };
 
-const logGeneric = flaglogr.log;
+const logGeneric = ( name: string, payload: number | string | object | boolean ) => {
+    logIfEnabled( name, payload );
+};
 
 export default {
     initTracking,

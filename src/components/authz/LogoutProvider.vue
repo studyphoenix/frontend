@@ -16,6 +16,11 @@
         const store = useAuthStore();
 
         store.isAuth = false;
+        store.username = '';
+        store.email = '';
+        store.ethicsAgreed = null;
+        store.group = null;
+        store.ordering = null;
 
         sdk.auth.logout();
         dialog.value = false;

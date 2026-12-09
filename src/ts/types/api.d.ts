@@ -17,6 +17,9 @@ export interface ControllerCreatedResponse {
 export interface ControllerUserProfileResponse {
     /** @example "jane.doe@example.com" */
     'email': string;
+    'ethicsAgreed'?: boolean;
+    'group'?: number;
+    'ordering'?: number;
     /** @example "My Nice Username" */
     'username': string;
 }
