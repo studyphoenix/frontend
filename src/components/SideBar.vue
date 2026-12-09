@@ -5,6 +5,7 @@
     import {
         useTheme
     } from 'vuetify';
+    import LogoutProvider from '@/components/authz/LogoutProvider.vue';
 
     const theme = useTheme();
     const toggleTheme = theme.toggle;
@@ -61,6 +62,7 @@
         </v-list>
         <template #append>
             <v-list density="compact">
+                <logout-provider :use-list-item="true" />
                 <v-list-item
                     prepend-icon="mdi-theme-light-dark"
                     title="Theme"

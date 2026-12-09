@@ -9,6 +9,10 @@
 
     const dialog = ref( false );
 
+    const props = defineProps<{
+        'useListItem'?: boolean
+    }>();
+
     const logout = () => {
         const store = useAuthStore();
 
@@ -20,7 +24,16 @@
 </script>
 
 <template>
-    <v-btn @click="dialog = true">
+    <v-list-item
+        v-if="props.useListItem"
+        prepend-icon="mdi-logout"
+        title="Logout"
+        @click="dialog = true"
+    />
+    <v-btn 
+        v-else
+        @click="dialog = true"
+    >
         Log Out
     </v-btn>
     <v-dialog
