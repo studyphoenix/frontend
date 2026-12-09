@@ -6,6 +6,7 @@ import {
 import {
     createApp
 } from 'vue';
+import logger from './ts/logger';
 import {
     registerPlugins
 } from '@/plugins';
@@ -26,6 +27,9 @@ configure( {
     'authErrorEvent': 'autherror',
     'throwOnNotOkResponse': false
 } );
+
+// FIX: run this after the user has accepted the ethics agreement instead of here
+logger.initTracking();
 
 const app = createApp( App );
 
