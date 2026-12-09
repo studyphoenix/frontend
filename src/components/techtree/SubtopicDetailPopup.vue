@@ -171,10 +171,7 @@
                     studyPhase.value += 1;
                 }
 
-                if ( activeFormat.value === 'naive-list' )
-                    activeFormat.value = 'tech-tree';
-                else
-                    activeFormat.value = 'naive-list';
+                activeFormat.value = activeFormat.value === 'naive-list' ? 'tech-tree' : 'naive-list';
             }
 
             if ( props.subjectId && props.subjectId > 0 ) {
