@@ -5,6 +5,10 @@
         ref,
         watch
     } from 'vue';
+    import {
+        useRoute,
+        useRouter
+    } from 'vue-router';
     import DetectiveModeView from '@/components/chat/DetectiveModeView.vue';
     import type {
         ModelChat
@@ -18,10 +22,6 @@
     import {
         request
     } from '@janishutz/oidc-login-sdk-browser';
-    import {
-        useRoute,
-        useRouter
-    } from 'vue-router';
 
     const route = useRoute();
     const router = useRouter();

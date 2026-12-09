@@ -1,6 +1,5 @@
 import type {
     ControllerBatchUpdateScoreRequest,
-    ControllerCreatedResponse,
     ModelFlashcard,
     ModelSubtopic
 } from '@/ts/types/api';
@@ -126,9 +125,7 @@ export const useFlashcards = () => {
 
     const fetchSubjectSubtopics = async ( subjectId: number ): Promise<ModelSubtopic[]> => {
         if ( isBackendless ) {
-            const list = collectUniqueSubtopics( createSampleSubtopics() );
-
-            return list;
+            return collectUniqueSubtopics( createSampleSubtopics() );
         }
 
         const res = await request.get( `/subjects/techtree/get/${ subjectId }` );
@@ -138,9 +135,8 @@ export const useFlashcards = () => {
         }
 
         const raw = await res.json();
-        const list = collectUniqueSubtopics( Array.isArray( raw ) ? raw : [] );
 
-        return list;
+        return collectUniqueSubtopics( Array.isArray( raw ) ? raw : [] );
     };
 
     const loadSubjectFlashcardPot = async ( subjectId: number ): Promise<SubtopicFlashcard[]> => {
@@ -174,27 +170,31 @@ export const useFlashcards = () => {
                 return pot;
             }
 
-            const results = await Promise.all( subtopicsList.map( async st => {
-                const res = await request.get( `/flashcards/search?subtopic=${ st.id }` );
+            const res = await request.get( '/flashcards/search' );
 
-                if ( !res.ok ) {
-                    return [];
+            if ( !res.ok ) {
+                throw new Error( `Failed to load subject flashcards (${ res.status })` );
+            }
+
+            const fallbackSubtopic = subtopicsList[0];
+
+            for ( const card of asFlashcards( await res.json() ) ) {
+                if ( seenCardIds.has( card.id ) ) {
+                    continue;
                 }
 
-                return asFlashcards( await res.json() ).map( card => ( {
-                    ...card,
-                    'score': normalizeImportanceScore( card.score ),
-                    'subtopicId': st.id,
-                    'subtopicName': st.name
-                } ) );
-            } ) );
+                seenCardIds.add( card.id );
+                const matchedSubtopic = subtopicsList.find( st => {
+                    return Boolean( st.name ) && card.name.toLowerCase().includes( st.name.toLowerCase() );
+                } ) ?? fallbackSubtopic;
 
-            for ( const group of results ) {
-                for ( const card of group ) {
-                    if ( !seenCardIds.has( card.id ) ) {
-                        seenCardIds.add( card.id );
-                        pot.push( card );
-                    }
+                if ( matchedSubtopic ) {
+                    pot.push( {
+                        ...card,
+                        'score': normalizeImportanceScore( card.score ),
+                        'subtopicId': matchedSubtopic.id,
+                        'subtopicName': matchedSubtopic.name
+                    } );
                 }
             }
 
@@ -229,8 +229,13 @@ export const useFlashcards = () => {
                 'count': options.count ?? 4
             } );
 
+            if ( drafts.length === 0 ) {
+                return flashcards.value;
+            }
+
+            const now = new Date().toISOString();
+
             if ( isBackendless ) {
-                const now = new Date().toISOString();
                 const baseId = Date.now();
 
                 flashcards.value = [
@@ -249,17 +254,13 @@ export const useFlashcards = () => {
                 return flashcards.value;
             }
 
-            const createdIds: number[] = [];
+            const res = await request.put( '/flashcards/bulk', JSON.stringify( drafts ) );
 
-            for ( const draft of drafts ) {
-                const res = await request.put( '/flashcards/create', JSON.stringify( draft ) );
-
-                if ( !res.ok ) {
-                    throw new Error( `Failed to save flashcard "${ draft.name }" (${ res.status })` );
-                }
-
-                createdIds.push( ( await res.json() as ControllerCreatedResponse ).id );
+            if ( !res.ok ) {
+                throw new Error( `Failed to bulk create flashcards (${ res.status })` );
             }
+
+            const createdIds = ( await res.json() ) as number[];
 
             if ( options.subtopicId && options.subtopicId > 0 && createdIds.length > 0 ) {
                 try {
@@ -270,7 +271,21 @@ export const useFlashcards = () => {
                 } catch { /* optional association */ }
             }
 
-            return await loadFlashcards( options.subtopicId, options.chatId );
+            const createdCards: ModelFlashcard[] = drafts.map( ( draft, idx ) => ( {
+                'id': createdIds[idx] ?? ( Date.now() + idx ),
+                'name': draft.name,
+                'content': draft.content,
+                'completionCount': 0,
+                'score': 0.5,
+                'updatedAt': now
+            } ) );
+
+            flashcards.value = [
+                ...flashcards.value,
+                ...createdCards
+            ];
+
+            return flashcards.value;
         } catch ( err ) {
             error.value = err instanceof Error ? err.message : 'Failed to create flashcards';
 
