@@ -120,7 +120,7 @@
 
             <v-btn
                 aria-label="Get a hint"
-                color="amber-darken-2"
+                color="warning"
                 density="compact"
                 :disabled="isSending"
                 height="32"
@@ -171,22 +171,5 @@
         background-color: rgb(var(--v-theme-surface));
         border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
         box-sizing: border-box;
-    }
-
-    .messages-scroll-area {
-        box-sizing: border-box;
-        flex: 1 1 0;
-        min-height: 0;
-        overflow-y: auto;
-
-        :deep(.v-sheet) {
-            padding-top: 6px !important;
-            padding-bottom: 6px !important;
-        }
-
-        :deep(p) {
-            margin-top: 0;
-            margin-bottom: 0;
-        }
     }
 </style>

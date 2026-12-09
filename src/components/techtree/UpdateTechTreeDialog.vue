@@ -247,7 +247,7 @@
                     </v-btn>
 
                     <v-btn
-                        color="on-surface"
+                        color="primary"
                         :loading="generating"
                         prepend-icon="mdi-auto-fix"
                         variant="tonal"
@@ -322,7 +322,7 @@
                         </v-btn>
 
                         <v-btn
-                            color="on-surface"
+                            color="primary"
                             :loading="saving"
                             prepend-icon="mdi-check"
                             variant="tonal"

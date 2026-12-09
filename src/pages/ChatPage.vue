@@ -179,15 +179,20 @@
                     cols="12"
                     md="4"
                 >
-                    <v-sheet
-                        class="wip-card pa-6 d-flex flex-column align-center h-100"
-                        rounded="lg"
+                    <v-card
+                        class="mode-card pa-6 d-flex flex-column align-center h-100"
+                        rounded="xl"
+                        variant="flat"
                     >
-                        <v-icon
-                            class="mb-3 text-medium-emphasis"
-                            :icon="item.icon"
-                            size="40"
-                        />
+                        <v-avatar
+                            class="mb-4"
+                            color="primary"
+                            rounded="lg"
+                            size="48"
+                            variant="tonal"
+                        >
+                            <v-icon :icon="item.icon" size="26" />
+                        </v-avatar>
 
                         <div class="text-subtitle-1 font-weight-bold mb-2">
                             {{ item.label }} Mode
@@ -205,7 +210,7 @@
                         >
                             Start {{ item.label }} Mode
                         </v-btn>
-                    </v-sheet>
+                    </v-card>
                 </v-col>
             </v-row>
 
@@ -227,7 +232,13 @@
         flex-wrap: nowrap;
     }
 
-    .wip-card {
+    .mode-card {
         border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+        background-color: rgb(var(--v-theme-surface));
+        transition: border-color 0.2s ease;
+
+        &:hover {
+            border-color: rgba(var(--v-theme-primary), 0.55);
+        }
     }
 </style>

@@ -33,6 +33,11 @@
 .subtopic-row {
     border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
     cursor: pointer;
+    transition: border-color 0.15s ease;
+
+    &:hover {
+        border-color: rgba(var(--v-theme-primary), 0.55);
+    }
 }
 
 .prerequisite-tooltip {

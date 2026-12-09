@@ -291,7 +291,7 @@
                 <v-btn
                     v-if="props.hasSubtopics"
                     class="flex-grow-1"
-                    color="on-surface"
+                    color="primary"
                     :disabled="subjectAssets.length === 0"
                     prepend-icon="mdi-auto-fix"
                     variant="tonal"

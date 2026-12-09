@@ -201,26 +201,33 @@
 
         <ChatRenderer
             :key="compKey"
-            class="h-100 flex-column d-flex text-body-large"
+            class="h-100 flex-column d-flex text-body-2"
             :messages="msgs"
             @del="del"
         />
-        <v-sheet class="d-flex ga-2 pa-2 border rounded-lg" style="position: sticky; bottom: 0;">
+        <v-sheet
+            class="d-flex align-center ga-2 pa-2 border rounded-lg w-100"
+            style="position: sticky; bottom: 0;"
+        >
             <v-text-field
                 v-model="userMessage"
-                :disabled="!canSend"
-                rows="1"
                 autofocus
+                density="compact"
+                :disabled="!canSend"
+                hide-details
                 label="Ask Anything"
+                variant="outlined"
                 @keypress.enter="send"
             />
             <v-btn
-                :disabled="!canSend"
-                :loading="!canSend"
-                class="align-self-start"
+                aria-label="Send message"
+                color="primary"
+                :disabled="!canSend || !userMessage.trim()"
+                height="40"
                 icon="mdi-send"
-                width="56"
-                height="56"
+                :loading="!canSend"
+                variant="tonal"
+                width="40"
                 @click="send"
             />
         </v-sheet>

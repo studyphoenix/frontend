@@ -178,13 +178,13 @@
                 color="on-surface"
                 prepend-icon="mdi-arrow-left"
                 to="/techtree"
-                variant="tonal"
+                variant="outlined"
             >
                 Back to Tech Tree
             </v-btn>
             <v-btn
                 v-else
-                color="on-surface"
+                color="primary"
                 :loading="generating"
                 prepend-icon="mdi-auto-fix"
                 variant="tonal"
@@ -311,7 +311,7 @@
                     </v-btn>
 
                     <v-btn
-                        color="on-surface"
+                        color="primary"
                         :disabled="!userAnswer.trim()"
                         :loading="checking"
                         variant="tonal"
@@ -357,7 +357,7 @@
 
                         <v-btn
                             class="flex-shrink-0"
-                            color="on-surface"
+                            color="primary"
                             append-icon="mdi-arrow-right"
                             size="small"
                             variant="tonal"

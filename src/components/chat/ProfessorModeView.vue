@@ -111,7 +111,7 @@
             <div class="d-flex align-center ga-3 min-width-0">
                 <v-btn
                     aria-label="Back to Tech Tree"
-                    class="header-action-btn header-icon-btn flex-shrink-0"
+                    class="header-action-btn flex-shrink-0"
                     color="on-surface"
                     height="40"
                     icon="mdi-arrow-left"
@@ -270,10 +270,6 @@
             &:hover {
                 border-color: rgba(var(--v-border-color), 0.87);
             }
-        }
-
-        .header-icon-btn {
-            border-radius: 4px;
         }
     }
 

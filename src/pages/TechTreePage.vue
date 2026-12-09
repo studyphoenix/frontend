@@ -289,6 +289,7 @@
 
                 <v-alert
                     v-else-if="error || stateStore.subjectsError"
+                    class="ma-4"
                     :icon="false"
                     type="error"
                     variant="tonal"
@@ -302,9 +303,8 @@
                 >
                     <span>No subjects found yet. Create a subject first.</span>
                     <v-btn
-                        color="on-surface"
+                        color="primary"
                         prepend-icon="mdi-plus"
-                        variant="outlined"
                         @click="openCreateSubjectDialog"
                     >
                         Create Subject
@@ -372,6 +372,7 @@
 
                 <div v-if="graph.nodes.length > 0" class="canvas-controls d-flex align-center pa-1">
                     <v-btn
+                        color="on-surface"
                         density="compact"
                         icon="mdi-crosshairs-gps"
                         size="small"

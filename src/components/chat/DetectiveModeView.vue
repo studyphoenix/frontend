@@ -125,10 +125,11 @@
                 </v-btn>
 
                 <v-btn
+                    color="on-surface"
                     density="compact"
                     :prepend-icon="showAssetPane ? 'mdi-eye-off-outline' : 'mdi-file-document-outline'"
                     size="small"
-                    variant="tonal"
+                    variant="outlined"
                     @click="showAssetPane = !showAssetPane"
                 >
                     {{ showAssetPane ? 'Hide Materials' : 'Show Materials' }}

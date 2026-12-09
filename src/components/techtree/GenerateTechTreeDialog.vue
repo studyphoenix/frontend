@@ -285,7 +285,7 @@
                     </v-btn>
 
                     <v-btn
-                        color="on-surface"
+                        color="primary"
                         :disabled="!hasGenerationInput || loadingAssets"
                         :loading="generating"
                         prepend-icon="mdi-auto-fix"
@@ -348,7 +348,7 @@
                         </v-btn>
 
                         <v-btn
-                            color="on-surface"
+                            color="primary"
                             :loading="saving"
                             prepend-icon="mdi-check"
                             variant="tonal"
