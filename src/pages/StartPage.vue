@@ -28,25 +28,25 @@
 
 <template>
     <div class="landing-page">
-        <div class="landing-shell">
-            <header class="landing-header">
-                <a class="landing-header__brand" href="/">
-                    <span class="landing-header__title">StudyPhoenix</span>
-                </a>
+        <div class="landing-fold">
+            <div class="landing-shell landing-fold__content">
+                <header class="landing-header">
+                    <a class="landing-header__brand" href="/">
+                        <span class="landing-header__title">StudyPhoenix</span>
+                    </a>
 
-                <div class="landing-header__actions">
-                    <v-btn
-                        aria-label="Toggle color theme"
-                        color="on-surface"
-                        :icon="isDark ? 'mdi-weather-sunny' : 'mdi-weather-night'"
-                        size="small"
-                        variant="text"
-                        @click="toggleTheme"
-                    />
-                </div>
-            </header>
+                    <div class="landing-header__actions">
+                        <v-btn
+                            aria-label="Toggle color theme"
+                            color="on-surface"
+                            :icon="isDark ? 'mdi-weather-sunny' : 'mdi-weather-night'"
+                            size="small"
+                            variant="text"
+                            @click="toggleTheme"
+                        />
+                    </div>
+                </header>
 
-            <main>
                 <section class="landing-hero">
                     <div class="landing-hero__inner">
                         <img
@@ -86,10 +86,46 @@
                     </div>
                 </section>
 
-                <LandingModesSection />
-            </main>
+                <div class="landing-scroll-cue">
+                    <v-btn
+                        aria-label="Scroll to how it works"
+                        class="landing-scroll-cue__btn"
+                        color="on-surface"
+                        icon="mdi-chevron-down"
+                        size="small"
+                        variant="text"
+                        @click="scrollToHowItWorks"
+                    />
+                </div>
+            </div>
+        </div>
 
-            <footer class="landing-footer">
+        <main>
+            <LandingModesSection />
+
+            <section class="landing-section landing-cta">
+                <div class="landing-shell">
+                    <div class="landing-cta__inner">
+                        <h2 class="landing-section__heading mb-3">
+                            Ready to organize your course?
+                        </h2>
+                        <p class="landing-section__lead text-body-1 mb-6">
+                            Log in to upload your materials and map out your first Tech Tree.
+                        </p>
+                        <LoginProvider
+                            :auto-check="false"
+                            append-icon="mdi-arrow-right"
+                            color="red-darken-3"
+                            label="Log In"
+                            size="large"
+                        />
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="landing-footer">
+            <div class="landing-shell">
                 <div class="d-flex align-center justify-space-between ga-3">
                     <span>© 2026 StudyPhoenix</span>
 
@@ -103,7 +139,7 @@
                         <span>GitHub</span>
                     </a>
                 </div>
-            </footer>
-        </div>
+            </div>
+        </footer>
     </div>
 </template>
