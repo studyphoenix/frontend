@@ -3,6 +3,7 @@
         AB_TEST_TARGET_SUBTOPIC_1_NAME,
         AB_TEST_TARGET_SUBTOPIC_2_NAME,
         activeFormat,
+        abTestInProgress,
         studyPhase
     } from '@/ts/abtest';
     import type {
@@ -169,6 +170,10 @@
                 if ( activeSubtopic.value?.name
                     === ( studyPhase.value === 0 ? AB_TEST_TARGET_SUBTOPIC_1_NAME : AB_TEST_TARGET_SUBTOPIC_2_NAME ) ) {
                     studyPhase.value += 1;
+
+                    if ( studyPhase.value === 2 ) {
+                        abTestInProgress.value = false;
+                    }
                 }
 
                 activeFormat.value = activeFormat.value === 'naive-list' ? 'tech-tree' : 'naive-list';

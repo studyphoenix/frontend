@@ -19,7 +19,7 @@ export const activeFormat = ref<SubtopicFormat>( 'naive-list' );
 
 export const AB_TEST_ENABLED = import.meta.env.VITE_ENABLE_AB_TEST === 'true';
 
-// FIXME: this needs to be set to false when the test completes so the user can explore properly
+// fixed. set to false after studyPhase.value === 2, just after incrementing
 export const abTestInProgress = ref( AB_TEST_ENABLED );
 
 const STUDY_PHASE_KEY = 'sp-study-phase';
