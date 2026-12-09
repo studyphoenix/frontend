@@ -12,8 +12,25 @@
         useAuthStore
     } from '@/stores/authstore';
 
+    const props = withDefaults( defineProps<{
+        'autoCheck'?: boolean;
+        'label'?: string;
+        'color'?: string;
+        'variant'?: 'flat' | 'text' | 'elevated' | 'tonal' | 'outlined' | 'plain';
+        'size'?: 'x-small' | 'small' | 'default' | 'large' | 'x-large';
+        'appendIcon'?: string;
+        'prependIcon'?: string;
+    }>(), {
+        'autoCheck': true,
+        'label': 'Log In',
+        'color': 'primary',
+        'variant': 'elevated',
+        'size': 'default',
+        'appendIcon': undefined,
+        'prependIcon': undefined
+    } );
     const store = useAuthStore();
-    const isLoggingIn = ref( true );
+    const isLoggingIn = ref( props.autoCheck );
 
     const check = async ( force?: boolean ) => {
         isLoggingIn.value = true;
@@ -42,11 +59,21 @@
         isLoggingIn.value = false;
     };
 
-    onMounted( check );
+    if ( props.autoCheck ) {
+        onMounted( check );
+    }
 </script>
 
 <template>
-    <v-btn @click="login">
-        Log In
+    <v-btn
+        :append-icon="props.appendIcon"
+        :color="props.color"
+        :loading="isLoggingIn"
+        :prepend-icon="props.prependIcon"
+        :size="props.size"
+        :variant="props.variant"
+        @click="login"
+    >
+        {{ props.label }}
     </v-btn>
 </template>
