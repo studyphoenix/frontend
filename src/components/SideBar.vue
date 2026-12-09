@@ -1,17 +1,36 @@
 <script setup lang="ts">
+    import LogoutProvider from '@/components/authz/LogoutProvider.vue';
+    import {
+        computed
+    } from 'vue';
+    import {
+        openAssetManager
+    } from '@/composables/asset-manager';
     import {
         useAuthStore
     } from '@/stores/authstore';
     import {
         useTheme
     } from 'vuetify';
-    import LogoutProvider from '@/components/authz/LogoutProvider.vue';
 
     const theme = useTheme();
     const toggleTheme = theme.toggle;
     const store = useAuthStore();
-    const username = store.username;
-    const email = store.email;
+    const displayName = computed( () => store.username.trim() || 'Account' );
+    const displayEmail = computed( () => store.email.trim() );
+    const userInitials = computed( () => {
+        const name = store.username.trim();
+
+        if ( !name ) {
+            return '';
+        }
+
+        return name
+            .split( /\s+/ )
+            .slice( 0, 2 )
+            .map( part => part[ 0 ]?.toUpperCase() ?? '' )
+            .join( '' );
+    } );
 </script>
 
 <template>
@@ -22,10 +41,26 @@
     >
         <v-list nav>
             <v-list-item
-                prepend-avatar="https://randomuser.me/api/portraits/women/84.jpg"
-                :subtitle="email"
-                :title="username"
-            />
+                :subtitle="displayEmail || undefined"
+                :title="displayName"
+            >
+                <template #prepend>
+                    <v-avatar
+                        color="primary"
+                        size="28"
+                        variant="tonal"
+                    >
+                        <span v-if="userInitials" class="text-caption font-weight-bold">
+                            {{ userInitials }}
+                        </span>
+                        <v-icon
+                            v-else
+                            icon="mdi-account-outline"
+                            size="18"
+                        />
+                    </v-avatar>
+                </template>
+            </v-list-item>
         </v-list>
 
         <v-divider />
@@ -36,21 +71,7 @@
                 title="Home"
                 value="home"
                 link
-                to="/"
-            />
-            <v-list-item
-                prepend-icon="mdi-chat"
-                title="Chats"
-                value="chats"
-                link
-                to="/chat"
-            />
-            <v-list-item
-                prepend-icon="mdi-school"
-                title="Subjects"
-                value="subjects"
-                link
-                to="/subjects"
+                to="/app"
             />
             <v-list-item
                 prepend-icon="mdi-sitemap"
@@ -58,6 +79,12 @@
                 value="techtree"
                 link
                 to="/techtree"
+            />
+            <v-list-item
+                prepend-icon="mdi-folder-multiple-outline"
+                title="Assets"
+                value="assets"
+                @click="openAssetManager( 'default' )"
             />
         </v-list>
         <template #append>
