@@ -8,3 +8,17 @@
 
 ## Development Guide
 See [here](https://studyphoenix.github.io/guide)
+
+
+## Deployment
+If you wish to use Sentry in the frontend, you need to build the container yourself.
+
+For that, create a `.env` file with the following contents, if you want automated Sourcemap uploads:
+```env
+SENTRY_URL=<url to sentry>
+SENTRY_AUTH_TOKEN=<sentry auth token>
+SENTRY_PROJ=<sentry project name>
+SENTRY_ORG=<sentry organization>
+```
+
+then build the frontend using the `build.sh` script and provide the sentry DSN for the `vue` application to use

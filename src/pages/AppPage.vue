@@ -1,5 +1,4 @@
 <script setup lang="ts">
-    import LogoutProvider from '@/components/authz/LogoutProvider.vue';
     import SideBar from '@/components/SideBar.vue';
     import {
         openAssetManager
@@ -41,9 +40,6 @@
                 width="256"
                 height="256"
             >
-        </div>
-        <div class="d-flex justify-end mt-auto">
-            <LogoutProvider />
         </div>
     </v-container>
 </template>
