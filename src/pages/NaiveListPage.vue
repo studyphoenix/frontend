@@ -4,7 +4,11 @@
         ref,
         watch
     } from 'vue';
+    import {
+        useRoute
+    } from 'vue-router';
     import SideBar from '@/components/SideBar.vue';
+    import StudyTaskPromptDialog from '@/components/techtree/StudyTaskPromptDialog.vue';
     import SubtopicDetailPopup from '@/components/techtree/SubtopicDetailPopup.vue';
     import {
         useStateStore
@@ -19,6 +23,7 @@
         useTechTree
     } from '@/composables/techtree';
 
+    const route = useRoute();
     const stateStore = useStateStore();
     const {
         subtopics,
@@ -28,6 +33,14 @@
     } = useTechTree();
     const selectedSubtopic = ref<ModelSubtopic | null>( null );
     const popupOpen = ref( false );
+    const studyTaskPromptOpen = ref(
+        import.meta.env.VITE_ENABLE_AB_TEST === 'true' && route.query.taskStarted !== 'true'
+    );
+    const subtopicTitle = computed( () => {
+        return typeof route.query.subtopic_title === 'string'
+            ? route.query.subtopic_title
+            : '[Subtopic title]';
+    } );
     const selectedSubjectItem = computed( () => {
         return stateStore.subjects.find( subject => subject.id === stateStore.selectedSubject ) ?? null;
     } );
@@ -242,6 +255,13 @@
             v-model="popupOpen"
             :subject-id="stateStore.selectedSubject"
             :subtopic="selectedSubtopic"
+        />
+
+        <StudyTaskPromptDialog
+            v-model="studyTaskPromptOpen"
+            :subject_title="selectedSubjectItem?.name ?? 'your subject'"
+            :subtopic_title="subtopicTitle"
+            subtopic_format="naive-list"
         />
     </v-container>
 </template>

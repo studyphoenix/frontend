@@ -10,6 +10,9 @@
         ref,
         watch
     } from 'vue';
+    import {
+        useRouter
+    } from 'vue-router';
     import CreateSubjectDialog from '@/components/subjects/CreateSubjectDialog.vue';
     import GenerateTechTreeDialog from '@/components/techtree/GenerateTechTreeDialog.vue';
     import type {
@@ -41,6 +44,15 @@
         useTechTreeUpdate
     } from '@/composables/techtree-update';
 
+    // props for A/B test dialog
+    const props = withDefaults( defineProps<{
+        'subtopic_format'?: 'tech-tree' | 'naive-list';
+        'subtopic_title'?: string;
+    }>(), {
+        'subtopic_format': 'tech-tree',
+        'subtopic_title': '[Subtopic title]'
+    } );
+    const router = useRouter();
     const stateStore = useStateStore();
     const {
         subjectAssets,
@@ -125,6 +137,18 @@
     const openUpdateTreeDialog = ( newAssetNames: string[] = [] ) => {
         recentSubjectAssetNames.value = newAssetNames;
         updateDialogOpen.value = true;
+    };
+
+    const handleStudyTaskStart = ( format: 'tech-tree' | 'naive-list' ) => {
+        if ( format === 'naive-list' ) {
+            router.push( {
+                'name': 'naive-list',
+                'query': {
+                    'taskStarted': 'true',
+                    'subtopic_title': props.subtopic_title
+                }
+            } );
+        }
     };
 
     watch( () => stateStore.selectedSubject, subjectId => {
@@ -320,7 +344,13 @@
         />
 
         <!-- A/B test -->
-        <StudyTaskPromptDialog v-model="studyTaskPromptOpen" />
+        <StudyTaskPromptDialog
+            v-model="studyTaskPromptOpen"
+            :subject_title="selectedSubjectItem?.name ?? 'your subject'"
+            :subtopic_title="props.subtopic_title"
+            :subtopic_format="props.subtopic_format"
+            @start="handleStudyTaskStart"
+        />
 
         <CreateSubjectDialog v-model="createSubjectDialogOpen" />
 
