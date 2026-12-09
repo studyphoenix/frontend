@@ -1,16 +1,16 @@
 .subject-picker {
-        padding: 1.5rem;
+    padding: 1.5rem;
 
-        &__grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr));
-            gap: 1rem;
-        }
-
-        &__error {
-            color: #b42318;
-        }
+    &__grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr));
+        gap: 1rem;
     }
+
+    &__error {
+        color: rgb(var(--v-theme-error));
+    }
+}
 
 .subject-folder {
     display: flex;
@@ -20,16 +20,16 @@
     width: 100%;
     min-height: 9rem;
     padding: 1rem;
-    border: 1px solid #ccc;
+    border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
     border-radius: 0.5rem;
-    background: #fff;
-    color: #000;
+    background: rgb(var(--v-theme-surface));
+    color: rgb(var(--v-theme-on-surface));
     font: inherit;
     letter-spacing: normal;
     text-align: center;
     text-transform: none;
     cursor: pointer;
-    transition: background-color 0.3s;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
 
     .v-btn__content {
         display: flex;
@@ -40,11 +40,12 @@
     }
 
     &:hover {
-        background-color: #f0f0f0;
+        background-color: rgba(var(--v-theme-on-surface), 0.06);
+        border-color: rgba(var(--v-theme-primary), 0.55);
     }
 
     &:focus-visible {
-        outline: 2px solid currentColor;
+        outline: 2px solid rgba(var(--v-theme-primary), 0.7);
         outline-offset: 2px;
     }
 
@@ -52,7 +53,7 @@
         border-style: dashed;
 
         .subject-folder__icon {
-            color: #000;
+            color: rgb(var(--v-theme-primary));
             font-size: 3rem;
         }
     }

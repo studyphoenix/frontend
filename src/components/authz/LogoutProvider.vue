@@ -47,13 +47,16 @@
         >
             <template #actions>
                 <v-btn
-                    class=""
+                    color="medium-emphasis"
                     text="Cancel"
+                    variant="text"
                     @click="dialog = false"
                 />
                 <v-btn
-                    class="text-weight-bold"
+                    class="font-weight-bold"
+                    color="primary"
                     text="Log Out"
+                    variant="tonal"
                     @click="logout"
                 />
             </template>
