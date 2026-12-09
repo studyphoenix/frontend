@@ -17,8 +17,8 @@
     const stateStore = useStateStore();
     const isLoadingSubjects = ref( isAbTestEnabled );
     const taskPromptOpen = ref( isAbTestEnabled );
-    // Default to the existing view until the profile API exposes the experiment ordering.
-    const activeFormat = ref<SubtopicFormat>( 'tech-tree' );
+    // Default until "ordering" attributte of user/profile is merged
+    const activeFormat = ref<SubtopicFormat>( 'naive-list' );
     const activePage = computed( () => {
         return activeFormat.value === 'naive-list' ? NaiveListPage : TechTreePage;
     } );

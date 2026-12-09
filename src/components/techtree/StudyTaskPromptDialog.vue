@@ -45,6 +45,8 @@
             <p class="text-body-1 mb-6">
                 Your task is to open a chat in Professor mode for the next subtopic you should study
                 before you can effectively study subtopic [subtopic].
+                
+                There may be multiple correct solutions.
             </p>
         </template>
         <template v-else>
@@ -63,9 +65,6 @@
                 <p class="mb-0">
                     Since you have plenty of time until next week,
                     you decide to study the prerequisites for [subtopic] first.
-                </p>
-                <p class="mb-0">
-                    Your task is to find a correct subtopic (there may be multiple correct solutions) to study and create a new chat as quickly as possible.
                 </p>
             </div>
         </template>
