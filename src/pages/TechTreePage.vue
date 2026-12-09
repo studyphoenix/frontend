@@ -1,6 +1,10 @@
 <script setup lang="ts">
     import '@vue-flow/core/dist/style.css';
     import type {
+        ControllerCreatedResponse,
+        ModelSubtopic
+    } from '@/ts/types/api';
+    import type {
         NodeMouseEvent,
         VueFlowStore
     } from '@vue-flow/core';
@@ -12,9 +16,6 @@
     } from 'vue';
     import CreateSubjectDialog from '@/components/subjects/CreateSubjectDialog.vue';
     import GenerateTechTreeDialog from '@/components/techtree/GenerateTechTreeDialog.vue';
-    import type {
-        ModelSubtopic
-    } from '@/ts/types/api';
     import SideBar from '@/components/SideBar.vue';
     import SubjectAssetsDialog from '@/components/techtree/SubjectAssetsDialog.vue';
     import SubtopicDetailPopup from '@/components/techtree/SubtopicDetailPopup.vue';
@@ -28,6 +29,12 @@
     } from '@/ts/util/techtree-layout';
     import logger from '@/ts/logger';
     import {
+        request
+    } from '@janishutz/oidc-login-sdk-browser';
+    import {
+        useRouter
+    } from 'vue-router';
+    import {
         useStateStore
     } from '@/stores/statestore';
     import {
@@ -40,6 +47,8 @@
         useTechTreeUpdate
     } from '@/composables/techtree-update';
 
+    const isBackendless = import.meta.env.VITE_BACKENDLESS === 'true';
+    const router = useRouter();
     const stateStore = useStateStore();
     const {
         subjectAssets,
@@ -68,6 +77,7 @@
     const updateDialogOpen = ref( false );
     const recentSubjectAssetNames = ref<string[]>( [] );
     const subjectAssetsDialogOpen = ref( false );
+    const startingFlashcardSession = ref( false );
     const selectedSubjectItem = computed( () => {
         return stateStore.subjects.find( s => s.id === stateStore.selectedSubject ) ?? null;
     } );
@@ -125,6 +135,56 @@
         updateDialogOpen.value = true;
     };
 
+    const startSubjectFlashcardSession = async () => {
+        const subject = selectedSubjectItem.value;
+
+        if ( !subject || startingFlashcardSession.value ) {
+            return;
+        }
+
+        const rawName = `${ subject.name } Flashcards`.replace( /[^\x20-\x7E]/g, '' ).trim();
+        const sessionName = ( rawName.length >= 3 ? rawName : 'Flashcard Session' ).slice( 0, 100 );
+
+        startingFlashcardSession.value = true;
+
+        try {
+            let chatId = Date.now();
+
+            if ( !isBackendless ) {
+                try {
+                    const createRes = await request.put(
+                        '/chats/create',
+                        JSON.stringify( {
+                            'name': sessionName,
+                            'mode': 2
+                        } )
+                    );
+
+                    if ( createRes.ok ) {
+                        const created = await createRes.json() as ControllerCreatedResponse;
+
+                        chatId = created.id;
+                    }
+                } catch { /* fall back to local session ID */ }
+            }
+
+            await router.push( {
+                'name': 'chat',
+                'params': {
+                    'id': String( chatId )
+                },
+                'query': {
+                    'name': sessionName,
+                    'mode': '2',
+                    'subjectId': String( subject.id ),
+                    'scope': 'subject'
+                }
+            } );
+        } finally {
+            startingFlashcardSession.value = false;
+        }
+    };
+
     watch( () => stateStore.selectedSubject, subjectId => {
         loadSelectedSubject( subjectId );
     } );
@@ -156,7 +216,7 @@
                     </h1>
                 </div>
 
-                <div v-if="stateStore.subjects.length > 0" class="d-flex align-center ga-2">
+                <div v-if="stateStore.subjects.length > 0" class="d-flex align-center ga-2 flex-wrap">
                     <v-select
                         v-model="stateStore.selectedSubject"
                         density="compact"
@@ -206,6 +266,18 @@
                         @click="openUpdateTreeDialog()"
                     >
                         Update Tree
+                    </v-btn>
+                    <v-btn
+                        v-if="selectedSubjectItem && graph.nodes.length > 0"
+                        class="header-action-btn"
+                        color="on-surface"
+                        height="40"
+                        :loading="startingFlashcardSession"
+                        prepend-icon="mdi-cards-outline"
+                        variant="outlined"
+                        @click="startSubjectFlashcardSession"
+                    >
+                        Flashcard Session
                     </v-btn>
                 </div>
             </div>

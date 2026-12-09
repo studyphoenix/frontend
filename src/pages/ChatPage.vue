@@ -5,23 +5,23 @@
         ref,
         watch
     } from 'vue';
+    import {
+        useRoute,
+        useRouter
+    } from 'vue-router';
+    import DetectiveModeView from '@/components/chat/DetectiveModeView.vue';
     import type {
         ModelChat
     } from '@/ts/types/api';
     import ProfessorModeView from '@/components/chat/ProfessorModeView.vue';
     import SideBar from '@/components/SideBar.vue';
     import StudentModeView from '@/components/chat/StudentModeView.vue';
-    import DetectiveModeView from '@/components/chat/DetectiveModeView.vue';
     import {
         getChatModeMeta
     } from '@/ts/util/chat-modes';
     import {
         request
     } from '@janishutz/oidc-login-sdk-browser';
-    import {
-        useRoute,
-        useRouter
-    } from 'vue-router';
 
     const route = useRoute();
     const router = useRouter();
@@ -54,6 +54,21 @@
             2,
             3
         ].includes( modeMeta.value.mode ) && ( Boolean( chat.value?.mode ) || Boolean( route.query.mode ) );
+    } );
+    const containerClass = computed( () => {
+        if ( modeMeta.value.mode === 1 ) {
+            return 'align-stretch mode-container pa-6';
+        }
+
+        if ( isActiveMode.value && modeMeta.value.mode === 2 ) {
+            return 'align-stretch mode-container px-6 pt-3 pb-3';
+        }
+
+        if ( isActiveMode.value && modeMeta.value.mode === 3 ) {
+            return 'align-stretch mode-container pa-4';
+        }
+
+        return 'align-center justify-center pa-6 text-center';
     } );
     const availableModes = computed( () => [
         {
@@ -114,7 +129,7 @@
 <template>
     <v-container
         class="fill-height d-flex flex-column"
-        :class="modeMeta.mode === 1 ? 'align-stretch professor-container pa-6' : isActiveMode ? 'align-stretch chat-viewport pa-4' : 'align-center justify-center text-center pa-6'"
+        :class="containerClass"
         fluid
     >
         <SideBar />
@@ -207,19 +222,12 @@
 </template>
 
 <style scoped lang="scss">
-    .professor-container {
+    .mode-container {
         height: 100dvh;
         flex-wrap: nowrap;
     }
 
     .wip-card {
         border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-    }
-
-    .chat-viewport {
-        box-sizing: border-box;
-        height: 100vh;
-        max-height: 100vh;
-        overflow: hidden;
     }
 </style>

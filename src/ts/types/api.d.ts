@@ -7,6 +7,8 @@
  * ---------------------------------------------------------------
  */
 
+export type ControllerBatchUpdateScoreRequest = Record<string, number>;
+
 export interface ControllerCreatedResponse {
     /** @example 0 */
     'id': number;
@@ -199,8 +201,20 @@ export interface ModelFlashcard {
     'content': string;
     'id': number;
     'name': string;
+    'score': number;
     /** @example "2026-12-17T13:47:33Z" */
     'updatedAt': string;
+}
+
+export interface ModelLogEventRequest {
+    /** @minLength 3 */
+    'data': string;
+    /**
+   * @minLength 3
+   * @maxLength 100
+   */
+    'event': string;
+    'timestamp': string;
 }
 
 export interface ModelSettings {
@@ -317,6 +331,12 @@ export interface ModelUpdateFlashcardRequest {
    * @example "ODEs"
    */
     'name'?: string;
+    /**
+   * @min 0
+   * @max 1
+   * @example 1
+   */
+    'score': number;
 }
 
 export interface ModelUpdateSubjectRequest {
