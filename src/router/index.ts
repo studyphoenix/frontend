@@ -45,13 +45,7 @@ const router = createRouter( {
         {
             'path': '/techtree',
             'name': 'techtree',
-            'component': () => import( '@/pages/TechTreePage.vue' ),
-            'props': route => ( {
-                'subtopic_format': route.query.subtopic_format === 'naive-list' ? 'naive-list' : 'tech-tree',
-                'subtopic_title': typeof route.query.subtopic_title === 'string'
-                    ? route.query.subtopic_title
-                    : '[Subtopic title]'
-            } ),
+            'component': () => import( '@/pages/StudyExperiencePage.vue' ),
             'meta': {
                 'title': 'Tech Tree',
                 'auth': true
@@ -60,7 +54,9 @@ const router = createRouter( {
         {
             'path': '/naive-list',
             'name': 'naive-list',
-            'component': () => import( '@/pages/NaiveListPage.vue' ),
+            'redirect': {
+                'name': 'techtree'
+            },
             'meta': {
                 'title': 'Subtopic List',
                 'auth': true

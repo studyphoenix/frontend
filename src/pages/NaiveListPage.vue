@@ -4,11 +4,7 @@
         ref,
         watch
     } from 'vue';
-    import {
-        useRoute
-    } from 'vue-router';
     import SideBar from '@/components/SideBar.vue';
-    import StudyTaskPromptDialog from '@/components/techtree/StudyTaskPromptDialog.vue';
     import SubtopicDetailPopup from '@/components/techtree/SubtopicDetailPopup.vue';
     import {
         useStateStore
@@ -23,7 +19,13 @@
         useTechTree
     } from '@/composables/techtree';
 
-    const route = useRoute();
+    const props = withDefaults( defineProps<{
+        'subjectSelectorDisabled'?: boolean;
+        'subjectsPreloaded'?: boolean;
+    }>(), {
+        'subjectSelectorDisabled': false,
+        'subjectsPreloaded': false
+    } );
     const stateStore = useStateStore();
     const {
         subtopics,
@@ -33,14 +35,6 @@
     } = useTechTree();
     const selectedSubtopic = ref<ModelSubtopic | null>( null );
     const popupOpen = ref( false );
-    const studyTaskPromptOpen = ref(
-        import.meta.env.VITE_ENABLE_AB_TEST === 'true' && route.query.taskStarted !== 'true'
-    );
-    const subtopicTitle = computed( () => {
-        return typeof route.query.subtopic_title === 'string'
-            ? route.query.subtopic_title
-            : '[Subtopic title]';
-    } );
     const selectedSubjectItem = computed( () => {
         return stateStore.subjects.find( subject => subject.id === stateStore.selectedSubject ) ?? null;
     } );
@@ -111,7 +105,9 @@
     } );
 
     const init = async () => {
-        await stateStore.fetchSubjects();
+        if ( !props.subjectsPreloaded ) {
+            await stateStore.fetchSubjects();
+        }
 
         const hasValidSelection = stateStore.subjects.some( subject => subject.id === stateStore.selectedSubject );
 
@@ -138,6 +134,7 @@
                 <v-select
                     v-if="stateStore.subjects.length > 0"
                     v-model="stateStore.selectedSubject"
+                    :disabled="props.subjectSelectorDisabled"
                     density="compact"
                     hide-details
                     item-title="name"
@@ -257,12 +254,6 @@
             :subtopic="selectedSubtopic"
         />
 
-        <StudyTaskPromptDialog
-            v-model="studyTaskPromptOpen"
-            :subject_title="selectedSubjectItem?.name ?? 'your subject'"
-            :subtopic_title="subtopicTitle"
-            subtopic_format="naive-list"
-        />
     </v-container>
 </template>
 

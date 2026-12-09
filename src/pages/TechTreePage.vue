@@ -10,9 +10,6 @@
         ref,
         watch
     } from 'vue';
-    import {
-        useRouter
-    } from 'vue-router';
     import CreateSubjectDialog from '@/components/subjects/CreateSubjectDialog.vue';
     import GenerateTechTreeDialog from '@/components/techtree/GenerateTechTreeDialog.vue';
     import type {
@@ -21,8 +18,6 @@
     import SideBar from '@/components/SideBar.vue';
     import SubjectAssetsDialog from '@/components/techtree/SubjectAssetsDialog.vue';
     import SubtopicDetailPopup from '@/components/techtree/SubtopicDetailPopup.vue';
-    // A/B test
-    import StudyTaskPromptDialog from '@/components/techtree/StudyTaskPromptDialog.vue';
     import TechTreeNode from '@/components/techtree/TechTreeNode.vue';
     import UpdateTechTreeDialog from '@/components/techtree/UpdateTechTreeDialog.vue';
     import {
@@ -44,15 +39,13 @@
         useTechTreeUpdate
     } from '@/composables/techtree-update';
 
-    // props for A/B test dialog
     const props = withDefaults( defineProps<{
-        'subtopic_format'?: 'tech-tree' | 'naive-list';
-        'subtopic_title'?: string;
+        'subjectSelectorDisabled'?: boolean;
+        'subjectsPreloaded'?: boolean;
     }>(), {
-        'subtopic_format': 'tech-tree',
-        'subtopic_title': '[Subtopic title]'
+        'subjectSelectorDisabled': false,
+        'subjectsPreloaded': false
     } );
-    const router = useRouter();
     const stateStore = useStateStore();
     const {
         subjectAssets,
@@ -75,8 +68,6 @@
     const graph = computed( () => buildTechTreeGraph( subtopics.value ) );
     const flowInstance = ref<VueFlowStore | null>( null );
     const selectedSubtopic = ref<ModelSubtopic | null>( null );
-    // A/B test
-    const studyTaskPromptOpen = ref( import.meta.env.VITE_ENABLE_AB_TEST === 'true' );
     const popupOpen = ref( false );
     const createSubjectDialogOpen = ref( false );
     const generateDialogOpen = ref( false );
@@ -139,24 +130,14 @@
         updateDialogOpen.value = true;
     };
 
-    const handleStudyTaskStart = ( format: 'tech-tree' | 'naive-list' ) => {
-        if ( format === 'naive-list' ) {
-            router.push( {
-                'name': 'naive-list',
-                'query': {
-                    'taskStarted': 'true',
-                    'subtopic_title': props.subtopic_title
-                }
-            } );
-        }
-    };
-
     watch( () => stateStore.selectedSubject, subjectId => {
         loadSelectedSubject( subjectId );
     } );
 
     const init = async () => {
-        await stateStore.fetchSubjects();
+        if ( !props.subjectsPreloaded ) {
+            await stateStore.fetchSubjects();
+        }
 
         const hasValidSelection = stateStore.subjects.some( s => s.id === stateStore.selectedSubject );
 
@@ -185,6 +166,7 @@
                 <div v-if="stateStore.subjects.length > 0" class="d-flex align-center ga-2">
                     <v-select
                         v-model="stateStore.selectedSubject"
+                        :disabled="props.subjectSelectorDisabled"
                         density="compact"
                         hide-details
                         item-title="name"
@@ -342,16 +324,6 @@
             :subject-id="stateStore.selectedSubject"
             :subtopic="selectedSubtopic"
         />
-
-        <!-- A/B test -->
-        <StudyTaskPromptDialog
-            v-model="studyTaskPromptOpen"
-            :subject_title="selectedSubjectItem?.name ?? 'your subject'"
-            :subtopic_title="props.subtopic_title"
-            :subtopic_format="props.subtopic_format"
-            @start="handleStudyTaskStart"
-        />
-
         <CreateSubjectDialog v-model="createSubjectDialogOpen" />
 
         <SubjectAssetsDialog
