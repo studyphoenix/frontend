@@ -8,17 +8,17 @@
     import StudyTaskPromptDialog from '@/components/techtree/StudyTaskPromptDialog.vue';
     import TechTreePage from '@/pages/TechTreePage.vue';
     import {
+        activeFormat
+    } from '@/ts/abtest';
+    import {
         useStateStore
     } from '@/stores/statestore';
 
-    type SubtopicFormat = 'tech-tree' | 'naive-list';
 
     const isAbTestEnabled = import.meta.env.VITE_ENABLE_AB_TEST === 'true';
     const stateStore = useStateStore();
     const isLoadingSubjects = ref( isAbTestEnabled );
     const taskPromptOpen = ref( isAbTestEnabled );
-    // Default until "ordering" attributte of user/profile is merged
-    const activeFormat = ref<SubtopicFormat>( 'naive-list' );
     const activePage = computed( () => {
         return activeFormat.value === 'naive-list' ? NaiveListPage : TechTreePage;
     } );
@@ -36,6 +36,7 @@
             }
 
             const firstSubject = stateStore.subjects[0];
+
             stateStore.selectedSubject = firstSubject.id;
         } finally {
             isLoadingSubjects.value = false;

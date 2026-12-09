@@ -7,6 +7,8 @@
  * ---------------------------------------------------------------
  */
 
+export type ControllerBatchUpdateScoreRequest = Record<string, number>;
+
 export interface ControllerCreatedResponse {
     /** @example 0 */
     'id': number;
@@ -15,6 +17,8 @@ export interface ControllerCreatedResponse {
 export interface ControllerUserProfileResponse {
     /** @example "jane.doe@example.com" */
     'email': string;
+    'group'?: number;
+    'ordering'?: number;
     /** @example "My Nice Username" */
     'username': string;
 }
@@ -199,8 +203,45 @@ export interface ModelFlashcard {
     'content': string;
     'id': number;
     'name': string;
+    'score': number;
     /** @example "2026-12-17T13:47:33Z" */
     'updatedAt': string;
+}
+
+export interface ModelLogEventRequest {
+    'data': string;
+    /**
+   * @minLength 3
+   * @maxLength 100
+   */
+    'event': string;
+    'timestamp': string;
+}
+
+export interface ModelMagicLinkCreateRequest {
+    /**
+   * @minLength 5
+   * @maxLength 100
+   */
+    'apiKey': string;
+    'users': {
+    /**
+     * group is the mode the user should test
+     * @example 1
+     */
+        'group': number;
+        /**
+     * The ordering of the A/B test. 0 is list first, 1 is tree first
+     * @example 1
+     */
+        'ordering': number;
+        /**
+     * @minLength 4
+     * @maxLength 100
+     * @example "magic"
+     */
+        'username': string;
+    }[];
 }
 
 export interface ModelSettings {
@@ -317,6 +358,12 @@ export interface ModelUpdateFlashcardRequest {
    * @example "ODEs"
    */
     'name'?: string;
+    /**
+   * @min 0
+   * @max 1
+   * @example 1
+   */
+    'score': number;
 }
 
 export interface ModelUpdateSubjectRequest {

@@ -4,17 +4,17 @@
         ref,
         watch
     } from 'vue';
-    import SideBar from '@/components/SideBar.vue';
-    import SubtopicDetailPopup from '@/components/techtree/SubtopicDetailPopup.vue';
-    import {
-        useStateStore
-    } from '@/stores/statestore';
     import type {
         ModelSubtopic
     } from '@/ts/types/api';
+    import SideBar from '@/components/SideBar.vue';
+    import SubtopicDetailPopup from '@/components/techtree/SubtopicDetailPopup.vue';
     import {
         buildTechTreeGraph
     } from '@/ts/util/techtree-layout';
+    import {
+        useStateStore
+    } from '@/stores/statestore';
     import {
         useTechTree
     } from '@/composables/techtree';
@@ -181,9 +181,9 @@
                         :key="item.subtopic.id"
                         location="bottom"
                     >
-                        <template #activator="{ props }">
+                        <template #activator="{ props: prop }">
                             <v-list-item
-                                v-bind="props"
+                                v-bind="prop"
                                 class="subtopic-row mb-2"
                                 rounded="lg"
                                 @click="openSubtopic( item.subtopic )"
@@ -253,7 +253,6 @@
             :subject-id="stateStore.selectedSubject"
             :subtopic="selectedSubtopic"
         />
-
     </v-container>
 </template>
 

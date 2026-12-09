@@ -1,4 +1,10 @@
 <script setup lang="ts">
+    import {
+        AB_TEST_TARGET_SUBTOPIC_1_NAME,
+        AB_TEST_TARGET_SUBTOPIC_2_NAME,
+        activeFormat,
+        studyPhase
+    } from '@/ts/abtest';
     import type {
         ModelAsset,
         ModelChat,
@@ -158,6 +164,18 @@
             pendingRemoval.value = null;
             waitingForAssetSelection.value = false;
             await fetchSubtopicDetails( subtopicId, props.subtopic );
+
+            if ( import.meta.env.VITE_ENABLE_AB_TEST === 'true' && studyPhase.value < 2 ) {
+                if ( activeSubtopic.value?.name
+                    === ( studyPhase.value === 0 ? AB_TEST_TARGET_SUBTOPIC_1_NAME : AB_TEST_TARGET_SUBTOPIC_2_NAME ) ) {
+                    studyPhase.value += 1;
+                }
+
+                if ( activeFormat.value === 'naive-list' )
+                    activeFormat.value = 'tech-tree';
+                else
+                    activeFormat.value = 'naive-list';
+            }
 
             if ( props.subjectId && props.subjectId > 0 ) {
                 await fetchSubjectAssets( props.subjectId );
