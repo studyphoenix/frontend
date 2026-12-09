@@ -39,8 +39,8 @@
             store.isAuth = await sdk.auth.check( force ? 'force=true' : undefined );
 
             if ( store.isAuth ) {
-                loadUserProfile();
-                router.push( '/app' );
+                await loadUserProfile();
+                await router.push( '/app' );
             }
         } catch ( e ) {
             if ( e instanceof sdk.request.AuthError ) {

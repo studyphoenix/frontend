@@ -13,7 +13,7 @@
         "lint-fix": "eslint ./src --fix"
     },
     "dependencies": {
-        "@flaglogr/js": "^0.3.0",
+        "@flaglogr/js": "^0.4.0",
         "@fontsource/roboto": "^5.2.10",
         "@janishutz/oidc-login-sdk-browser": "^1.7.5",
         "@mdi/font": "7.4.47",
