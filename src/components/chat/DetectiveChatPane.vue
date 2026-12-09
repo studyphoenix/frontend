@@ -1,14 +1,15 @@
 <script setup lang="ts">
     import {
-        ref, toRef
+        ref,
+        toRef
     } from 'vue';
     import ChatRenderer from '@/components/chat/ChatRenderer.vue';
-    import {
-        useDetectiveChat
-    } from '@/composables/detective-chat';
     import type {
         ModelAsset
     } from '@/ts/types/api';
+    import {
+        useDetectiveChat
+    } from '@/composables/detective-chat';
 
     const props = defineProps<{
         'chatId': number | null;
@@ -36,7 +37,7 @@
 </script>
 
 <template>
-    <div class="pane-column d-flex flex-column pb-3 w-100">
+    <div class="pane-column d-flex flex-column pa-3 w-100">
         <v-alert
             v-if="errorMessage"
             class="mb-2 flex-shrink-0"

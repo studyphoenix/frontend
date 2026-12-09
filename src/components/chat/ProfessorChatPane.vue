@@ -181,6 +181,7 @@
             <v-textarea
                 v-model="draft"
                 auto-grow
+                bg-color="surface"
                 density="compact"
                 :disabled="props.sending"
                 hide-details

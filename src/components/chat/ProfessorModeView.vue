@@ -4,6 +4,7 @@
         ref,
         watch
     } from 'vue';
+    import ChatModeShell from '@/components/chat/ChatModeShell.vue';
     import type {
         ModelChat
     } from '@/ts/types/api';
@@ -74,7 +75,10 @@
         return 'surface-variant';
     } );
     const headerTitle = computed( () => {
-        return subtopic.value?.name ? `${ subtopic.value.name }: ${ props.chatName }` : props.chatName;
+        return subtopic.value?.name ?? props.chatName;
+    } );
+    const headerSubtitle = computed( () => {
+        return subtopic.value?.name ? props.chatName : undefined;
     } );
 
     watch( [
@@ -106,68 +110,50 @@
 </script>
 
 <template>
-    <div class="professor-shell">
-        <div class="professor-header d-flex align-center justify-space-between ga-4 flex-wrap px-5 py-3 flex-shrink-0">
-            <div class="d-flex align-center ga-3 min-width-0">
-                <v-btn
-                    aria-label="Back to Tech Tree"
-                    class="header-action-btn flex-shrink-0"
-                    color="on-surface"
-                    height="40"
-                    icon="mdi-arrow-left"
-                    title="Back to Tech Tree"
-                    to="/techtree"
-                    variant="outlined"
-                    width="40"
-                />
-
-                <h1 class="text-h6 font-weight-bold text-truncate">
-                    {{ headerTitle }}
-                </h1>
-            </div>
-
-            <div class="d-flex align-center ga-4 flex-wrap">
-                <div
-                    v-if="subtopic"
-                    class="progress-block d-flex flex-column justify-center"
-                >
-                    <div class="d-flex align-baseline justify-space-between ga-3 mb-1">
-                        <span class="text-caption text-medium-emphasis">
-                            Subtopic Progress
-                        </span>
-                        <span class="text-caption font-weight-medium text-medium-emphasis">
-                            {{ Math.round( progress ) }}%
-                        </span>
-                    </div>
-
-                    <v-progress-linear
-                        :chunk-gap="0"
-                        :color="progressColor"
-                        height="4"
-                        :model-value="progress"
-                        rounded
-                        :stop-indicator="false"
-                    />
+    <ChatModeShell
+        :subtitle="headerSubtitle"
+        :title="headerTitle"
+    >
+        <template #actions>
+            <div
+                v-if="subtopic"
+                class="progress-block d-flex flex-column justify-center"
+            >
+                <div class="d-flex align-baseline justify-space-between ga-3 mb-1">
+                    <span class="text-caption text-medium-emphasis">
+                        Subtopic Progress
+                    </span>
+                    <span class="text-caption font-weight-medium text-medium-emphasis">
+                        {{ Math.round( progress ) }}%
+                    </span>
                 </div>
 
-                <v-btn
-                    class="header-action-btn"
-                    color="on-surface"
-                    height="40"
-                    :prepend-icon="showMaterials ? 'mdi-dock-left' : 'mdi-file-document-outline'"
-                    variant="outlined"
-                    @click="showMaterials = !showMaterials"
-                >
-                    {{ showMaterials ? 'Hide Materials' : 'Show Materials' }}
-                    <span
-                        v-if="!showMaterials && assets.length > 0"
-                        class="text-caption text-medium-emphasis ml-1"
-                    >
-                        ({{ assets.length }})
-                    </span>
-                </v-btn>
+                <v-progress-linear
+                    :chunk-gap="0"
+                    :color="progressColor"
+                    height="4"
+                    :model-value="progress"
+                    rounded
+                    :stop-indicator="false"
+                />
             </div>
-        </div>
+
+            <v-btn
+                color="on-surface"
+                height="40"
+                :prepend-icon="showMaterials ? 'mdi-dock-left' : 'mdi-file-document-outline'"
+                variant="outlined"
+                @click="showMaterials = !showMaterials"
+            >
+                {{ showMaterials ? 'Hide Materials' : 'Show Materials' }}
+                <span
+                    v-if="!showMaterials && assets.length > 0"
+                    class="text-caption text-medium-emphasis ml-1"
+                >
+                    ({{ assets.length }})
+                </span>
+            </v-btn>
+        </template>
 
         <div class="professor-body d-flex flex-column flex-grow-1">
             <v-alert
@@ -240,39 +226,10 @@
                 </div>
             </div>
         </div>
-    </div>
+    </ChatModeShell>
 </template>
 
 <style scoped lang="scss">
-    .professor-shell {
-        width: 100%;
-        flex: 1 1 0;
-        min-height: 0;
-        display: flex;
-        flex-direction: column;
-        border-radius: 8px;
-        border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-        background-color: rgb(var(--v-theme-surface));
-        overflow: hidden;
-
-        :deep(.split-view-element) {
-            overflow: hidden;
-            height: calc(100% - 10px);
-        }
-    }
-
-    .professor-header {
-        border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-
-        .header-action-btn {
-            border-color: rgba(var(--v-border-color), 0.38);
-
-            &:hover {
-                border-color: rgba(var(--v-border-color), 0.87);
-            }
-        }
-    }
-
     .professor-body,
     .workspace-content {
         min-height: 0;
