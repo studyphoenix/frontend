@@ -63,14 +63,6 @@
             {{ stateStore.subjectsError }}
         </v-alert>
 
-        <v-alert
-            v-else-if="isAbTestEnabled && stateStore.subjects.length === 0"
-            type="info"
-            variant="tonal"
-        >
-            Experiment subjects and their tech trees will be provisioned after the participant setup is finalized.
-        </v-alert>
-
         <component
             :is="activePage"
             v-else

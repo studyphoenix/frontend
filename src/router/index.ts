@@ -52,17 +52,6 @@ const router = createRouter( {
             }
         },
         {
-            'path': '/naive-list',
-            'name': 'naive-list',
-            'redirect': {
-                'name': 'techtree'
-            },
-            'meta': {
-                'title': 'Subtopic List',
-                'auth': true
-            }
-        },
-        {
             'path': '/chat/:id?',
             'name': 'chat',
             'component': () => import( '@/pages/ChatPage.vue' ),
