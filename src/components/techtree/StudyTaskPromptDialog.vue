@@ -64,6 +64,9 @@
                     Since you have plenty of time until next week,
                     you decide to study the prerequisites for [subtopic] first.
                 </p>
+                <p class="mb-0">
+                    Your task is to find a correct subtopic (there may be multiple correct solutions) to study and create a new chat as quickly as possible.
+                </p>
             </div>
         </template>
 
