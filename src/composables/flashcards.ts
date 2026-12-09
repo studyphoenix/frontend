@@ -99,8 +99,8 @@ export const useFlashcards = () => {
 
         try {
             const url = subtopicId && subtopicId > 0
-                ? `/flashcards/search?subtopic=${ subtopicId }`
-                : '/flashcards/search';
+                ? `/flashcards/search?subtopic=${ subtopicId }&limit=100`
+                : '/flashcards/search?limit=100';
             const res = await request.get( url );
 
             if ( !res.ok ) {
