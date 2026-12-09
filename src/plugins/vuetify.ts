@@ -21,8 +21,22 @@ export default createVuetify( {
             'rounded': 'true'
         }
     },
-    'blueprint': md3, // TODO: custom themes
+    'blueprint': md3,
     'theme': {
-        'defaultTheme': 'system'
+        'defaultTheme': 'system',
+        'themes': {
+            'light': {
+                'colors': {
+                    'primary': '#C62828',
+                    'on-primary': '#FFFFFF'
+                }
+            },
+            'dark': {
+                'colors': {
+                    'primary': '#E53935',
+                    'on-primary': '#FFFFFF'
+                }
+            }
+        }
     }
 } );
