@@ -8,6 +8,7 @@ import {
 import {
     loadUserProfile
 } from '@/ts/util/user';
+import logger from '@/ts/logger';
 import {
     useAuthStore
 } from '@/stores/authstore';
@@ -111,6 +112,7 @@ router.afterEach( to => {
         'behavior': 'smooth'
     } );
     document.title = to.meta.title ? to.meta.title + ' - StudyPhoenix' : 'StudyPhoenix';
+    logger.logPageView( String( to.name ?? '' ), to.path );
     // NProgress.done();
 } );
 

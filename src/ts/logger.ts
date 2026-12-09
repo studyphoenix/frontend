@@ -4,6 +4,25 @@ import {
 } from '@janishutz/oidc-login-sdk-browser';
 
 let cursorTrackingTimeout = 250;
+let trackingInitialized = false;
+
+const describeClickTarget = ( target: EventTarget | null ): string => {
+    if ( !( target instanceof HTMLElement ) ) {
+        return 'unknown';
+    }
+
+    const trackedEl = target.closest( '[data-track], button, a, [role="button"]' ) as HTMLElement | null;
+    const el = trackedEl ?? target;
+    const explicit = el.dataset.track ?? el.getAttribute( 'aria-label' );
+
+    if ( explicit ) {
+        return explicit.slice( 0, 60 );
+    }
+
+    const text = el.textContent?.trim().replace( /\s+/g, ' ' ) ?? '';
+
+    return `${ el.tagName.toLowerCase() }:${ text.slice( 0, 40 ) }`;
+};
 
 /**
  * @param cursorTrackingInterval - After how many miliseconds the cursor position is stored again. Default: 250
@@ -21,6 +40,17 @@ const initTracking = ( cursorTrackingInterval?: number, interval?: number ) => {
         'loggingEndpoint': '/user/log'
     }, interval ?? 60 );
 
+    if ( trackingInitialized ) {
+        return;
+    }
+
+    trackingInitialized = true;
+
+    flaglogr.log( 'viewport', {
+        'w': window.innerWidth,
+        'h': window.innerHeight
+    } );
+
     let lastEventTimestamp = new Date().getTime();
 
     window.addEventListener( 'mousemove', ev => {
@@ -31,6 +61,10 @@ const initTracking = ( cursorTrackingInterval?: number, interval?: number ) => {
                 'y': ev.y
             } );
         }
+    } );
+
+    window.addEventListener( 'click', ev => {
+        logMouseClick( ev, describeClickTarget( ev.target ) );
     } );
 };
 
@@ -111,6 +145,27 @@ const logDeassociated = ( kind: string, parent: number, children: number[] ) => 
     } );
 };
 
+const logPageView = ( name: string, path: string ) => {
+    flaglogr.log( 'page-view', {
+        'name': name,
+        'path': path
+    } );
+};
+
+const logTaskEvent = ( phase: 'start' | 'complete', variant: string, taskId: string ) => {
+    flaglogr.log( 'task-' + phase, {
+        'variant': variant,
+        'taskId': taskId
+    } );
+};
+
+const logSubtopicOpened = ( variant: 'tech-tree' | 'naive-list', subtopicId: number ) => {
+    flaglogr.log( 'subtopic-opened', {
+        'variant': variant,
+        'id': subtopicId
+    } );
+};
+
 const logGeneric = flaglogr.log;
 
 export default {
@@ -127,5 +182,8 @@ export default {
     logDeleted,
     logAssociated,
     logDeassociated,
+    logPageView,
+    logTaskEvent,
+    logSubtopicOpened,
     logGeneric
 };
