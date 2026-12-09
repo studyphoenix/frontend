@@ -13,6 +13,18 @@ import {
     md3
 } from 'vuetify/blueprints';
 
+const THEME_STORAGE_KEY = 'sp-theme';
+
+const getSavedTheme = (): 'light' | 'dark' | 'system' => {
+    try {
+        const saved = localStorage.getItem( THEME_STORAGE_KEY );
+
+        return saved === 'light' || saved === 'dark' ? saved : 'system';
+    } catch {
+        return 'system';
+    }
+};
+
 // https://vuetifyjs.com/en/introduction/why-vuetify/#feature-guides
 export default createVuetify( {
     'defaults': {
@@ -23,7 +35,7 @@ export default createVuetify( {
     },
     'blueprint': md3,
     'theme': {
-        'defaultTheme': 'system',
+        'defaultTheme': getSavedTheme(),
         'themes': {
             'light': {
                 'colors': {
