@@ -178,10 +178,10 @@
 </script>
 
 <template>
-    <v-container class="fill-height d-flex flex-column justify-center">
+    <v-container class="chat-view fill-height d-flex flex-column px-0">
         <v-alert
             v-if="error"
-            class="mb-3 w-100"
+            class="mb-3 w-100 flex-shrink-0"
             closable
             density="compact"
             :icon="false"
@@ -201,12 +201,12 @@
 
         <ChatRenderer
             :key="compKey"
-            class="h-100 flex-column d-flex text-body-2"
+            class="chat-messages flex-grow-1 w-100 flex-column d-flex text-body-2"
             :messages="msgs"
             @del="del"
         />
         <v-sheet
-            class="d-flex align-center ga-2 pa-2 border rounded-lg w-100"
+            class="chat-composer flex-shrink-0 d-flex align-center ga-2 pa-2 border rounded-lg w-100"
             style="position: sticky; bottom: 0;"
         >
             <v-text-field
@@ -233,3 +233,9 @@
         </v-sheet>
     </v-container>
 </template>
+
+<style scoped lang="scss">
+    .chat-messages {
+        min-height: 0;
+    }
+</style>

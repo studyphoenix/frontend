@@ -3,6 +3,7 @@
         computed,
         watch
     } from 'vue';
+    import ChatModeShell from '@/components/chat/ChatModeShell.vue';
     import ChatView from '@/components/chat/ChatView.vue';
     import {
         useRoute
@@ -81,295 +82,179 @@
 </script>
 
 <template>
-    <div class="student-mode d-flex flex-column flex-grow-1 w-100">
-        <div class="d-flex align-center justify-space-between w-100 mb-2 ga-4 flex-shrink-0">
-            <div class="d-flex align-center ga-3">
-                <v-btn
-                    aria-label="Back to Tech Tree"
-                    color="on-surface"
-                    density="compact"
-                    icon="mdi-arrow-left"
-                    title="Back to Tech Tree"
-                    to="/techtree"
-                    variant="outlined"
+    <ChatModeShell
+        :subtitle="!isSubjectScope && topicTitle !== props.chatName ? props.chatName : undefined"
+        :title="topicTitle"
+    >
+        <template #actions>
+            <div class="progress-block">
+                <div class="d-flex align-baseline justify-space-between ga-3 mb-1">
+                    <span class="text-caption text-medium-emphasis">
+                        Progress
+                    </span>
+                    <span class="text-caption font-weight-medium text-medium-emphasis">
+                        {{ completedCount }} / {{ deckCards.length }}
+                    </span>
+                </div>
+
+                <v-progress-linear
+                    :chunk-gap="0"
+                    :color="progressColor"
+                    height="4"
+                    :model-value="deckProgress"
+                    rounded
+                    :stop-indicator="false"
                 />
-
-                <div>
-                    <div class="text-caption text-medium-emphasis">
-                        Student Mode
-                    </div>
-                    <h1 class="text-h6 font-weight-bold">
-                        {{ topicTitle }}
-                    </h1>
-                </div>
             </div>
 
-            <div class="d-flex align-center ga-3 mr-6">
-                <v-btn
-                    v-if="!isSubjectScope"
-                    color="on-surface"
-                    :disabled="loading"
-                    :loading="generating"
-                    prepend-icon="mdi-auto-fix"
-                    size="small"
-                    variant="outlined"
-                    @click="handleGenerateMore"
-                >
-                    Generate More
-                </v-btn>
-
-                <div class="progress-block">
-                    <div class="d-flex align-baseline justify-space-between ga-3 mb-1">
-                        <span class="text-caption text-medium-emphasis">
-                            Progress
-                        </span>
-                        <span class="text-body-2 font-weight-medium text-medium-emphasis">
-                            {{ completedCount }} / {{ deckCards.length }}
-                        </span>
-                    </div>
-
-                    <v-progress-linear
-                        :chunk-gap="0"
-                        :color="progressColor"
-                        height="4"
-                        :model-value="deckProgress"
-                        rounded
-                        :stop-indicator="false"
-                    />
-                </div>
-            </div>
-        </div>
-
-        <v-alert
-            v-if="error"
-            class="mb-3 flex-shrink-0"
-            density="compact"
-            :icon="false"
-            type="error"
-            variant="tonal"
-        >
-            {{ error }}
-        </v-alert>
-
-        <div
-            v-if="loading || ( generating && deckCards.length === 0 )"
-            class="d-flex flex-column align-center justify-center flex-grow-1 ga-3 text-medium-emphasis"
-        >
-            <v-progress-circular indeterminate />
-            <span class="text-body-2">
-                {{ generating ? 'Preparing flashcards...' : 'Loading flashcards...' }}
-            </span>
-        </div>
-
-        <div
-            v-else-if="deckCards.length === 0"
-            class="d-flex flex-column align-center justify-center flex-grow-1 ga-3 text-medium-emphasis text-center px-4"
-        >
-            <p class="text-body-2 mb-0">
-                {{
-                    isSubjectScope
-                        ? 'No flashcards available for this subject yet. Start a Student Mode chat '
-                            + 'on a subtopic first to generate flashcards.'
-                        : 'No flashcards available yet.'
-                }}
-            </p>
             <v-btn
-                v-if="isSubjectScope"
+                v-if="!isSubjectScope"
                 color="on-surface"
-                prepend-icon="mdi-arrow-left"
-                to="/techtree"
-                variant="outlined"
-            >
-                Back to Tech Tree
-            </v-btn>
-            <v-btn
-                v-else
-                color="primary"
+                :disabled="loading"
+                height="40"
                 :loading="generating"
                 prepend-icon="mdi-auto-fix"
-                variant="tonal"
+                variant="outlined"
                 @click="handleGenerateMore"
             >
-                Generate Flashcards
+                Generate More
             </v-btn>
-        </div>
+        </template>
 
-        <div
-            v-else-if="isCompleted"
-            class="d-flex flex-column align-center justify-center flex-grow-1"
-        >
-            <v-sheet
-                class="surface-card pa-6 text-center"
-                max-width="480"
-                rounded="lg"
-                width="100%"
+        <div class="student-body d-flex flex-column flex-grow-1 pa-5">
+            <v-alert
+                v-if="error"
+                class="mb-3 flex-shrink-0"
+                density="compact"
+                :icon="false"
+                type="error"
+                variant="tonal"
             >
-                <v-icon
-                    class="mb-3"
-                    color="success"
-                    icon="mdi-check-circle"
-                    size="48"
-                />
+                {{ error }}
+            </v-alert>
 
-                <h2 class="text-h5 font-weight-bold mb-2">
-                    Session Complete
-                </h2>
-
-                <p class="text-body-2 text-medium-emphasis mb-6">
-                    {{ correctCount }} out of {{ deckCards.length }} cards correct.
-                </p>
-
-                <div class="d-flex justify-center ga-2">
-                    <v-btn
-                        color="primary"
-                        prepend-icon="mdi-refresh"
-                        variant="tonal"
-                        @click="startNextRound"
-                    >
-                        {{ isSubjectScope ? 'Next Round' : 'Restart' }}
-                    </v-btn>
-
-                    <v-btn
-                        color="on-surface"
-                        prepend-icon="mdi-arrow-left"
-                        to="/techtree"
-                        variant="outlined"
-                    >
-                        Back to Tech Tree
-                    </v-btn>
-                </div>
-            </v-sheet>
-        </div>
-
-        <div
-            v-else-if="currentCard && !isStickyChatOpen"
-            class="d-flex flex-column align-center justify-center flex-grow-1"
-        >
-            <div class="w-100" style="max-width: 720px;">
-                <v-sheet
-                    class="surface-card pa-6 mb-4"
-                    rounded="lg"
-                >
-                    <div class="d-flex align-center justify-space-between ga-2 mb-2 flex-wrap">
-                        <span class="text-caption text-medium-emphasis">
-                            {{ currentCard.name }} · Card {{ currentIndex + 1 }} of {{ deckCards.length }}
-                        </span>
-
-                        <v-chip
-                            v-if="currentCard.subtopicName"
-                            color="primary"
-                            size="x-small"
-                            variant="tonal"
-                        >
-                            {{ currentCard.subtopicName }}
-                        </v-chip>
-                    </div>
-
-                    <p class="text-body-1 mb-0">
-                        {{ currentCard.content }}
-                    </p>
-                </v-sheet>
-
-                <v-alert
-                    v-if="feedbackBanner"
-                    class="mb-4"
-                    closable
-                    density="compact"
-                    :icon="false"
-                    :type="feedbackBanner.type"
-                    variant="tonal"
-                    @click:close="feedbackBanner = null"
-                >
-                    {{ feedbackBanner.text }}
-
-                    <template #close="{ props: closeProps }">
-                        <v-btn
-                            v-bind="closeProps"
-                            :color="feedbackBanner.type"
-                        />
-                    </template>
-                </v-alert>
-
-                <v-textarea
-                    v-model="userAnswer"
-                    auto-grow
-                    label="Your answer"
-                    placeholder="Write your answer in your own words..."
-                    rows="3"
-                    variant="outlined"
-                    @keydown.ctrl.enter="handleCheckAnswer"
-                />
-
-                <div class="d-flex align-center justify-space-between ga-3">
-                    <v-btn
-                        color="medium-emphasis"
-                        prepend-icon="mdi-chat-question-outline"
-                        variant="text"
-                        @click="openStickyChatForHelp"
-                    >
-                        Ask AI
-                    </v-btn>
-
-                    <v-btn
-                        color="primary"
-                        :disabled="!userAnswer.trim()"
-                        :loading="checking"
-                        variant="tonal"
-                        @click="handleCheckAnswer"
-                    >
-                        Check Answer
-                    </v-btn>
-                </div>
+            <div
+                v-if="loading || ( generating && deckCards.length === 0 )"
+                class="d-flex flex-column align-center justify-center flex-grow-1 ga-3 text-medium-emphasis"
+            >
+                <v-progress-circular indeterminate />
+                <span class="text-body-2">
+                    {{ generating ? 'Preparing flashcards...' : 'Loading flashcards...' }}
+                </span>
             </div>
-        </div>
 
-        <div
-            v-else-if="currentCard && isStickyChatOpen"
-            class="sticky-chat-layout d-flex flex-column flex-grow-1 overflow-y-auto"
-        >
-            <div class="sticky-question-wrapper pb-2">
-                <v-sheet
-                    class="surface-card mx-auto pa-3"
-                    max-width="920"
-                    rounded="lg"
+            <div
+                v-else-if="deckCards.length === 0"
+                class="d-flex flex-column align-center justify-center flex-grow-1 ga-3 text-medium-emphasis text-center px-4"
+            >
+                <p class="text-body-2 mb-0">
+                    {{
+                        isSubjectScope
+                            ? 'No flashcards available for this subject yet. Start a Student Mode chat '
+                                + 'on a subtopic first to generate flashcards.'
+                            : 'No flashcards available yet.'
+                    }}
+                </p>
+                <v-btn
+                    v-if="isSubjectScope"
+                    color="on-surface"
+                    prepend-icon="mdi-arrow-left"
+                    to="/techtree"
+                    variant="outlined"
                 >
-                    <div class="d-flex align-start justify-space-between ga-3">
-                        <div class="flex-grow-1">
-                            <div class="text-caption text-medium-emphasis">
-                                {{ currentCard.name }}
-                                <template v-if="currentCard.subtopicName">
-                                    · {{ currentCard.subtopicName }}
-                                </template>
-                                · Card {{ currentIndex + 1 }} of {{ deckCards.length }}
-                            </div>
+                    Back to Tech Tree
+                </v-btn>
+                <v-btn
+                    v-else
+                    color="primary"
+                    :loading="generating"
+                    prepend-icon="mdi-auto-fix"
+                    variant="tonal"
+                    @click="handleGenerateMore"
+                >
+                    Generate Flashcards
+                </v-btn>
+            </div>
 
-                            <p class="text-body-2 font-weight-medium mb-0">
-                                {{ currentCard.content }}
-                            </p>
+            <div
+                v-else-if="isCompleted"
+                class="d-flex flex-column align-center justify-center flex-grow-1"
+            >
+                <v-sheet
+                    class="surface-card pa-6 text-center"
+                    max-width="480"
+                    rounded="lg"
+                    width="100%"
+                >
+                    <v-icon
+                        class="mb-3"
+                        color="success"
+                        icon="mdi-check-circle"
+                        size="48"
+                    />
 
-                            <p
-                                v-if="lastAttempt"
-                                class="text-caption text-medium-emphasis mt-1 mb-0"
-                            >
-                                Your answer: {{ lastAttempt }}
-                            </p>
-                        </div>
+                    <h2 class="text-h5 font-weight-bold mb-2">
+                        Session Complete
+                    </h2>
+
+                    <p class="text-body-2 text-medium-emphasis mb-6">
+                        {{ correctCount }} out of {{ deckCards.length }} cards correct.
+                    </p>
+
+                    <div class="d-flex justify-center ga-2">
+                        <v-btn
+                            color="primary"
+                            prepend-icon="mdi-refresh"
+                            variant="tonal"
+                            @click="startNextRound"
+                        >
+                            {{ isSubjectScope ? 'Next Round' : 'Restart' }}
+                        </v-btn>
 
                         <v-btn
-                            class="flex-shrink-0"
-                            color="primary"
-                            append-icon="mdi-arrow-right"
-                            size="small"
-                            variant="tonal"
-                            @click="advanceToNextCard"
+                            color="on-surface"
+                            prepend-icon="mdi-arrow-left"
+                            to="/techtree"
+                            variant="outlined"
                         >
-                            Next Card
+                            Back to Tech Tree
                         </v-btn>
                     </div>
+                </v-sheet>
+            </div>
+
+            <div
+                v-else-if="currentCard && !isStickyChatOpen"
+                class="d-flex flex-column align-center justify-center flex-grow-1"
+            >
+                <div class="w-100" style="max-width: 720px;">
+                    <v-sheet
+                        class="surface-card pa-6 mb-4"
+                        rounded="lg"
+                    >
+                        <div class="d-flex align-center justify-space-between ga-2 mb-2 flex-wrap">
+                            <span class="text-caption text-medium-emphasis">
+                                {{ currentCard.name }} · Card {{ currentIndex + 1 }} of {{ deckCards.length }}
+                            </span>
+
+                            <v-chip
+                                v-if="currentCard.subtopicName"
+                                color="primary"
+                                size="x-small"
+                                variant="tonal"
+                            >
+                                {{ currentCard.subtopicName }}
+                            </v-chip>
+                        </div>
+
+                        <p class="text-body-1 mb-0">
+                            {{ currentCard.content }}
+                        </p>
+                    </v-sheet>
 
                     <v-alert
                         v-if="feedbackBanner"
-                        class="mt-2"
+                        class="mb-4"
                         closable
                         density="compact"
                         :icon="false"
@@ -386,23 +271,122 @@
                             />
                         </template>
                     </v-alert>
-                </v-sheet>
+
+                    <v-textarea
+                        v-model="userAnswer"
+                        auto-grow
+                        label="Your answer"
+                        placeholder="Write your answer in your own words..."
+                        rows="3"
+                        variant="outlined"
+                        @keydown.ctrl.enter="handleCheckAnswer"
+                    />
+
+                    <div class="d-flex align-center justify-space-between ga-3">
+                        <v-btn
+                            color="medium-emphasis"
+                            prepend-icon="mdi-chat-question-outline"
+                            variant="text"
+                            @click="openStickyChatForHelp"
+                        >
+                            Ask AI
+                        </v-btn>
+
+                        <v-btn
+                            color="primary"
+                            :disabled="!userAnswer.trim()"
+                            :loading="checking"
+                            variant="tonal"
+                            @click="handleCheckAnswer"
+                        >
+                            Check Answer
+                        </v-btn>
+                    </div>
+                </div>
             </div>
 
-            <div class="chat-slot flex-grow-1 d-flex flex-column">
-                <ChatView :chat-id="chatId" />
+            <div
+                v-else-if="currentCard && isStickyChatOpen"
+                class="sticky-chat-layout d-flex flex-column flex-grow-1 overflow-y-auto"
+            >
+                <div class="sticky-question-wrapper pb-2">
+                    <v-sheet
+                        class="surface-card mx-auto pa-3"
+                        max-width="920"
+                        rounded="lg"
+                    >
+                        <div class="d-flex align-start justify-space-between ga-3">
+                            <div class="flex-grow-1">
+                                <div class="text-caption text-medium-emphasis">
+                                    {{ currentCard.name }}
+                                    <template v-if="currentCard.subtopicName">
+                                        · {{ currentCard.subtopicName }}
+                                    </template>
+                                    · Card {{ currentIndex + 1 }} of {{ deckCards.length }}
+                                </div>
+
+                                <p class="text-body-2 font-weight-medium mb-0">
+                                    {{ currentCard.content }}
+                                </p>
+
+                                <p
+                                    v-if="lastAttempt"
+                                    class="text-caption text-medium-emphasis mt-1 mb-0"
+                                >
+                                    Your answer: {{ lastAttempt }}
+                                </p>
+                            </div>
+
+                            <v-btn
+                                class="flex-shrink-0"
+                                color="primary"
+                                append-icon="mdi-arrow-right"
+                                size="small"
+                                variant="tonal"
+                                @click="advanceToNextCard"
+                            >
+                                Next Card
+                            </v-btn>
+                        </div>
+
+                        <v-alert
+                            v-if="feedbackBanner"
+                            class="mt-2"
+                            closable
+                            density="compact"
+                            :icon="false"
+                            :type="feedbackBanner.type"
+                            variant="tonal"
+                            @click:close="feedbackBanner = null"
+                        >
+                            {{ feedbackBanner.text }}
+
+                            <template #close="{ props: closeProps }">
+                                <v-btn
+                                    v-bind="closeProps"
+                                    :color="feedbackBanner.type"
+                                />
+                            </template>
+                        </v-alert>
+                    </v-sheet>
+                </div>
+
+                <div class="chat-slot flex-grow-1 d-flex flex-column">
+                    <ChatView :chat-id="chatId" />
+                </div>
             </div>
         </div>
-    </div>
+    </ChatModeShell>
 </template>
 
 <style scoped lang="scss">
-    .student-mode {
+    .student-body {
         min-height: 0;
+        overflow: hidden;
     }
 
     .progress-block {
-        width: 180px;
+        width: 176px;
     }
 
     .surface-card {
@@ -419,6 +403,9 @@
 
     .chat-slot {
         min-height: 0;
+        width: 100%;
+        max-width: 920px;
+        margin: 0 auto;
 
         :deep(.v-container) {
             height: auto;
@@ -428,9 +415,13 @@
             padding-bottom: 0;
         }
 
-        :deep(.v-container > .d-flex) {
+        :deep(.chat-messages) {
             height: auto !important;
             flex: 1 1 auto;
+        }
+
+        :deep(.chat-composer) {
+            flex: 0 0 auto;
         }
 
         :deep(.v-sheet.align-self-end) {
