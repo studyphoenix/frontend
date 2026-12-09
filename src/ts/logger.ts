@@ -3,10 +3,17 @@ import {
     request
 } from '@janishutz/oidc-login-sdk-browser';
 
+let cursorTrackingTimeout = 250;
+
 /**
+ * @param cursorTrackingInterval - After how many miliseconds the cursor position is stored again. Default: 250
  * @param interval - After how many seconds the cached data is sent to the backend. Default: 60
  */
-const initTracking = ( interval?: number ) => {
+const initTracking = ( cursorTrackingInterval?: number, interval?: number ) => {
+    if ( cursorTrackingInterval ) {
+        cursorTrackingTimeout = cursorTrackingInterval;
+    }
+
     flaglogr.init( {
         'apiKey': '',
         'backendUrl': request.getBackendURL(),
@@ -22,12 +29,17 @@ const initTracking = ( interval?: number ) => {
     } );
 };
 
+let lastEventTimestamp = new Date().getTime();
+
 const logMouseClick = ( ev: MouseEvent, target: string ) => {
-    flaglogr.log( 'mouse-click', {
-        'x': ev.x,
-        'y': ev.y,
-        'target': target
-    } );
+    if ( new Date().getTime() - lastEventTimestamp > cursorTrackingTimeout ) {
+        lastEventTimestamp = new Date().getTime();
+        flaglogr.log( 'mouse-click', {
+            'x': ev.x,
+            'y': ev.y,
+            'target': target
+        } );
+    }
 };
 
 const logSurveyStart = ( id: string ) => {
@@ -35,7 +47,7 @@ const logSurveyStart = ( id: string ) => {
 };
 
 const logSurveyCompletion = ( id: string ) => {
-    flaglogr.log( 'survey-start', id );
+    flaglogr.log( 'survey-end', id );
 };
 
 const logFeatureUsage = ( featureName: string ) => {

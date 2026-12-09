@@ -93,7 +93,11 @@ export const useSubjectAssets = () => {
                 throw new Error( `Failed to ${ action } asset (${ res.status })` );
             }
 
-            logger.logCreated( 'subject', subjectId );
+            if ( action === 'associate' ) {
+                logger.logAssociated( 'subject-assets', subjectId, [ assetId ] );
+            } else {
+                logger.logDeassociated( 'subject-assets', subjectId, [ assetId ] );
+            }
 
             await fetchSubjectAssets( subjectId );
 

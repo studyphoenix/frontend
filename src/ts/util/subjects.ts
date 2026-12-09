@@ -34,24 +34,24 @@ export const createSubject = async ( payload: ModelCreateSubjectRequest ): Promi
 export const updateSubject = async ( subjectId: number, payload: ModelUpdateSubjectRequest ): Promise<void> => {
     const response = await request.patch( `/subjects/update/${ subjectId }`, JSON.stringify( payload ) );
 
-    logger.logUpdated( 'subject', subjectId );
-
     if ( !response.ok ) {
         throw new Error( `Failed to update subject (${ response.status })` );
     }
+
+    logger.logUpdated( 'subject', subjectId );
 };
 
 export const deleteSubject = async ( subjectId: number ): Promise<void> => {
     const response = await request.deleteRequest( `/subjects/delete/${ subjectId }` );
 
-    logger.logDeleted( 'subject', subjectId );
-
     if ( !response.ok ) {
         throw new Error( `Failed to delete subject (${ response.status })` );
     }
+
+    logger.logDeleted( 'subject', subjectId );
 };
 
 export const associateAssetsToSubject = async ( subjectId: number, assetIds: number[] ): Promise<void> => {
-    logger.logAssociated( 'subject-assets', subjectId, assetIds );
     await request.patch( `/subjects/associate/assets/${ subjectId }`, JSON.stringify( assetIds ) );
+    logger.logAssociated( 'subject-assets', subjectId, assetIds );
 };

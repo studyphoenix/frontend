@@ -213,7 +213,7 @@ export const useProfessorMode = () => {
                                 'progress': nextProgress
                             } )
                         );
-                        logger.logFeatureUsage( 'create-subtopic' );
+                        logger.logUpdated( 'subtopic-progress', subtopic.value.id );
                     }
 
                     subtopic.value = {

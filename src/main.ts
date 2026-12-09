@@ -6,7 +6,6 @@ import {
 import {
     createApp
 } from 'vue';
-import logger from './ts/logger';
 import {
     registerPlugins
 } from '@/plugins';
@@ -29,7 +28,7 @@ configure( {
 } );
 
 // FIX: run this after the user has accepted the ethics agreement instead of here
-logger.initTracking();
+// logger.initTracking();
 
 const app = createApp( App );
 
