@@ -1,0 +1,69 @@
+<script setup lang="ts">
+    import {
+        computed
+    } from 'vue';
+    import PopupElement from '@/components/custom-ui-elements/PopupElement.vue';
+    import {
+        buildStudySurveyLink
+    } from '@/ts/util/study-survey';
+
+    const isOpen = defineModel<boolean>( {
+        'default': false
+    } );
+    const props = defineProps<{
+        'userId': string | null;
+        'ordering': number | null;
+    }>();
+    const emit = defineEmits<{
+        ( e: 'continue' ): void;
+    }>();
+    const survey = computed( () => buildStudySurveyLink(
+        import.meta.env.VITE_TLX_SURVEY_URL,
+        {
+            'userid': props.userId,
+            'ordering': props.ordering
+        }
+    ) );
+</script>
+
+<template>
+    <PopupElement
+        v-model="isOpen"
+        :max-width="640"
+    >
+        <h2 class="text-h6 font-weight-bold mb-4">
+            TLX questionnaire
+        </h2>
+        <p class="text-body-1 mb-4">
+            Please complete the questionnaire for this study phase.
+        </p>
+
+        <v-alert
+            v-if="survey.error"
+            class="mb-4"
+            type="error"
+            variant="tonal"
+        >
+            {{ survey.error }}
+        </v-alert>
+
+        <div class="d-flex justify-end ga-2">
+            <v-btn
+                v-if="survey.url"
+                :href="survey.url"
+                rel="noopener noreferrer"
+                target="_blank"
+                variant="outlined"
+            >
+                Open TLX questionnaire
+            </v-btn>
+            <v-btn
+                color="primary"
+                :disabled="!survey.url"
+                @click="emit( 'continue' )"
+            >
+                Continue
+            </v-btn>
+        </div>
+    </PopupElement>
+</template>
