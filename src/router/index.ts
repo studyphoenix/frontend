@@ -64,10 +64,8 @@ const router = createRouter( {
         {
             'path': '/subjects',
             'name': 'subject-picker',
-            'component': () => import( '@/components/subjects/SubjectPicker.vue' ),
-            'meta': {
-                'title': 'Subjects',
-                'auth': true
+            'redirect': {
+                'name': 'app'
             }
         },
         {

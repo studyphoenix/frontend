@@ -11,9 +11,6 @@
 
     const theme = useTheme();
     const isDark = computed( () => theme.global.current.value.dark );
-    const textRedColor = computed( () => {
-        return isDark.value ? 'red-lighten-2' : 'red-darken-3';
-    } );
 
     const toggleTheme = () => {
         theme.toggle();
@@ -70,12 +67,12 @@
                         <div class="d-flex flex-wrap justify-center align-center ga-3">
                             <LoginProvider
                                 append-icon="mdi-arrow-right"
-                                color="red-darken-3"
+                                color="primary"
                                 label="Log In"
                                 size="large"
                             />
                             <v-btn
-                                :color="textRedColor"
+                                color="primary"
                                 size="large"
                                 variant="text"
                                 @click="scrollToHowItWorks"
@@ -115,7 +112,7 @@
                         <LoginProvider
                             :auto-check="false"
                             append-icon="mdi-arrow-right"
-                            color="red-darken-3"
+                            color="primary"
                             label="Log In"
                             size="large"
                         />

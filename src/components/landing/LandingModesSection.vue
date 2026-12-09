@@ -1,11 +1,4 @@
 <script setup lang="ts">
-    import {
-        computed
-    } from 'vue';
-    import {
-        useTheme
-    } from 'vuetify';
-
     interface WorkflowStep {
         'number': string;
         'title': string;
@@ -25,11 +18,6 @@
         'description': string;
     }
 
-    const theme = useTheme();
-    const isDark = computed( () => theme.global.current.value.dark );
-    const iconRedColor = computed( () => {
-        return isDark.value ? 'red-lighten-1' : 'red-darken-3';
-    } );
     const workflowSteps: WorkflowStep[] = [
         {
             'number': '01',
@@ -154,7 +142,7 @@
                     >
                         <div class="d-flex align-center ga-3 mb-4">
                             <v-avatar
-                                :color="iconRedColor"
+                                color="primary"
                                 rounded="lg"
                                 size="44"
                                 variant="tonal"

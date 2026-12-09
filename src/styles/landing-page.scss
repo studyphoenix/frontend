@@ -72,7 +72,7 @@
         display: block;
         margin-left: auto;
         margin-right: auto;
-        filter: drop-shadow(0 8px 20px rgba(198, 40, 40, 0.16));
+        filter: drop-shadow(0 8px 20px rgba(var(--v-theme-primary), 0.16));
     }
 
     &__title {
@@ -159,7 +159,7 @@
     }
 
     &__number {
-        color: #c62828;
+        color: rgb(var(--v-theme-primary));
         font-size: 1.5rem;
         font-weight: 800;
         letter-spacing: -0.02em;
@@ -181,7 +181,7 @@
 
     &:hover {
         transform: translateY(-2px);
-        border-color: rgba(198, 40, 40, 0.55);
+        border-color: rgba(var(--v-theme-primary), 0.55);
     }
 
     &__points {
@@ -207,7 +207,7 @@
                 width: 5px;
                 height: 5px;
                 border-radius: 50%;
-                background-color: #c62828;
+                background-color: rgb(var(--v-theme-primary));
             }
         }
     }
@@ -215,7 +215,7 @@
 
 .landing-pillar {
     padding-top: 1.25rem;
-    border-top: 2px solid rgba(198, 40, 40, 0.55);
+    border-top: 2px solid rgba(var(--v-theme-primary), 0.55);
 }
 
 .landing-cta {
