@@ -38,12 +38,82 @@ const logSurveyCompletion = ( id: string ) => {
     flaglogr.log( 'survey-start', id );
 };
 
+const logFeatureUsage = ( featureName: string ) => {
+    flaglogr.log( 'feature-usage', featureName );
+};
+
+const logUserSelectedCorrectItem = ( id: string ) => {
+    flaglogr.log( 'correct-selection', id );
+};
+
+/**
+ * Log that the user used AI here. Preferrably use the logAIChatUsage function, as it will provide more details
+ * @param feature - The feature it was used for
+ */
+const logAIUsage = ( feature: string ) => {
+    flaglogr.log( 'ai-usage', feature );
+};
+
+/**
+ * Computes stats about the request and response.
+ * Doesn't actually put the request or response into the log, but only some stats about them
+ * @param request - The prompt sent to the LLM
+ * @param response - The LLM response
+ * @param feature - The feature this was used for
+ * @param backendId - the id of the chat message on the backend
+ */
+const logAIChatUsage = ( request: string, response: string, feature: string, backendId: number ) => {
+    flaglogr.log( 'ai-details', {
+        'req-len': request.length,
+        'req-words': request.split( ' ' ).length,
+        'res-len': response.length,
+        'res-words': response.split( ' ' ).length,
+        'feat': feature,
+        'id': backendId
+    } );
+};
+
+const logCreated = ( kind: string, backendId: number ) => {
+    flaglogr.log( 'created-' + kind, backendId );
+};
+
+const logUpdated = ( kind: string, backendId: number ) => {
+    flaglogr.log( 'updated-' + kind, backendId );
+};
+
+const logDeleted = ( kind: string, backendId: number ) => {
+    flaglogr.log( 'deleted-' + kind, backendId );
+};
+
+const logAssociated = ( kind: string, parent: number, children: number[] ) => {
+    flaglogr.log( 'associated-' + kind, {
+        'p': parent,
+        'c': children
+    } );
+};
+
+const logDeassociated = ( kind: string, parent: number, children: number[] ) => {
+    flaglogr.log( 'deassociated-' + kind, {
+        'p': parent,
+        'c': children
+    } );
+};
+
 const logGeneric = flaglogr.log;
 
 export default {
     initTracking,
     logMouseClick,
+    logUserSelectedCorrectItem,
     logSurveyStart,
     logSurveyCompletion,
+    logFeatureUsage,
+    logAIUsage,
+    logAIChatUsage,
+    logCreated,
+    logUpdated,
+    logDeleted,
+    logAssociated,
+    logDeassociated,
     logGeneric
 };
