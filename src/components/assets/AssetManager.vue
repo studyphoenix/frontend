@@ -72,9 +72,9 @@
         :max-width="1500"
         :show-close="true"
     >
-        <h1 class="mb-4">
+        <h2 class="text-h5 font-weight-bold mb-4 pr-8">
             {{ assetManagerMode === 'select' ? 'Select Asset' : 'Assets' }}
-        </h1>
+        </h2>
 
         <v-alert
             v-if="assetsLoadError"
@@ -108,14 +108,15 @@
                 @click="() => handleClick( asset.id )"
                 @dblclick="() => handleDoubleClick( asset.id )"
             >
-                <v-icon :icon="asset.icon" />
+                <v-icon class="asset-card__icon" :icon="asset.icon" />
                 <h3 :title="asset.name">
                     {{ asset.name }}
                 </h3>
-                <div>
+                <div class="asset-card__footer">
                     <p>{{ isAssetDisabled( asset.id ) ? 'Already attached' : new Date( asset.updatedAt ).toLocaleString() }}</p>
                     <v-icon
-                        icon="mdi-delete"
+                        class="asset-card__delete"
+                        icon="mdi-delete-outline"
                         title="Delete asset permanently"
                         @click="( ev: MouseEvent ) => deleteAsset( ev, asset.id )"
                     />
@@ -126,7 +127,10 @@
                 title="Upload new asset"
                 @click="openCreateAssetDialog"
             >
-                <v-icon icon="mdi-plus" style="font-size: 175px;" />
+                <v-icon class="asset-card__icon" icon="mdi-plus" />
+                <span class="text-body-2 font-weight-medium text-medium-emphasis">
+                    Upload asset
+                </span>
             </div>
         </div>
 
@@ -142,7 +146,7 @@
                 Cancel
             </v-btn>
             <v-btn
-                color="on-surface"
+                color="primary"
                 :disabled="selectedAssetId < 0"
                 variant="tonal"
                 @click="select"

@@ -205,7 +205,7 @@
                 </v-btn>
 
                 <v-btn
-                    color="on-surface"
+                    color="primary"
                     :loading="creating"
                     variant="tonal"
                     @click="handleSubmit"

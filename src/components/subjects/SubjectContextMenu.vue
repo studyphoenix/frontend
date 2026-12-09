@@ -161,6 +161,7 @@
         <v-btn
             block
             class="subject-context-menu__action"
+            color="on-surface"
             prepend-icon="mdi-pencil"
             role="menuitem"
             type="button"
@@ -172,6 +173,7 @@
         <v-btn
             block
             class="subject-context-menu__action"
+            color="error"
             prepend-icon="mdi-delete-outline"
             role="menuitem"
             type="button"
@@ -217,7 +219,7 @@
                     Cancel
                 </v-btn>
                 <v-btn
-                    color="on-surface"
+                    color="primary"
                     :loading="isRenaming"
                     variant="tonal"
                     @click="handleRename"

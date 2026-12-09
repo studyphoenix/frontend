@@ -146,6 +146,7 @@
 
                 <v-alert
                     v-else-if="error || stateStore.subjectsError"
+                    class="ma-4"
                     :icon="false"
                     type="error"
                     variant="tonal"
@@ -207,10 +208,12 @@
                                         </div>
                                     </div>
                                     <v-progress-linear
+                                        :chunk-gap="0"
                                         :color="item.progressColor"
                                         height="4"
                                         :model-value="item.progress"
                                         rounded
+                                        :stop-indicator="false"
                                     />
                                 </div>
                             </v-list-item>
