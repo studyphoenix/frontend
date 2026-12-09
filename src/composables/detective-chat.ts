@@ -1,3 +1,12 @@
+import type {
+    DetectiveHistoryTurn,
+    DetectiveReplyKind,
+    DetectiveTextLength
+} from '@/ts/prompts/detective';
+import type {
+    ModelAsset,
+    ModelChatMessage
+} from '@/ts/types/api';
 import {
     type Ref,
     computed,
@@ -13,15 +22,6 @@ import {
 import {
     askDetectiveTutor
 } from '@/ts/ai/detective-tutor';
-import type {
-    DetectiveHistoryTurn,
-    DetectiveReplyKind,
-    DetectiveTextLength
-} from '@/ts/prompts/detective';
-import type {
-    ModelAsset,
-    ModelChatMessage
-} from '@/ts/types/api';
 
 interface ChatSessionState {
     'messages': ModelChatMessage[];

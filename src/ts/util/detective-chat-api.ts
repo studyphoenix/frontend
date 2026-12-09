@@ -1,10 +1,11 @@
-import {
-    request
-} from '@janishutz/oidc-login-sdk-browser';
 import type {
     ControllerCreatedResponse,
     ModelChatMessage
 } from '@/ts/types/api';
+import logger from '../logger';
+import {
+    request
+} from '@janishutz/oidc-login-sdk-browser';
 
 interface ChatDetailsResponse {
     'chatMessages'?: ModelChatMessage[];
@@ -42,6 +43,8 @@ export const createDetectiveChat = async ( name: string ): Promise<number | null
 
     const data = await response.json() as Partial<ControllerCreatedResponse>;
 
+    logger.logCreated( 'chat', data?.id ?? -1 );
+
     return typeof data?.id === 'number' ? data.id : null;
 };
 
@@ -63,6 +66,8 @@ export const persistChatMessage = async (
     await ensureOk( response, 'Saving chat message' );
 
     const data = await response.json() as Partial<ControllerCreatedResponse>;
+
+    logger.logAIChatUsage( userMessage, modelMessage, 'detective-mode', data?.id ?? -1 );
 
     return typeof data?.id === 'number' ? data.id : null;
 };

@@ -3,6 +3,7 @@ import type {
     ModelSubject,
     ModelUpdateSubjectRequest
 } from '@/ts/types/api';
+import logger from '../logger';
 import {
     request
 } from '@janishutz/oidc-login-sdk-browser';
@@ -23,12 +24,17 @@ export const getSubjects = async (): Promise<ModelSubject[]> => {
 
 export const createSubject = async ( payload: ModelCreateSubjectRequest ): Promise<number> => {
     const response = await request.put( '/subjects/create', JSON.stringify( payload ) );
+    const id = await readCreatedId( response );
 
-    return await readCreatedId( response );
+    logger.logCreated( 'subject', id );
+
+    return id;
 };
 
 export const updateSubject = async ( subjectId: number, payload: ModelUpdateSubjectRequest ): Promise<void> => {
     const response = await request.patch( `/subjects/update/${ subjectId }`, JSON.stringify( payload ) );
+
+    logger.logUpdated( 'subject', subjectId );
 
     if ( !response.ok ) {
         throw new Error( `Failed to update subject (${ response.status })` );
@@ -38,11 +44,14 @@ export const updateSubject = async ( subjectId: number, payload: ModelUpdateSubj
 export const deleteSubject = async ( subjectId: number ): Promise<void> => {
     const response = await request.deleteRequest( `/subjects/delete/${ subjectId }` );
 
+    logger.logDeleted( 'subject', subjectId );
+
     if ( !response.ok ) {
         throw new Error( `Failed to delete subject (${ response.status })` );
     }
 };
 
 export const associateAssetsToSubject = async ( subjectId: number, assetIds: number[] ): Promise<void> => {
+    logger.logAssociated( 'subject-assets', subjectId, assetIds );
     await request.patch( `/subjects/associate/assets/${ subjectId }`, JSON.stringify( assetIds ) );
 };

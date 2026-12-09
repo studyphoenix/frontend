@@ -5,6 +5,7 @@ import type {
 import {
     assetsList
 } from './asset-manager';
+import logger from '@/ts/logger';
 import {
     ref
 } from 'vue';
@@ -91,6 +92,8 @@ export const useSubjectAssets = () => {
             if ( !res.ok ) {
                 throw new Error( `Failed to ${ action } asset (${ res.status })` );
             }
+
+            logger.logCreated( 'subject', subjectId );
 
             await fetchSubjectAssets( subjectId );
 
