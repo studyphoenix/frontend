@@ -439,6 +439,7 @@
     }
 
     .tree-header {
+        background-color: rgb(var(--v-theme-surface));
         border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
 
         .header-action-btn {
@@ -455,9 +456,14 @@
         flex: 1 1 0;
         min-height: 400px;
         position: relative;
-        background-color: rgb(var(--v-theme-surface));
-        background-image: radial-gradient(rgba(var(--v-theme-on-surface), 0.12) 1px, transparent 1px);
-        background-size: 24px 24px;
+        background-color: rgb(var(--v-theme-background));
+        background-image:
+            radial-gradient(rgba(var(--v-theme-on-surface), 0.16) 1px, transparent 1px),
+            radial-gradient(ellipse 70% 50% at 50% 14%, rgba(var(--v-theme-on-surface), 0.05), transparent 72%),
+            radial-gradient(ellipse 60% 45% at 85% 88%, rgba(var(--v-theme-secondary), 0.09), transparent 70%),
+            radial-gradient(ellipse 55% 45% at 15% 85%, rgba(var(--v-theme-on-surface), 0.03), transparent 70%);
+        background-size: 24px 24px, 100% 100%, 100% 100%, 100% 100%;
+        box-shadow: inset 0 6px 18px rgba(var(--v-shadow-color), 0.16);
         overflow: hidden;
 
         .canvas-legend {
@@ -465,10 +471,11 @@
             bottom: 12px;
             left: 12px;
             z-index: 10;
-            background: rgba(var(--v-theme-surface), 0.88);
-            backdrop-filter: blur(6px);
+            background: rgba(var(--v-theme-surface), 0.85);
+            backdrop-filter: blur(10px);
             border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-            border-radius: 6px;
+            border-radius: 8px;
+            box-shadow: 0 4px 14px rgba(var(--v-shadow-color), 0.2);
         }
 
         .canvas-controls {
@@ -476,10 +483,11 @@
             bottom: 12px;
             right: 12px;
             z-index: 10;
-            background: rgba(var(--v-theme-surface), 0.88);
-            backdrop-filter: blur(6px);
+            background: rgba(var(--v-theme-surface), 0.85);
+            backdrop-filter: blur(10px);
             border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-            border-radius: 6px;
+            border-radius: 8px;
+            box-shadow: 0 4px 14px rgba(var(--v-shadow-color), 0.2);
         }
 
         .legend-dot {
