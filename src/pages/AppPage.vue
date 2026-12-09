@@ -42,9 +42,6 @@
                 height="256"
             >
         </div>
-        <div class="d-flex justify-end mt-auto">
-            <LogoutProvider />
-        </div>
     </v-container>
 </template>
 
