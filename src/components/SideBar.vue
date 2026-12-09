@@ -1,11 +1,13 @@
 <script setup lang="ts">
+    import {
+        assetManagerMode,
+        openAssetManager,
+        showAssetManager
+    } from '@/composables/asset-manager';
     import LogoutProvider from '@/components/authz/LogoutProvider.vue';
     import {
         computed
     } from 'vue';
-    import {
-        openAssetManager
-    } from '@/composables/asset-manager';
     import {
         useAuthStore
     } from '@/stores/authstore';
@@ -16,6 +18,7 @@
     const theme = useTheme();
     const toggleTheme = theme.toggle;
     const store = useAuthStore();
+    const isAssetManagerOpen = computed( () => showAssetManager.value && assetManagerMode.value === 'default' );
     const displayName = computed( () => store.username.trim() || 'Account' );
     const displayEmail = computed( () => store.email.trim() );
     const userInitials = computed( () => {
@@ -41,11 +44,13 @@
     >
         <v-list nav>
             <v-list-item
+                class="profile-item"
                 :subtitle="displayEmail || undefined"
                 :title="displayName"
             >
                 <template #prepend>
                     <v-avatar
+                        class="profile-avatar"
                         color="primary"
                         size="28"
                         variant="tonal"
@@ -67,6 +72,7 @@
 
         <v-list density="compact" nav>
             <v-list-item
+                :active="isAssetManagerOpen ? false : undefined"
                 prepend-icon="mdi-home"
                 title="Home"
                 value="home"
@@ -74,6 +80,7 @@
                 to="/app"
             />
             <v-list-item
+                :active="isAssetManagerOpen ? false : undefined"
                 prepend-icon="mdi-sitemap"
                 title="Tech Tree"
                 value="techtree"
@@ -81,9 +88,9 @@
                 to="/techtree"
             />
             <v-list-item
+                :active="isAssetManagerOpen"
                 prepend-icon="mdi-folder-multiple-outline"
                 title="Assets"
-                value="assets"
                 @click="openAssetManager( 'default' )"
             />
         </v-list>
@@ -99,3 +106,13 @@
         </template>
     </v-navigation-drawer>
 </template>
+
+<style scoped lang="scss">
+    .profile-item {
+        cursor: default;
+    }
+
+    .profile-avatar {
+        user-select: none;
+    }
+</style>
