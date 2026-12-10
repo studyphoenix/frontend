@@ -96,7 +96,24 @@ export const callLlm = async (
     } );
 
     if ( !res.ok ) {
-        throw new Error( `Anthropic API request failed (${ res.status }).` );
+        let detail = '';
+
+        try {
+            const errBody = await res.json() as {
+                'error'?: {
+                    'message'?: string;
+                };
+                'message'?: string;
+            };
+
+            detail = errBody?.error?.message || errBody?.message || '';
+        } catch { /* ignore non-JSON error */ }
+
+        throw new Error(
+            detail
+                ? `Anthropic API request failed (${ res.status }): ${ detail }`
+                : `Anthropic API request failed (${ res.status }).`
+        );
     }
 
     return extractLlmText( await res.json() );

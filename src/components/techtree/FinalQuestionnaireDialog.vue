@@ -1,0 +1,78 @@
+<script setup lang="ts">
+    import PopupElement from '@/components/custom-ui-elements/PopupElement.vue';
+    import {
+        buildStudySurveyLink
+    } from '@/ts/util/study-survey';
+    import {
+        computed
+    } from 'vue';
+
+    const isOpen = defineModel<boolean>( {
+        'default': false
+    } );
+    const props = defineProps<{
+        'userId'?: string;
+        'group'?: number;
+    }>();
+    const survey = computed( () => buildStudySurveyLink(
+        import.meta.env.VITE_FINAL_SURVEY_URL,
+        {
+            'userid': props.userId ?? null,
+            'group': props.group ?? null
+        }
+    ) );
+</script>
+
+<template>
+    <PopupElement
+        v-model="isOpen"
+        :show-close="true"
+        :max-width="640"
+    >
+        <h2 class="text-h6 font-weight-bold mb-4">
+            Explore the app
+        </h2>
+        <div class="text-body-1 mb-4">
+            <p class="mb-3">
+                Thank you for completing the comparison task.
+                Before filling out our final questionnaire, please explore the rest of StudyPhoenix (such as the
+                study chat modes and flashcards) so you can evaluate your overall experience.
+            </p>
+            <p class="mb-0 font-weight-medium">
+                Close this dialog while you explore, then reopen the questionnaire anytime using the button in the
+                bottom right corner.
+            </p>
+        </div>
+
+        <v-alert
+            v-if="survey.error"
+            class="mb-4"
+            type="error"
+            variant="tonal"
+        >
+            {{ survey.error }}
+        </v-alert>
+
+        <div class="d-flex justify-end">
+            <v-btn
+                v-if="survey.url"
+                :href="survey.url"
+                color="primary"
+                rel="noopener noreferrer"
+                target="_blank"
+            >
+                Open questionnaire
+            </v-btn>
+        </div>
+    </PopupElement>
+
+    <v-fab
+        v-if="!isOpen"
+        app
+        aria-label="Reopen final questionnaire"
+        color="primary"
+        icon="mdi-clipboard-text-outline"
+        location="bottom end"
+        @click="isOpen = true"
+    />
+</template>

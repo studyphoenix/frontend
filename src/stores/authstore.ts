@@ -2,6 +2,7 @@ import {
     defineStore
 } from 'pinia';
 import {
+    computed,
     ref
 } from 'vue';
 
@@ -12,6 +13,7 @@ export const useAuthStore = defineStore( 'authstore', () => {
     const ethicsAgreed = ref<boolean | null>( null );
     const group = ref<number | null>( null );
     const ordering = ref<number | null>( null );
+    const isAbTestParticipant = computed( () => group.value !== null );
 
     return {
         isAuth,
@@ -19,6 +21,7 @@ export const useAuthStore = defineStore( 'authstore', () => {
         email,
         ethicsAgreed,
         group,
-        ordering
+        ordering,
+        isAbTestParticipant
     };
 } );

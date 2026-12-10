@@ -1,5 +1,6 @@
 import type {
     ControllerBatchUpdateScoreRequest,
+    ModelAsset,
     ModelFlashcard,
     ModelSubtopic
 } from '@/ts/types/api';
@@ -309,6 +310,7 @@ export const useFlashcards = () => {
         'chatId': number | null;
         'topicName': string;
         'assetNames': string[];
+        'assets'?: ModelAsset[];
         'count'?: number;
     } ): Promise<ModelFlashcard[]> => {
         error.value = null;
@@ -318,6 +320,7 @@ export const useFlashcards = () => {
             const drafts = await generateFlashcards( {
                 'topicName': options.topicName,
                 'assetNames': options.assetNames,
+                'assets': options.assets,
                 'existingNames': flashcards.value.map( c => c.name ),
                 'count': options.count ?? 4
             } );

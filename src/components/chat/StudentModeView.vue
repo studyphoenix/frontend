@@ -41,6 +41,7 @@
         loading,
         generating,
         error,
+        assets,
         userAnswer,
         lastAttempt,
         isStickyChatOpen,
@@ -124,7 +125,7 @@
         <div class="student-body d-flex flex-column flex-grow-1 pa-5">
             <v-alert
                 v-if="error"
-                class="mb-3 flex-shrink-0"
+                class="mb-3 flex-0-0"
                 density="compact"
                 :icon="false"
                 type="error"
@@ -374,6 +375,7 @@
                 <div class="chat-slot flex-grow-1 d-flex flex-column">
                     <ChatView
                         :key="currentCard.id"
+                        :assets="assets"
                         :chat-id="chatId"
                     />
                 </div>

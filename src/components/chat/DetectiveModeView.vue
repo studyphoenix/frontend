@@ -185,6 +185,7 @@
             <SplitView v-if="showAssetPane" :max-split="75" :min-split="25">
                 <template #left>
                     <DetectiveChatPane
+                        :active-assets="displayedAssets"
                         :chat-id="props.chatId"
                         :chat-name="props.chatName"
                         :selected-asset="selectedAsset"
@@ -202,6 +203,7 @@
                 style="max-width: 900px;"
             >
                 <DetectiveChatPane
+                    :active-assets="displayedAssets"
                     class="w-100"
                     :chat-id="props.chatId"
                     :chat-name="props.chatName"

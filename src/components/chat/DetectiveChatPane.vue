@@ -15,6 +15,7 @@
         'chatId': number | null;
         'chatName': string;
         'selectedAsset': ModelAsset | null;
+        'activeAssets'?: ModelAsset[];
     }>();
     const settingsMenuOpen = ref( false );
     const {
@@ -32,7 +33,8 @@
     } = useDetectiveChat(
         toRef( props, 'chatId' ),
         toRef( props, 'chatName' ),
-        toRef( props, 'selectedAsset' )
+        toRef( props, 'selectedAsset' ),
+        toRef( props, 'activeAssets' )
     );
 </script>
 
@@ -40,7 +42,7 @@
     <div class="pane-column d-flex flex-column pa-3 w-100">
         <v-alert
             v-if="errorMessage"
-            class="mb-2 flex-shrink-0"
+            class="mb-2 flex-0-0"
             closable
             density="compact"
             type="error"

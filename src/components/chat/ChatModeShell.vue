@@ -106,7 +106,7 @@
         overflow: hidden;
         background-color: rgb(var(--v-theme-background));
 
-        :deep(.split-view-element) {
+        :deep(.split-view > .split-view-element) {
             overflow: hidden;
             height: calc(100% - 10px);
         }

@@ -147,31 +147,41 @@ export const useStudentMode = ( options: StudentModeOptions ) => {
             return;
         }
 
-        if ( options.isSubjectScope() && options.subjectId() ) {
+        const collected: ModelAsset[] = [];
+        const seenIds = new Set<number>();
+
+        const collectAssets = ( list?: ModelAsset[] ) => {
+            for ( const asset of list ?? [] ) {
+                if ( !seenIds.has( asset.id ) ) {
+                    seenIds.add( asset.id );
+                    collected.push( asset );
+                }
+            }
+        };
+
+        if ( options.subjectId() ) {
             try {
                 const res = await request.get( `/subjects/get/${ options.subjectId() }` );
 
                 if ( res.ok ) {
                     subject.value = await res.json() as ModelSubject;
-                    assets.value = Array.isArray( subject.value.assets ) ? subject.value.assets : [];
+                    collectAssets( subject.value.assets );
                 }
             } catch { /* optional context */ }
-
-            return;
         }
 
-        if ( !options.subtopicId() ) {
-            return;
+        if ( !options.isSubjectScope() && options.subtopicId() ) {
+            try {
+                const res = await request.get( `/subtopics/get/${ options.subtopicId() }` );
+
+                if ( res.ok ) {
+                    subtopic.value = await res.json() as ModelSubtopic;
+                    collectAssets( subtopic.value.assets );
+                }
+            } catch { /* optional context */ }
         }
 
-        try {
-            const res = await request.get( `/subtopics/get/${ options.subtopicId() }` );
-
-            if ( res.ok ) {
-                subtopic.value = await res.json() as ModelSubtopic;
-                assets.value = Array.isArray( subtopic.value.assets ) ? subtopic.value.assets : [];
-            }
-        } catch { /* optional context */ }
+        assets.value = collected;
     };
 
     const resetRoundUiState = () => {
@@ -273,6 +283,7 @@ export const useStudentMode = ( options: StudentModeOptions ) => {
                 'chatId': options.chatId(),
                 'topicName': topicTitle.value,
                 'assetNames': assets.value.map( a => a.name ),
+                'assets': assets.value,
                 'count': 4
             } );
         }
@@ -337,7 +348,7 @@ export const useStudentMode = ( options: StudentModeOptions ) => {
         checking.value = true;
 
         try {
-            const result = await evaluateFlashcardAnswer( card, attempt );
+            const result = await evaluateFlashcardAnswer( card, attempt, assets.value );
 
             recordAttemptOutcome( card.id, result.correct );
 
@@ -381,6 +392,7 @@ export const useStudentMode = ( options: StudentModeOptions ) => {
             'chatId': options.chatId(),
             'topicName': topicTitle.value,
             'assetNames': assets.value.map( a => a.name ),
+            'assets': assets.value,
             'count': 4
         } );
     };
@@ -400,6 +412,7 @@ export const useStudentMode = ( options: StudentModeOptions ) => {
         loading,
         generating,
         error,
+        assets,
         userAnswer,
         lastAttempt,
         isStickyChatOpen,

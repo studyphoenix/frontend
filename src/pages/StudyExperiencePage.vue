@@ -2,12 +2,17 @@
 <script setup lang="ts">
     import {
         abTestInProgress,
-        activeFormat
+        activeFormat,
+        hasSeenTaskPromptForPhase,
+        markTaskPromptSeen,
+        studyPhase
     } from '@/ts/abtest';
     import {
         computed,
-        ref
+        ref,
+        watch
     } from 'vue';
+    import AbTestQuestionnaireDialog from '@/components/techtree/AbTestQuestionnaireDialog.vue';
     import NaiveListPage from '@/pages/NaiveListPage.vue';
     import StudyTaskPromptDialog from '@/components/techtree/StudyTaskPromptDialog.vue';
     import TechTreePage from '@/pages/TechTreePage.vue';
@@ -18,24 +23,38 @@
 
     const stateStore = useStateStore();
     const isLoadingSubjects = ref( true );
-    const taskPromptOpen = ref( abTestInProgress.value );
+    const taskPromptOpen = ref( abTestInProgress.value && !hasSeenTaskPromptForPhase( studyPhase.value ) );
     const activePage = computed( () => {
         return activeFormat.value === 'naive-list' && abTestInProgress.value ? NaiveListPage : TechTreePage;
     } );
 
+    watch( taskPromptOpen, ( open, prevOpen ) => {
+        if ( prevOpen && !open ) {
+            markTaskPromptSeen( studyPhase.value );
+        }
+    } );
+
+    watch( studyPhase, nextPhase => {
+        if ( abTestInProgress.value && !hasSeenTaskPromptForPhase( nextPhase ) ) {
+            taskPromptOpen.value = true;
+        }
+    } );
+
     const init = async () => {
         try {
-            await stateStore.fetchSubjects();
+            if ( stateStore.subjects.length === 0 ) {
+                await stateStore.fetchSubjects();
+            }
 
             if ( stateStore.subjectsError || stateStore.subjects.length === 0 ) {
                 return;
             }
-
-            const firstSubject = stateStore.subjects[0];
-
-            stateStore.selectedSubject = firstSubject.id;
         } finally {
             isLoadingSubjects.value = false;
+        }
+
+        if ( abTestInProgress.value ) {
+            stateStore.selectedSubject = stateStore.subjects[0].id;
         }
     };
 
@@ -44,6 +63,7 @@
 
 <template>
     <div>
+        <AbTestQuestionnaireDialog />
         <div
             v-if="abTestInProgress && isLoadingSubjects"
             class="d-flex align-center justify-center fill-height"

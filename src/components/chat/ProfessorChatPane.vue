@@ -129,7 +129,7 @@
 
         <v-alert
             v-if="props.checkpointFeedback"
-            class="mb-2 flex-shrink-0"
+            class="mb-2 flex-0-0"
             closable
             density="compact"
             :icon="false"
@@ -149,7 +149,7 @@
 
         <v-alert
             v-else-if="props.checkpointActive"
-            class="mb-2 flex-shrink-0"
+            class="mb-2 flex-0-0"
             density="compact"
             :icon="false"
             type="info"
