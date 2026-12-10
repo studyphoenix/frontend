@@ -36,8 +36,6 @@ export const loadUserProfile = async () => {
         store.username = user.username;
         store.email = user.email;
         activeFormat.value = user.ordering === 0 ? 'naive-list' : 'tech-tree';
-        loadPhase();
-    } catch { /* emtpy */ }
         store.group = user.group ?? null;
         store.ordering = user.ordering ?? null;
         store.ethicsAgreed = Boolean( user.ethicsAgreed );
@@ -45,7 +43,9 @@ export const loadUserProfile = async () => {
         if ( isAbTestEnabled() && store.ethicsAgreed ) {
             logger.initTracking();
         }
-    } catch { /* empty */ }
+
+        loadPhase();
+    } catch { /* emtpy */ }
 };
 
 export const agreeToEthics = async (): Promise<void> => {
