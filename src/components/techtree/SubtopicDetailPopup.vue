@@ -2,8 +2,8 @@
     import {
         AB_TEST_1_CORRECT,
         AB_TEST_2_CORRECT,
-        activeFormat,
         abTestInProgress,
+        activeFormat,
         studyPhase
     } from '@/ts/abtest';
     import type {
@@ -166,16 +166,17 @@
             waitingForAssetSelection.value = false;
             await fetchSubtopicDetails( subtopicId, props.subtopic );
 
-            if ( import.meta.env.VITE_ENABLE_AB_TEST === 'true' && studyPhase.value < 2 ) {
+            if ( abTestInProgress.value && studyPhase.value < 2 ) {
                 if ( ( studyPhase.value === 0 ? AB_TEST_1_CORRECT : AB_TEST_2_CORRECT ).includes( activeSubtopic.value?.name ?? '' ) ) {
                     studyPhase.value += 1;
 
-                    if ( studyPhase.value === 2 ) {
+                    if ( studyPhase.value >= 2 ) {
                         abTestInProgress.value = false;
+                        activeFormat.value = 'tech-tree';
+                    } else {
+                        activeFormat.value = activeFormat.value === 'naive-list' ? 'tech-tree' : 'naive-list';
                     }
                 }
-
-                activeFormat.value = activeFormat.value === 'naive-list' ? 'tech-tree' : 'naive-list';
             }
 
             if ( props.subjectId && props.subjectId > 0 ) {
