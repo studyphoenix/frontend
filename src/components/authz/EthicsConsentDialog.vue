@@ -24,7 +24,7 @@
     const errorMessage = ref<string | null>( null );
     const ethicsAgreementUrl = ( import.meta.env.VITE_ETHICS_AGREEMENT_URL as string | undefined ) || '/ethics-agreement.pdf';
     const isOpen = computed( {
-        'get': () => AB_TEST_ENABLED && authStore.isAuth && authStore.ethicsAgreed === false,
+        'get': () => AB_TEST_ENABLED && authStore.isAuth && authStore.isAbTestParticipant && authStore.ethicsAgreed === false,
         'set': () => { /* Persistent consent dialog cannot be dismissed without accepting. */ }
     } );
 

@@ -31,8 +31,7 @@ export const activeFormat = ref<SubtopicFormat>( 'naive-list' );
 
 export const AB_TEST_ENABLED = import.meta.env.VITE_ENABLE_AB_TEST === 'true';
 
-// fixed. set to false after studyPhase.value === 2, just after incrementing
-export const abTestInProgress = ref( AB_TEST_ENABLED );
+export const abTestInProgress = ref( false );
 
 const STUDY_PHASE_KEY = 'sp-study-phase';
 const TASK_PROMPT_SEEN_PHASE_KEY = 'sp-task-prompt-seen-phase';

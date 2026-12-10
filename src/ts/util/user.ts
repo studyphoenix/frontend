@@ -1,5 +1,6 @@
 import {
     AB_TEST_ENABLED,
+    abTestInProgress,
     activeFormat,
     loadPhase
 } from '../abtest';
@@ -38,9 +39,13 @@ export const loadUserProfile = async () => {
         store.group = user.group ?? null;
         store.ordering = user.ordering ?? null;
         store.ethicsAgreed = Boolean( user.ethicsAgreed );
-        loadPhase();
+        abTestInProgress.value = AB_TEST_ENABLED && store.isAbTestParticipant;
 
-        if ( AB_TEST_ENABLED && store.ethicsAgreed ) {
+        if ( abTestInProgress.value ) {
+            loadPhase();
+        }
+
+        if ( abTestInProgress.value && store.ethicsAgreed ) {
             logger.initTracking();
         }
     } catch { /* emtpy */ }
@@ -56,7 +61,7 @@ export const agreeToEthics = async (): Promise<void> => {
 
     store.ethicsAgreed = true;
 
-    if ( AB_TEST_ENABLED ) {
+    if ( AB_TEST_ENABLED && store.isAbTestParticipant ) {
         logger.initTracking();
     }
 };
