@@ -32,12 +32,17 @@
         <h2 class="text-h6 font-weight-bold mb-4">
             Explore the app
         </h2>
-        <p class="text-body-1 mb-4">
-            Thanks for completing our A/B test.
-            We would now like you to freely explore the app and to fill out our final questionnaire,
-            asking you about your experience using the app.
-            <strong>You can close this popup and open it again whenever you like in the bottom right corner.</strong>
-        </p>
+        <div class="text-body-1 mb-4">
+            <p class="mb-3">
+                Thank you for completing the comparison task.
+                Before filling out our final questionnaire, please explore the rest of StudyPhoenix (such as the
+                study chat modes and flashcards) so you can evaluate your overall experience.
+            </p>
+            <p class="mb-0 font-weight-medium">
+                Close this dialog while you explore, then reopen the questionnaire anytime using the button in the
+                bottom right corner.
+            </p>
+        </div>
 
         <v-alert
             v-if="survey.error"
