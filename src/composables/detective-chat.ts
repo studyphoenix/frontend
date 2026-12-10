@@ -59,7 +59,7 @@ export const useDetectiveChat = (
     chatId: Ref<number | null>,
     chatName: Ref<string>,
     selectedAsset: Ref<ModelAsset | null>,
-    activeAssets?: Ref<ModelAsset[]>
+    activeAssets?: Ref<ModelAsset[] | undefined>
 ) => {
     const isBackendless = import.meta.env.VITE_BACKENDLESS === 'true';
     const sessionKey = computed( () => {
@@ -148,12 +148,14 @@ export const useDetectiveChat = (
         } );
     };
 
-    const getAssets = () => {
-        const list = activeAssets?.value?.length
+    const resolveActiveAssets = (): ModelAsset[] => {
+        return activeAssets?.value?.length
             ? activeAssets.value
             : selectedAsset.value ? [ selectedAsset.value ] : [];
+    };
 
-        return list.map( a => ( {
+    const getAssets = () => {
+        return resolveActiveAssets().map( a => ( {
             'name': a.name,
             'mediaType': a.mediaType,
             'isFocused': selectedAsset.value?.id === a.id
@@ -240,6 +242,7 @@ export const useDetectiveChat = (
                 'textLength': mappedLength.value,
                 'onlyFromSource': onlyFromSource.value,
                 'assets': getAssets(),
+                'rawAssets': resolveActiveAssets(),
                 'history': getHistory()
             } );
             const synced = await syncWithBackend( trimmed, reply );

@@ -12,8 +12,14 @@ import {
     isLlmMockEnabled
 } from '@/ts/ai/llm-client';
 import {
+    loadAssetContentBlocks
+} from '@/ts/ai/asset-context';
+import {
     parseAndValidateTechTree
 } from '@/ts/util/techtree/create-validator';
+import {
+    prependAssetBlocks
+} from '@/ts/ai/asset-payload';
 
 export {
     isLlmMockEnabled as isMockAiEnabled
@@ -182,12 +188,14 @@ export const generateTechTree = async (
     }
 
     const userPrompt = buildTechTreeUserPrompt( ctx );
+    const assetBlocks = customClient ? [] : await loadAssetContentBlocks( ctx.assets ?? [] );
+    const messages = prependAssetBlocks( [ {
+        'role': 'user',
+        'content': userPrompt
+    } ], assetBlocks );
     const raw = customClient
         ? await customClient( TECHTREE_GENERATION_SYSTEM_PROMPT, userPrompt )
-        : await callLlm( TECHTREE_GENERATION_SYSTEM_PROMPT, [ {
-            'role': 'user',
-            'content': userPrompt
-        } ] );
+        : await callLlm( TECHTREE_GENERATION_SYSTEM_PROMPT, messages );
 
     return {
         'tree': parseAndValidateTechTree( raw ),

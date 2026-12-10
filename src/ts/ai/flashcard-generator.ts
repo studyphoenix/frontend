@@ -11,6 +11,7 @@ import type {
     FlashcardPromptContext
 } from '@/ts/types/flashcard-generation';
 import type {
+    ModelAsset,
     ModelCreateFlashcardRequest,
     ModelFlashcard
 } from '@/ts/types/api';
@@ -18,6 +19,12 @@ import {
     callLlm,
     isLlmMockEnabled
 } from '@/ts/ai/llm-client';
+import {
+    loadAssetContentBlocks
+} from '@/ts/ai/asset-context';
+import {
+    prependAssetBlocks
+} from '@/ts/ai/asset-payload';
 
 const STOP_WORDS = new Set( [
     'the',
@@ -99,10 +106,12 @@ export const generateFlashcards = async (
         return generateMockFlashcards( ctx );
     }
 
-    const raw = await callLlm( FLASHCARD_GENERATION_SYSTEM_PROMPT, [ {
+    const assetBlocks = await loadAssetContentBlocks( ctx.assets ?? [] );
+    const messages = prependAssetBlocks( [ {
         'role': 'user',
         'content': buildFlashcardUserPrompt( ctx )
-    } ] );
+    } ], assetBlocks );
+    const raw = await callLlm( FLASHCARD_GENERATION_SYSTEM_PROMPT, messages );
 
     return parseGeneratedFlashcards( raw );
 };
@@ -130,7 +139,8 @@ const evaluateLocally = ( card: ModelFlashcard, answer: string ): FlashcardEvalu
 
 export const evaluateFlashcardAnswer = async (
     card: ModelFlashcard,
-    rawAnswer: string
+    rawAnswer: string,
+    assets: ModelAsset[] = []
 ): Promise<FlashcardEvaluationResult> => {
     const trimmed = rawAnswer.trim();
 
@@ -146,10 +156,12 @@ export const evaluateFlashcardAnswer = async (
     }
 
     try {
-        const raw = await callLlm( FLASHCARD_EVALUATION_SYSTEM_PROMPT, [ {
+        const assetBlocks = await loadAssetContentBlocks( assets );
+        const messages = prependAssetBlocks( [ {
             'role': 'user',
             'content': buildFlashcardEvaluationUserPrompt( card, trimmed )
-        } ], 256 );
+        } ], assetBlocks );
+        const raw = await callLlm( FLASHCARD_EVALUATION_SYSTEM_PROMPT, messages, 256 );
         const parsed = parseFlashcardEvaluation( raw );
 
         if ( parsed ) {

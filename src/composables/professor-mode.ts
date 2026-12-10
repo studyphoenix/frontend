@@ -48,6 +48,7 @@ export const useProfessorMode = () => {
         'subtopicName': subtopic.value?.name || chatName || 'Study Topic',
         'chatName': chatName || 'Professor Session',
         'assetNames': assets.value.map( a => a.name ),
+        'assets': assets.value,
         'settings': settings.value,
         'currentProgress': Number( subtopic.value?.progress ?? 0 ),
         'checkpointActive': checkpointActive.value

@@ -2,6 +2,7 @@
     import type {
         ControllerCreatedResponse,
         ModelAddChatMessageRequest,
+        ModelAsset,
         ModelChatMessage
     } from '@/ts/types/api';
     import {
@@ -16,13 +17,20 @@
     import type {
         LlmMessage
     } from '@/ts/types/ai';
+    import {
+        loadAssetContentBlocks
+    } from '@/ts/ai/asset-context';
     import logger from '@/ts/logger';
+    import {
+        prependAssetBlocks
+    } from '@/ts/ai/asset-payload';
     import {
         request
     } from '@janishutz/oidc-login-sdk-browser';
 
     const props = defineProps<{
         'chatId': number | null;
+        'assets'?: ModelAsset[];
     }>();
     const CHAT_SYSTEM_PROMPT = 'You are a helpful university study tutor in StudyPhoenix. Answer the student clearly and concisely, encouraging active understanding rather than just giving bare answers.';
     const isBackendless = import.meta.env.VITE_BACKENDLESS === 'true';
@@ -64,7 +72,8 @@
             return `Mock tutor reply regarding "${ prompt.slice( 0, 80 ) }": focus on the underlying definition and trace one small example step by step.`;
         }
 
-        const llmMessages = buildLlmHistory( history, prompt );
+        const assetBlocks = await loadAssetContentBlocks( props.assets ?? [] );
+        const llmMessages = prependAssetBlocks( buildLlmHistory( history, prompt ), assetBlocks );
 
         return await callLlm( CHAT_SYSTEM_PROMPT, llmMessages, 1536 );
     };
@@ -181,7 +190,7 @@
     <v-container class="chat-view fill-height d-flex flex-column px-0">
         <v-alert
             v-if="error"
-            class="mb-3 w-100 flex-shrink-0"
+            class="mb-3 w-100 flex-0-0"
             closable
             density="compact"
             :icon="false"

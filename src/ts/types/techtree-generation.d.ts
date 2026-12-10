@@ -1,3 +1,7 @@
+import type {
+    ModelAsset
+} from '@/ts/types/api';
+
 export interface GeneratedSubtopic {
     'id': number;
     'name': string;
@@ -36,6 +40,7 @@ export interface TechTreePromptContext {
     'subjectName': string;
     'syllabusContext'?: string;
     'assetNames'?: string[];
+    'assets'?: ModelAsset[];
 }
 
 export type TechTreeLlmClient = ( systemPrompt: string, userPrompt: string ) => Promise<string>;
@@ -56,6 +61,7 @@ export interface TechTreeUpdateContext {
     'existingSubtopics': ExistingTechTreeSubtopic[];
     'existingEdges': ExistingTechTreeEdge[];
     'assetNames': string[];
+    'assets'?: ModelAsset[];
     'newAssetNames'?: string[];
     'syllabusContext'?: string;
 }
