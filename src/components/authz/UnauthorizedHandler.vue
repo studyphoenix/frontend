@@ -48,13 +48,16 @@
         >
             <template #actions>
                 <v-btn
-                    class=""
+                    color="medium-emphasis"
                     text="Cancel"
+                    variant="text"
                     @click="cancelReauth"
                 />
                 <v-btn
-                    class="text-weight-bold"
+                    class="font-weight-bold"
+                    color="primary"
                     text="Login again"
+                    variant="tonal"
                     @click="reauth"
                 />
             </template>

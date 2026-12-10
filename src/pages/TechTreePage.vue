@@ -1,6 +1,10 @@
 <script setup lang="ts">
     import '@vue-flow/core/dist/style.css';
     import type {
+        ControllerCreatedResponse,
+        ModelSubtopic
+    } from '@/ts/types/api';
+    import type {
         NodeMouseEvent,
         VueFlowStore
     } from '@vue-flow/core';
@@ -12,9 +16,6 @@
     } from 'vue';
     import CreateSubjectDialog from '@/components/subjects/CreateSubjectDialog.vue';
     import GenerateTechTreeDialog from '@/components/techtree/GenerateTechTreeDialog.vue';
-    import type {
-        ModelSubtopic
-    } from '@/ts/types/api';
     import SideBar from '@/components/SideBar.vue';
     import SubjectAssetsDialog from '@/components/techtree/SubjectAssetsDialog.vue';
     import SubtopicDetailPopup from '@/components/techtree/SubtopicDetailPopup.vue';
@@ -26,6 +27,13 @@
     import {
         buildTechTreeGraph
     } from '@/ts/util/techtree-layout';
+    import logger from '@/ts/logger';
+    import {
+        request
+    } from '@janishutz/oidc-login-sdk-browser';
+    import {
+        useRouter
+    } from 'vue-router';
     import {
         useStateStore
     } from '@/stores/statestore';
@@ -46,6 +54,8 @@
         'subjectSelectorDisabled': false,
         'subjectsPreloaded': false
     } );
+    const isBackendless = import.meta.env.VITE_BACKENDLESS === 'true';
+    const router = useRouter();
     const stateStore = useStateStore();
     const {
         subjectAssets,
@@ -74,6 +84,7 @@
     const updateDialogOpen = ref( false );
     const recentSubjectAssetNames = ref<string[]>( [] );
     const subjectAssetsDialogOpen = ref( false );
+    const startingFlashcardSession = ref( false );
     const selectedSubjectItem = computed( () => {
         return stateStore.subjects.find( s => s.id === stateStore.selectedSubject ) ?? null;
     } );
@@ -93,6 +104,7 @@
 
         selectedSubtopic.value = subtopic;
         stateStore.selectedSubtopic = subtopic.id;
+        logger.logSubtopicOpened( 'tech-tree', subtopic.id );
         popupOpen.value = true;
     };
 
@@ -130,6 +142,56 @@
         updateDialogOpen.value = true;
     };
 
+    const startSubjectFlashcardSession = async () => {
+        const subject = selectedSubjectItem.value;
+
+        if ( !subject || startingFlashcardSession.value ) {
+            return;
+        }
+
+        const rawName = `${ subject.name } Flashcards`.replace( /[^\x20-\x7E]/g, '' ).trim();
+        const sessionName = ( rawName.length >= 3 ? rawName : 'Flashcard Session' ).slice( 0, 100 );
+
+        startingFlashcardSession.value = true;
+
+        try {
+            let chatId = Date.now();
+
+            if ( !isBackendless ) {
+                try {
+                    const createRes = await request.put(
+                        '/chats/create',
+                        JSON.stringify( {
+                            'name': sessionName,
+                            'mode': 2
+                        } )
+                    );
+
+                    if ( createRes.ok ) {
+                        const created = await createRes.json() as ControllerCreatedResponse;
+
+                        chatId = created.id;
+                    }
+                } catch { /* fall back to local session ID */ }
+            }
+
+            await router.push( {
+                'name': 'chat',
+                'params': {
+                    'id': String( chatId )
+                },
+                'query': {
+                    'name': sessionName,
+                    'mode': '2',
+                    'subjectId': String( subject.id ),
+                    'scope': 'subject'
+                }
+            } );
+        } finally {
+            startingFlashcardSession.value = false;
+        }
+    };
+
     watch( () => stateStore.selectedSubject, subjectId => {
         loadSelectedSubject( subjectId );
     } );
@@ -163,7 +225,7 @@
                     </h1>
                 </div>
 
-                <div v-if="stateStore.subjects.length > 0" class="d-flex align-center ga-2">
+                <div v-if="stateStore.subjects.length > 0" class="d-flex align-center ga-2 flex-wrap">
                     <v-select
                         v-model="stateStore.selectedSubject"
                         :disabled="props.subjectSelectorDisabled"
@@ -215,6 +277,18 @@
                     >
                         Update Tree
                     </v-btn>
+                    <v-btn
+                        v-if="selectedSubjectItem && graph.nodes.length > 0"
+                        class="header-action-btn"
+                        color="on-surface"
+                        height="40"
+                        :loading="startingFlashcardSession"
+                        prepend-icon="mdi-cards-outline"
+                        variant="outlined"
+                        @click="startSubjectFlashcardSession"
+                    >
+                        Flashcard Session
+                    </v-btn>
                 </div>
             </div>
 
@@ -225,6 +299,7 @@
 
                 <v-alert
                     v-else-if="error || stateStore.subjectsError"
+                    class="ma-4"
                     :icon="false"
                     type="error"
                     variant="tonal"
@@ -238,9 +313,8 @@
                 >
                     <span>No subjects found yet. Create a subject first.</span>
                     <v-btn
-                        color="on-surface"
+                        color="primary"
                         prepend-icon="mdi-plus"
-                        variant="outlined"
                         @click="openCreateSubjectDialog"
                     >
                         Create Subject
@@ -308,6 +382,7 @@
 
                 <div v-if="graph.nodes.length > 0" class="canvas-controls d-flex align-center pa-1">
                     <v-btn
+                        color="on-surface"
                         density="compact"
                         icon="mdi-crosshairs-gps"
                         size="small"
@@ -373,6 +448,7 @@
     }
 
     .tree-header {
+        background-color: rgb(var(--v-theme-surface));
         border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
 
         .header-action-btn {
@@ -389,9 +465,14 @@
         flex: 1 1 0;
         min-height: 400px;
         position: relative;
-        background-color: rgb(var(--v-theme-surface));
-        background-image: radial-gradient(rgba(var(--v-theme-on-surface), 0.12) 1px, transparent 1px);
-        background-size: 24px 24px;
+        background-color: rgb(var(--v-theme-background));
+        background-image:
+            radial-gradient(rgba(var(--v-theme-on-surface), 0.16) 1px, transparent 1px),
+            radial-gradient(ellipse 70% 50% at 50% 14%, rgba(var(--v-theme-on-surface), 0.05), transparent 72%),
+            radial-gradient(ellipse 60% 45% at 85% 88%, rgba(var(--v-theme-secondary), 0.09), transparent 70%),
+            radial-gradient(ellipse 55% 45% at 15% 85%, rgba(var(--v-theme-on-surface), 0.03), transparent 70%);
+        background-size: 24px 24px, 100% 100%, 100% 100%, 100% 100%;
+        box-shadow: inset 0 6px 18px rgba(var(--v-shadow-color), 0.16);
         overflow: hidden;
 
         .canvas-legend {
@@ -399,10 +480,11 @@
             bottom: 12px;
             left: 12px;
             z-index: 10;
-            background: rgba(var(--v-theme-surface), 0.88);
-            backdrop-filter: blur(6px);
+            background: rgba(var(--v-theme-surface), 0.85);
+            backdrop-filter: blur(10px);
             border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-            border-radius: 6px;
+            border-radius: 8px;
+            box-shadow: 0 4px 14px rgba(var(--v-shadow-color), 0.2);
         }
 
         .canvas-controls {
@@ -410,10 +492,11 @@
             bottom: 12px;
             right: 12px;
             z-index: 10;
-            background: rgba(var(--v-theme-surface), 0.88);
-            backdrop-filter: blur(6px);
+            background: rgba(var(--v-theme-surface), 0.85);
+            backdrop-filter: blur(10px);
             border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-            border-radius: 6px;
+            border-radius: 8px;
+            box-shadow: 0 4px 14px rgba(var(--v-shadow-color), 0.2);
         }
 
         .legend-dot {

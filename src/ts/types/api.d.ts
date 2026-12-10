@@ -17,6 +17,7 @@ export interface ControllerCreatedResponse {
 export interface ControllerUserProfileResponse {
     /** @example "jane.doe@example.com" */
     'email': string;
+    'ethicsAgreed'?: boolean;
     'group'?: number;
     'ordering'?: number;
     /** @example "My Nice Username" */
@@ -209,6 +210,7 @@ export interface ModelFlashcard {
 }
 
 export interface ModelLogEventRequest {
+    /** @minLength 3 */
     'data': string;
     /**
    * @minLength 3

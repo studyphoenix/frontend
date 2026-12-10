@@ -15,6 +15,7 @@
     import type {
         GeneratedTechTree
     } from '@/ts/types/techtree-generation';
+    import logger from '@/ts/logger';
     import {
         request
     } from '@janishutz/oidc-login-sdk-browser';
@@ -152,6 +153,7 @@
                 'assetNames': attachedAssets.value.map( a => a.name )
             } );
 
+            logger.logAIUsage( 'generate-techtree' );
             previewTree.value = result.tree;
             usedMockPreview.value = result.usedMock;
         } catch ( err ) {
@@ -283,7 +285,7 @@
                     </v-btn>
 
                     <v-btn
-                        color="on-surface"
+                        color="primary"
                         :disabled="!hasGenerationInput || loadingAssets"
                         :loading="generating"
                         prepend-icon="mdi-auto-fix"
@@ -346,7 +348,7 @@
                         </v-btn>
 
                         <v-btn
-                            color="on-surface"
+                            color="primary"
                             :loading="saving"
                             prepend-icon="mdi-check"
                             variant="tonal"

@@ -5,6 +5,7 @@ import type {
 import {
     assetsList
 } from './asset-manager';
+import logger from '@/ts/logger';
 import {
     ref
 } from 'vue';
@@ -90,6 +91,12 @@ export const useSubjectAssets = () => {
 
             if ( !res.ok ) {
                 throw new Error( `Failed to ${ action } asset (${ res.status })` );
+            }
+
+            if ( action === 'associate' ) {
+                logger.logAssociated( 'subject-assets', subjectId, [ assetId ] );
+            } else {
+                logger.logDeassociated( 'subject-assets', subjectId, [ assetId ] );
             }
 
             await fetchSubjectAssets( subjectId );

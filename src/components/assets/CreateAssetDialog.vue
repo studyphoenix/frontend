@@ -18,6 +18,7 @@
     import type {
         ModelAsset
     } from '@/ts/types/api';
+    import logger from '@/ts/logger';
     import {
         request
     } from '@janishutz/oidc-login-sdk-browser';
@@ -113,6 +114,7 @@
                 const uploadRes = await request.sendFormData( `/assets/upload/${ id }`, fd );
 
                 if ( uploadRes.ok ) {
+                    logger.logCreated( 'asset', id );
                     isOpen.value = false;
                     name.value = '';
                     files.value = [];
@@ -203,7 +205,7 @@
                 </v-btn>
 
                 <v-btn
-                    color="on-surface"
+                    color="primary"
                     :loading="creating"
                     variant="tonal"
                     @click="handleSubmit"

@@ -12,6 +12,7 @@
     import {
         buildTechTreeGraph
     } from '@/ts/util/techtree-layout';
+    import logger from '@/ts/logger';
     import {
         useStateStore
     } from '@/stores/statestore';
@@ -88,6 +89,7 @@
     const openSubtopic = ( subtopic: ModelSubtopic ) => {
         selectedSubtopic.value = subtopic;
         stateStore.selectedSubtopic = subtopic.id;
+        logger.logSubtopicOpened( 'naive-list', subtopic.id );
         popupOpen.value = true;
     };
 
@@ -154,6 +156,7 @@
 
                 <v-alert
                     v-else-if="error || stateStore.subjectsError"
+                    class="ma-4"
                     :icon="false"
                     type="error"
                     variant="tonal"
@@ -215,10 +218,12 @@
                                         </div>
                                     </div>
                                     <v-progress-linear
+                                        :chunk-gap="0"
                                         :color="item.progressColor"
                                         height="4"
                                         :model-value="item.progress"
                                         rounded
+                                        :stop-indicator="false"
                                     />
                                 </div>
                             </v-list-item>

@@ -103,13 +103,14 @@
         border-radius: 8px;
         border-width: 1px;
         border-style: solid;
+        box-shadow: 0 3px 10px rgba(var(--v-shadow-color), 0.18);
         cursor: pointer;
         user-select: none;
         transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
 
         &:hover {
             transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+            box-shadow: 0 6px 18px rgba(var(--v-shadow-color), 0.3);
         }
 
         &.status-completed {

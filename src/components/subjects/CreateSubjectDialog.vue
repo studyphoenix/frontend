@@ -172,6 +172,7 @@
 
             <v-btn
                 class="mb-3"
+                color="on-surface"
                 :disabled="pendingSubjectId !== null"
                 prepend-icon="mdi-paperclip"
                 variant="outlined"
@@ -203,7 +204,7 @@
                     Cancel
                 </v-btn>
                 <v-btn
-                    color="on-surface"
+                    color="primary"
                     :loading="creating"
                     variant="tonal"
                     @click="handleSubmit"

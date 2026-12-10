@@ -16,6 +16,7 @@
     import type {
         LlmMessage
     } from '@/ts/types/ai';
+    import logger from '@/ts/logger';
     import {
         request
     } from '@janishutz/oidc-login-sdk-browser';
@@ -107,6 +108,8 @@
 
         const created = await res.json() as ControllerCreatedResponse;
 
+        logger.logAIChatUsage( prompt, modelMessage, 'standard-chat', created.id );
+
         return created.id;
     };
 
@@ -175,10 +178,10 @@
 </script>
 
 <template>
-    <v-container class="fill-height d-flex flex-column justify-center">
+    <v-container class="chat-view fill-height d-flex flex-column px-0">
         <v-alert
             v-if="error"
-            class="mb-3 w-100"
+            class="mb-3 w-100 flex-shrink-0"
             closable
             density="compact"
             :icon="false"
@@ -198,28 +201,41 @@
 
         <ChatRenderer
             :key="compKey"
-            class="h-100 flex-column d-flex text-body-large"
+            class="chat-messages flex-grow-1 w-100 flex-column d-flex text-body-2"
             :messages="msgs"
             @del="del"
         />
-        <v-sheet class="d-flex ga-2 pa-2 border rounded-lg" style="position: sticky; bottom: 0;">
+        <v-sheet
+            class="chat-composer flex-shrink-0 d-flex align-center ga-2 pa-2 border rounded-lg w-100"
+            style="position: sticky; bottom: 0;"
+        >
             <v-text-field
                 v-model="userMessage"
-                :disabled="!canSend"
-                rows="1"
                 autofocus
+                density="compact"
+                :disabled="!canSend"
+                hide-details
                 label="Ask Anything"
+                variant="outlined"
                 @keypress.enter="send"
             />
             <v-btn
-                :disabled="!canSend"
-                :loading="!canSend"
-                class="align-self-start"
+                aria-label="Send message"
+                color="primary"
+                :disabled="!canSend || !userMessage.trim()"
+                height="40"
                 icon="mdi-send"
-                width="56"
-                height="56"
+                :loading="!canSend"
+                variant="tonal"
+                width="40"
                 @click="send"
             />
         </v-sheet>
     </v-container>
 </template>
+
+<style scoped lang="scss">
+    .chat-messages {
+        min-height: 0;
+    }
+</style>

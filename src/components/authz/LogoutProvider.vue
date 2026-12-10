@@ -8,11 +8,19 @@
     } from '@/stores/authstore';
 
     const dialog = ref( false );
+    const props = defineProps<{
+        'useListItem'?: boolean
+    }>();
 
     const logout = () => {
         const store = useAuthStore();
 
         store.isAuth = false;
+        store.username = '';
+        store.email = '';
+        store.ethicsAgreed = null;
+        store.group = null;
+        store.ordering = null;
 
         sdk.auth.logout();
         dialog.value = false;
@@ -20,7 +28,16 @@
 </script>
 
 <template>
-    <v-btn @click="dialog = true">
+    <v-list-item
+        v-if="props.useListItem"
+        prepend-icon="mdi-logout"
+        title="Logout"
+        @click="dialog = true"
+    />
+    <v-btn
+        v-else
+        @click="dialog = true"
+    >
         Log Out
     </v-btn>
     <v-dialog
@@ -35,13 +52,16 @@
         >
             <template #actions>
                 <v-btn
-                    class=""
+                    color="medium-emphasis"
                     text="Cancel"
+                    variant="text"
                     @click="dialog = false"
                 />
                 <v-btn
-                    class="text-weight-bold"
+                    class="font-weight-bold"
+                    color="primary"
                     text="Log Out"
+                    variant="tonal"
                     @click="logout"
                 />
             </template>

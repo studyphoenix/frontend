@@ -244,7 +244,12 @@
             },
             'query': {
                 'name': chat.name,
-                'mode': String( chat.mode )
+                'mode': String( chat.mode ),
+                ...detail.value?.id
+                    ? {
+                        'subtopicId': String( detail.value.id )
+                    }
+                    : {}
             }
         } );
     };
