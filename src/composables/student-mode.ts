@@ -1,5 +1,6 @@
 import type {
     ModelAsset,
+    ModelChatMessage,
     ModelFlashcard,
     ModelSubject,
     ModelSubtopic
@@ -67,6 +68,7 @@ export const useStudentMode = ( options: StudentModeOptions ) => {
     const userAnswer = ref( '' );
     const lastAttempt = ref( '' );
     const isStickyChatOpen = ref( false );
+    const chatOpenedForCard = ref( false );
     const checking = ref( false );
     const feedbackBanner = ref<{
         'type': 'success' | 'error';
@@ -113,6 +115,29 @@ export const useStudentMode = ( options: StudentModeOptions ) => {
         roundStartScores.value = scores;
     };
 
+    const clearChatHistory = async ( chatId: number | null ): Promise<void> => {
+        if ( isBackendless || chatId === null || chatId <= 0 ) {
+            return;
+        }
+
+        try {
+            const res = await request.get( `/chats/get/${ chatId }` );
+
+            if ( !res.ok ) {
+                return;
+            }
+
+            const data = await res.json() as {
+                'chatMessages'?: ModelChatMessage[];
+            };
+            const chatMessages = Array.isArray( data.chatMessages ) ? data.chatMessages : [];
+
+            for ( const msg of chatMessages ) {
+                await request.deleteRequest( `/chats/messages/delete/${ msg.id }` );
+            }
+        } catch { /* non-blocking */ }
+    };
+
     const loadTopicContext = async () => {
         assets.value = [];
         subtopic.value = null;
@@ -154,6 +179,7 @@ export const useStudentMode = ( options: StudentModeOptions ) => {
         userAnswer.value = '';
         lastAttempt.value = '';
         isStickyChatOpen.value = false;
+        chatOpenedForCard.value = false;
         feedbackBanner.value = null;
         roundOutcomes.value = {};
     };
@@ -226,7 +252,10 @@ export const useStudentMode = ( options: StudentModeOptions ) => {
 
     const initSession = async () => {
         resetRoundUiState();
-        await loadTopicContext();
+        await Promise.all( [
+            clearChatHistory( options.chatId() ),
+            loadTopicContext()
+        ] );
 
         if ( options.isSubjectScope() && options.subjectId() ) {
             const pot = await loadSubjectFlashcardPot( options.subjectId()! );
@@ -259,11 +288,18 @@ export const useStudentMode = ( options: StudentModeOptions ) => {
 
     const advanceToNextCard = async () => {
         const finishedCard = currentCard.value;
+        const shouldClearChat = chatOpenedForCard.value;
 
         feedbackBanner.value = null;
         isStickyChatOpen.value = false;
+        chatOpenedForCard.value = false;
         userAnswer.value = '';
         lastAttempt.value = '';
+
+        if ( shouldClearChat ) {
+            await clearChatHistory( options.chatId() );
+        }
+
         currentIndex.value++;
 
         if ( finishedCard ) {
@@ -320,6 +356,7 @@ export const useStudentMode = ( options: StudentModeOptions ) => {
                     'text': result.feedback
                 };
                 isStickyChatOpen.value = true;
+                chatOpenedForCard.value = true;
             }
         } finally {
             checking.value = false;
@@ -335,6 +372,7 @@ export const useStudentMode = ( options: StudentModeOptions ) => {
         lastAttempt.value = userAnswer.value.trim();
         feedbackBanner.value = null;
         isStickyChatOpen.value = true;
+        chatOpenedForCard.value = true;
     };
 
     const handleGenerateMore = async () => {
