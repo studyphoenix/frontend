@@ -32,10 +32,10 @@
         :max-width="640"
     >
         <h2 class="text-h6 font-weight-bold mb-4">
-            TLX questionnaire
+            Correct Answer!
         </h2>
         <p class="text-body-1 mb-4">
-            Please complete the questionnaire for this study phase.
+            We now kindly ask you to complete a short questionnaire on the interface you used. After this, you will continue with a second variant of the same interface.
         </p>
 
         <v-alert
@@ -55,7 +55,7 @@
                 target="_blank"
                 variant="outlined"
             >
-                Open TLX questionnaire
+                Open questionnaire
             </v-btn>
             <v-btn
                 color="primary"

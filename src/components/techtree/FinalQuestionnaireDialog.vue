@@ -56,4 +56,14 @@
             </v-btn>
         </div>
     </PopupElement>
+
+    <v-fab
+        v-if="!isOpen"
+        app
+        aria-label="Reopen final questionnaire"
+        color="primary"
+        icon="mdi-clipboard-text-outline"
+        location="bottom end"
+        @click="isOpen = true"
+    />
 </template>
