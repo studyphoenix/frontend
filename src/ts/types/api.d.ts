@@ -207,7 +207,6 @@ export interface ModelFlashcard {
 }
 
 export interface ModelLogEventRequest {
-    /** @minLength 3 */
     'data': string;
     /**
    * @minLength 3
