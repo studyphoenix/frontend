@@ -106,11 +106,11 @@
         loadSelectedSubject( subjectId );
     } );
 
-    const init = async () => {
-        if ( !props.subjectsPreloaded ) {
-            await stateStore.fetchSubjects();
-        }
+    watch( () => stateStore.subjects, () => {
+        init();
+    } );
 
+    const init = async () => {
         const hasValidSelection = stateStore.subjects.some( subject => subject.id === stateStore.selectedSubject );
 
         if ( !hasValidSelection && stateStore.subjects.length > 0 ) {

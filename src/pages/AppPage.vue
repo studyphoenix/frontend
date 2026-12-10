@@ -52,7 +52,7 @@
     };
 
     onMounted( () => {
-        void loadSubjects();
+        loadSubjects();
     } );
 </script>
 

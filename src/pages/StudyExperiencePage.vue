@@ -17,18 +17,13 @@
 
 
     const stateStore = useStateStore();
-    // FIXME: this doesn't make much sense. They should be loaded at all times.
-    const isLoadingSubjects = ref( abTestInProgress.value );
+    const isLoadingSubjects = ref( true );
     const taskPromptOpen = ref( abTestInProgress.value );
     const activePage = computed( () => {
         return activeFormat.value === 'naive-list' && abTestInProgress.value ? NaiveListPage : TechTreePage;
     } );
 
-    const initializeStudy = async () => {
-        if ( !abTestInProgress.value ) {
-            return;
-        }
-
+    const init = async () => {
         try {
             await stateStore.fetchSubjects();
 
@@ -44,7 +39,7 @@
         }
     };
 
-    initializeStudy();
+    init();
 </script>
 
 <template>
