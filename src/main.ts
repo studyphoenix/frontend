@@ -1,4 +1,5 @@
 import 'unfonts.css';
+import * as Sentry from '@sentry/vue';
 import App from './App.vue';
 import {
     configure
@@ -32,3 +33,19 @@ const app = createApp( App );
 registerPlugins( app );
 
 app.mount( '#app' );
+
+// Sentry
+declare const __APP_VERSION__: string;
+
+if ( import.meta.env.VITE_SENTRY_DSN ) {
+    console.log( '[Sentry] Initializing' );
+    Sentry.init( {
+        'dsn': import.meta.env.VITE_SENTRY_DSN,
+        'app': app,
+
+        'release': __APP_VERSION__,
+
+        'integrations': [],
+        'tracesSampleRate': 0
+    } );
+}

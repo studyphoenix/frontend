@@ -11,6 +11,7 @@ import {
     type Ref,
     computed
 } from 'vue';
+import logger from '@/ts/logger';
 import {
     request
 } from '@janishutz/oidc-login-sdk-browser';
@@ -209,6 +210,8 @@ export const useTechTreeUpdate = ( options: {
                 }
 
                 const created = await createRes.json() as ControllerCreatedResponse;
+
+                logger.logCreated( 'subtopic', created.id );
 
                 tempIdToRealId.set( item.tempId, created.id );
                 createdAny = true;

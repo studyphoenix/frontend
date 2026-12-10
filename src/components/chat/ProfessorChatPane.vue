@@ -181,6 +181,7 @@
             <v-textarea
                 v-model="draft"
                 auto-grow
+                bg-color="surface"
                 density="compact"
                 :disabled="props.sending"
                 hide-details
@@ -192,7 +193,7 @@
             />
             <v-btn
                 aria-label="Send message"
-                color="on-surface"
+                color="primary"
                 :disabled="!draft.trim() || props.sending"
                 height="48"
                 icon="mdi-send"

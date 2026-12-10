@@ -90,7 +90,7 @@
                     :key="cfg.mode"
                     :active="selectedMode === cfg.mode"
                     class="mode-option rounded mb-2"
-                    color="on-surface"
+                    color="primary"
                     :prepend-icon="cfg.icon"
                     :subtitle="cfg.description"
                     :title="`${ cfg.label } Mode`"
@@ -137,7 +137,7 @@
                 </v-btn>
 
                 <v-btn
-                    color="on-surface"
+                    color="primary"
                     :loading="props.loading"
                     variant="tonal"
                     @click="handleSubmit"

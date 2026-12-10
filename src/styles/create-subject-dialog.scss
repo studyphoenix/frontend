@@ -11,7 +11,7 @@
 
     &__help {
         margin: 0 0 1rem;
-        color: rgb(var(--v-theme-medium-emphasis));
+        color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
         font-size: 0.875rem;
     }
 

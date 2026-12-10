@@ -8,6 +8,7 @@ import {
 import {
     loadUserProfile
 } from '@/ts/util/user';
+import logger from '@/ts/logger';
 import {
     useAuthStore
 } from '@/stores/authstore';
@@ -63,10 +64,8 @@ const router = createRouter( {
         {
             'path': '/subjects',
             'name': 'subject-picker',
-            'component': () => import( '@/components/subjects/SubjectPicker.vue' ),
-            'meta': {
-                'title': 'Subjects',
-                'auth': true
+            'redirect': {
+                'name': 'app'
             }
         },
         {
@@ -96,7 +95,7 @@ router.beforeEach( async to => {
                 'name': 'home'
             };
         } else {
-            loadUserProfile();
+            await loadUserProfile();
         }
     } else if ( to.name === 'home' && store.isAuth ) {
         return {
@@ -111,6 +110,7 @@ router.afterEach( to => {
         'behavior': 'smooth'
     } );
     document.title = to.meta.title ? to.meta.title + ' - StudyPhoenix' : 'StudyPhoenix';
+    logger.logPageView( String( to.name ?? '' ), to.path );
     // NProgress.done();
 } );
 

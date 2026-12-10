@@ -18,6 +18,7 @@
     import {
         isLlmMockEnabled
     } from '@/ts/ai/llm-client';
+    import logger from '@/ts/logger';
     import {
         useTechTreeUpdatePreview
     } from '@/composables/techtree-update';
@@ -83,6 +84,7 @@
                 'syllabusContext': syllabusContext.value
             } );
 
+            logger.logAIUsage( 'update-techtree' );
             previewUpdate.value = result.update;
         } catch ( err ) {
             dialogError.value = err instanceof Error ? err.message : 'Failed to generate tech tree update.';
@@ -245,7 +247,7 @@
                     </v-btn>
 
                     <v-btn
-                        color="on-surface"
+                        color="primary"
                         :loading="generating"
                         prepend-icon="mdi-auto-fix"
                         variant="tonal"
@@ -320,7 +322,7 @@
                         </v-btn>
 
                         <v-btn
-                            color="on-surface"
+                            color="primary"
                             :loading="saving"
                             prepend-icon="mdi-check"
                             variant="tonal"

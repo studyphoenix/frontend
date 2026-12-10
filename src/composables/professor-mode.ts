@@ -13,6 +13,7 @@ import {
 import type {
     ProfessorPromptContext
 } from '@/ts/types/professor-mode';
+import logger from '@/ts/logger';
 import {
     ref
 } from 'vue';
@@ -184,6 +185,8 @@ export const useProfessorMode = () => {
 
                 const created = await res.json() as ControllerCreatedResponse;
 
+                logger.logAIChatUsage( trimmed, result.reply, 'professor-mode', created.id );
+
                 persistedId = created.id;
             }
 
@@ -210,6 +213,7 @@ export const useProfessorMode = () => {
                                 'progress': nextProgress
                             } )
                         );
+                        logger.logUpdated( 'subtopic-progress', subtopic.value.id );
                     }
 
                     subtopic.value = {

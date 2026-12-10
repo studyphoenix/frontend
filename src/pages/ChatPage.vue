@@ -5,6 +5,11 @@
         ref,
         watch
     } from 'vue';
+    import {
+        useRoute,
+        useRouter
+    } from 'vue-router';
+    import DetectiveModeView from '@/components/chat/DetectiveModeView.vue';
     import type {
         ModelChat
     } from '@/ts/types/api';
@@ -17,11 +22,9 @@
     import {
         request
     } from '@janishutz/oidc-login-sdk-browser';
-    import {
-        useRoute
-    } from 'vue-router';
 
     const route = useRoute();
+    const router = useRouter();
     const loading = ref( false );
     const chat = ref<ModelChat | null>( null );
     const isBackendless = import.meta.env.VITE_BACKENDLESS === 'true';
@@ -42,10 +45,47 @@
         return chatId.value ? `Chat #${ chatId.value }` : 'Study Chat';
     } );
     const modeMeta = computed( () => {
-        const modeNum = chat.value?.mode ?? Number( route.query.mode ?? 1 );
+        const rawMode = chat.value?.mode ?? Number( route.query.mode ?? 0 );
 
-        return getChatModeMeta( modeNum );
+        return getChatModeMeta( rawMode );
     } );
+    const isActiveMode = computed( () => {
+        return [
+            2,
+            3
+        ].includes( modeMeta.value.mode ) && ( Boolean( chat.value?.mode ) || Boolean( route.query.mode ) );
+    } );
+    const containerClass = computed( () => {
+        if ( modeMeta.value.mode === 1 || isActiveMode.value ) {
+            return 'align-stretch mode-container pa-6';
+        }
+
+        return 'align-center justify-center pa-6 text-center';
+    } );
+    const availableModes = computed( () => [
+        {
+            ...getChatModeMeta( 1 ),
+            'description': 'Guided lectures and structured academic explanations.'
+        },
+        {
+            ...getChatModeMeta( 2 ),
+            'description': 'Interactive study chat with exercises and Q&A.'
+        },
+        {
+            ...getChatModeMeta( 3 ),
+            'description': 'Step-by-step Socratic hints side-by-side with your assets.'
+        }
+    ] );
+
+    const selectMode = ( mode: number ) => {
+        router.push( {
+            'path': route.path,
+            'query': {
+                ...route.query,
+                'mode': String( mode )
+            }
+        } );
+    };
 
     const loadChat = async ( id: number | null ) => {
         if ( !id || isBackendless ) {
@@ -80,8 +120,8 @@
 
 <template>
     <v-container
-        class="fill-height d-flex flex-column pa-6"
-        :class="modeMeta.mode === 1 ? 'align-stretch professor-container' : 'align-center justify-center text-center'"
+        class="fill-height d-flex flex-column"
+        :class="containerClass"
         fluid
     >
         <SideBar />
@@ -100,55 +140,97 @@
             :chat-name="displayName"
         />
         <StudentModeView
-            v-else-if="modeMeta.mode === 2"
+            v-else-if="isActiveMode && modeMeta.mode === 2"
             :chat-id="chatId"
             :chat-name="displayName"
         />
 
-        <v-sheet
+        <DetectiveModeView
+            v-else-if="isActiveMode && modeMeta.mode === 3"
+            :chat-id="chatId"
+            :chat-name="displayName"
+        />
+
+        <div
             v-else
-            class="wip-card pa-8"
-            max-width="480"
-            rounded="lg"
-            width="100%"
+            class="w-100 mx-auto"
+            style="max-width: 960px;"
         >
-            <v-icon
-                class="mb-4 text-medium-emphasis"
-                :icon="modeMeta.icon"
-                size="48"
-            />
-
-            <div class="text-caption text-uppercase text-medium-emphasis mb-1">
-                {{ modeMeta.label }} Mode
-            </div>
-
-            <h1 class="text-h5 font-weight-bold mb-3">
+            <h1 class="text-h5 font-weight-bold mb-1">
                 {{ displayName }}
             </h1>
 
             <p class="text-body-2 text-medium-emphasis mb-6">
-                Work in progress. This chat interface is not implemented yet.
+                Select a mode to start your session
             </p>
+
+            <v-row class="align-stretch mb-4">
+                <v-col
+                    v-for="item in availableModes"
+                    :key="item.mode"
+                    cols="12"
+                    md="4"
+                >
+                    <v-card
+                        class="mode-card pa-6 d-flex flex-column align-center h-100"
+                        rounded="xl"
+                        variant="flat"
+                    >
+                        <v-avatar
+                            class="mb-4"
+                            color="primary"
+                            rounded="lg"
+                            size="48"
+                            variant="tonal"
+                        >
+                            <v-icon :icon="item.icon" size="26" />
+                        </v-avatar>
+
+                        <div class="text-subtitle-1 font-weight-bold mb-2">
+                            {{ item.label }} Mode
+                        </div>
+
+                        <p class="text-body-2 text-medium-emphasis flex-grow-1 mb-5">
+                            {{ item.description }}
+                        </p>
+
+                        <v-btn
+                            block
+                            color="primary"
+                            variant="tonal"
+                            @click="selectMode( item.mode )"
+                        >
+                            Start {{ item.label }} Mode
+                        </v-btn>
+                    </v-card>
+                </v-col>
+            </v-row>
 
             <v-btn
                 color="on-surface"
                 prepend-icon="mdi-arrow-left"
                 to="/techtree"
-                variant="outlined"
+                variant="text"
             >
                 Back to Tech Tree
             </v-btn>
-        </v-sheet>
+        </div>
     </v-container>
 </template>
 
 <style scoped lang="scss">
-    .professor-container {
+    .mode-container {
         height: 100dvh;
         flex-wrap: nowrap;
     }
 
-    .wip-card {
+    .mode-card {
         border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+        background-color: rgb(var(--v-theme-surface));
+        transition: border-color 0.2s ease;
+
+        &:hover {
+            border-color: rgba(var(--v-theme-primary), 0.55);
+        }
     }
 </style>
