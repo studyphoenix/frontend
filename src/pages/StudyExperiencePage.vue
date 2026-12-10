@@ -2,11 +2,15 @@
 <script setup lang="ts">
     import {
         abTestInProgress,
-        activeFormat
+        activeFormat,
+        hasSeenTaskPromptForPhase,
+        markTaskPromptSeen,
+        studyPhase
     } from '@/ts/abtest';
     import {
         computed,
-        ref
+        ref,
+        watch
     } from 'vue';
     import AbTestQuestionnaireDialog from '@/components/techtree/AbTestQuestionnaireDialog.vue';
     import NaiveListPage from '@/pages/NaiveListPage.vue';
@@ -19,9 +23,21 @@
 
     const stateStore = useStateStore();
     const isLoadingSubjects = ref( true );
-    const taskPromptOpen = ref( abTestInProgress.value );
+    const taskPromptOpen = ref( abTestInProgress.value && !hasSeenTaskPromptForPhase( studyPhase.value ) );
     const activePage = computed( () => {
         return activeFormat.value === 'naive-list' && abTestInProgress.value ? NaiveListPage : TechTreePage;
+    } );
+
+    watch( taskPromptOpen, ( open, prevOpen ) => {
+        if ( prevOpen && !open ) {
+            markTaskPromptSeen( studyPhase.value );
+        }
+    } );
+
+    watch( studyPhase, nextPhase => {
+        if ( abTestInProgress.value && !hasSeenTaskPromptForPhase( nextPhase ) ) {
+            taskPromptOpen.value = true;
+        }
     } );
 
     const init = async () => {

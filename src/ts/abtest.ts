@@ -27,6 +27,21 @@ export const AB_TEST_ENABLED = import.meta.env.VITE_ENABLE_AB_TEST === 'true';
 export const abTestInProgress = ref( AB_TEST_ENABLED );
 
 const STUDY_PHASE_KEY = 'sp-study-phase';
+const TASK_PROMPT_SEEN_PHASE_KEY = 'sp-task-prompt-seen-phase';
+
+export const hasSeenTaskPromptForPhase = ( phase: number ): boolean => {
+    try {
+        return localStorage.getItem( TASK_PROMPT_SEEN_PHASE_KEY ) === String( phase );
+    } catch {
+        return false;
+    }
+};
+
+export const markTaskPromptSeen = ( phase: number ) => {
+    try {
+        localStorage.setItem( TASK_PROMPT_SEEN_PHASE_KEY, String( phase ) );
+    } catch { /* */ }
+};
 
 export const loadPhase = () => {
     const phase = localStorage.getItem( STUDY_PHASE_KEY );
@@ -38,6 +53,7 @@ export const loadPhase = () => {
         abTestInProgress.value = false;
     } else if ( phase !== '0' ) {
         localStorage.setItem( STUDY_PHASE_KEY, '0' );
+        localStorage.removeItem( TASK_PROMPT_SEEN_PHASE_KEY );
     }
 
     watch( studyPhase, () => {
