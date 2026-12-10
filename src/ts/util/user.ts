@@ -1,7 +1,7 @@
 import {
     AB_TEST_ENABLED,
-    activeFormat,
     abTestInProgress,
+    activeFormat,
     loadPhase
 } from '../abtest';
 import type {
