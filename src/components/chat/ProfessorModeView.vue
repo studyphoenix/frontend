@@ -158,7 +158,7 @@
         <div class="professor-body d-flex flex-column flex-grow-1">
             <v-alert
                 v-if="error"
-                class="ma-3 mb-0 flex-shrink-0"
+                class="ma-3 mb-0 flex-0-0"
                 closable
                 density="compact"
                 :icon="false"

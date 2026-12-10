@@ -40,7 +40,7 @@
     <div class="pane-column d-flex flex-column pa-3 w-100">
         <v-alert
             v-if="errorMessage"
-            class="mb-2 flex-shrink-0"
+            class="mb-2 flex-0-0"
             closable
             density="compact"
             type="error"
