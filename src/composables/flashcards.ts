@@ -99,8 +99,8 @@ export const useFlashcards = () => {
 
         try {
             const url = subtopicId && subtopicId > 0
-                ? `/flashcards/search?subtopic=${ subtopicId }&limit=100`
-                : '/flashcards/search?limit=100';
+                ? `/flashcards/search?subtopic=${ subtopicId }`
+                : '/flashcards/search';
             const res = await request.get( url );
 
             if ( !res.ok ) {
@@ -170,31 +170,29 @@ export const useFlashcards = () => {
                 return pot;
             }
 
-            const res = await request.get( '/flashcards/search' );
+            const results = await Promise.all( subtopicsList.map( async st => {
+                const res = await request.get( `/flashcards/search?subtopic=${ st.id }` );
 
-            if ( !res.ok ) {
-                throw new Error( `Failed to load subject flashcards (${ res.status })` );
-            }
-
-            const fallbackSubtopic = subtopicsList[0];
-
-            for ( const card of asFlashcards( await res.json() ) ) {
-                if ( seenCardIds.has( card.id ) ) {
-                    continue;
+                if ( !res.ok ) {
+                    return [];
                 }
 
-                seenCardIds.add( card.id );
-                const matchedSubtopic = subtopicsList.find( st => {
-                    return Boolean( st.name ) && card.name.toLowerCase().includes( st.name.toLowerCase() );
-                } ) ?? fallbackSubtopic;
-
-                if ( matchedSubtopic ) {
-                    pot.push( {
+                return asFlashcards( await res.json() ).map( card => {
+                    return {
                         ...card,
                         'score': normalizeImportanceScore( card.score ),
-                        'subtopicId': matchedSubtopic.id,
-                        'subtopicName': matchedSubtopic.name
-                    } );
+                        'subtopicId': st.id,
+                        'subtopicName': st.name
+                    };
+                } );
+            } ) );
+
+            for ( const group of results ) {
+                for ( const card of group ) {
+                    if ( !seenCardIds.has( card.id ) ) {
+                        seenCardIds.add( card.id );
+                        pot.push( card );
+                    }
                 }
             }
 
