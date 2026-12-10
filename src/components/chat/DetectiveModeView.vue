@@ -11,9 +11,13 @@
         ref,
         watch
     } from 'vue';
+    import ChatModeShell from '@/components/chat/ChatModeShell.vue';
+    import DetectiveChatPane from '@/components/chat/DetectiveChatPane.vue';
     import type {
         ModelSubtopic
     } from '@/ts/types/api';
+    import ProfessorAssetPanel from '@/components/chat/ProfessorAssetPanel.vue';
+    import SplitView from '@/components/custom-ui-elements/SplitView.vue';
     import {
         request
     } from '@janishutz/oidc-login-sdk-browser';
@@ -26,10 +30,6 @@
     import {
         useSubjectAssets
     } from '@/composables/subject-assets';
-    import ChatModeShell from '@/components/chat/ChatModeShell.vue';
-    import DetectiveChatPane from '@/components/chat/DetectiveChatPane.vue';
-    import ProfessorAssetPanel from '@/components/chat/ProfessorAssetPanel.vue';
-    import SplitView from '@/components/custom-ui-elements/SplitView.vue';
 
     const props = defineProps<{
         'chatId': number | null;
@@ -217,4 +217,3 @@
         min-height: 0;
     }
 </style>
-

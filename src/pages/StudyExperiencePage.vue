@@ -26,17 +26,19 @@
 
     const init = async () => {
         try {
-            await stateStore.fetchSubjects();
+            if ( stateStore.subjects.length === 0 ) {
+                await stateStore.fetchSubjects();
+            }
 
             if ( stateStore.subjectsError || stateStore.subjects.length === 0 ) {
                 return;
             }
-
-            const firstSubject = stateStore.subjects[0];
-
-            stateStore.selectedSubject = firstSubject.id;
         } finally {
             isLoadingSubjects.value = false;
+        }
+
+        if ( abTestInProgress.value ) {
+            stateStore.selectedSubject = stateStore.subjects[0].id;
         }
     };
 

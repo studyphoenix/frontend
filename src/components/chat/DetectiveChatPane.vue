@@ -22,7 +22,6 @@
         isSending,
         errorMessage,
         messages,
-        scrollContainer,
         textLength,
         onlyFromSource,
         textLengthLabel,

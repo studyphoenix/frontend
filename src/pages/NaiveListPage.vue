@@ -98,7 +98,6 @@
             return;
         }
 
-        localStorage.setItem( 'sp-selected-subject', String( subjectId ) );
         await fetchTechTree( subjectId );
     };
 
