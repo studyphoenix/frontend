@@ -150,7 +150,8 @@
             const result = await generateTechTree( {
                 'subjectName': props.subject.name,
                 'syllabusContext': syllabusContext.value,
-                'assetNames': attachedAssets.value.map( a => a.name )
+                'assetNames': attachedAssets.value.map( a => a.name ),
+                'assets': attachedAssets.value
             } );
 
             logger.logAIUsage( 'generate-techtree' );

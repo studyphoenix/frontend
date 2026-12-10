@@ -41,6 +41,7 @@
         loading,
         generating,
         error,
+        assets,
         userAnswer,
         lastAttempt,
         isStickyChatOpen,
@@ -372,7 +373,10 @@
                 </div>
 
                 <div class="chat-slot flex-grow-1 d-flex flex-column">
-                    <ChatView :chat-id="chatId" />
+                    <ChatView
+                        :assets="assets"
+                        :chat-id="chatId"
+                    />
                 </div>
             </div>
         </div>

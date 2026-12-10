@@ -13,8 +13,14 @@ import {
     isLlmMockEnabled
 } from '@/ts/ai/llm-client';
 import {
+    loadAssetContentBlocks
+} from '@/ts/ai/asset-context';
+import {
     parseAndValidateTechTreeUpdate
 } from '@/ts/util/techtree/update-validator';
+import {
+    prependAssetBlocks
+} from '@/ts/ai/asset-payload';
 
 const FALLBACK_BRANCH_NAMES = [
     'Special Topics',
@@ -141,12 +147,14 @@ export const generateTechTreeUpdate = async (
     }
 
     const userPrompt = buildTechTreeUpdateUserPrompt( ctx );
+    const assetBlocks = customClient ? [] : await loadAssetContentBlocks( ctx.assets ?? [] );
+    const messages = prependAssetBlocks( [ {
+        'role': 'user',
+        'content': userPrompt
+    } ], assetBlocks );
     const raw = customClient
         ? await customClient( TECHTREE_UPDATE_SYSTEM_PROMPT, userPrompt )
-        : await callLlm( TECHTREE_UPDATE_SYSTEM_PROMPT, [ {
-            'role': 'user',
-            'content': userPrompt
-        } ] );
+        : await callLlm( TECHTREE_UPDATE_SYSTEM_PROMPT, messages );
 
     return {
         'update': parseAndValidateTechTreeUpdate( raw, ctx.existingSubtopics ),
