@@ -1,13 +1,15 @@
 <script setup lang="ts">
     import {
-        agreeToEthics,
-        isAbTestEnabled
-    } from '@/ts/util/user';
-    import {
         computed,
         ref,
         watch
     } from 'vue';
+    import {
+        AB_TEST_ENABLED
+    } from '@/ts/abtest';
+    import {
+        agreeToEthics
+    } from '@/ts/util/user';
     import {
         useAuthStore
     } from '@/stores/authstore';
@@ -22,7 +24,7 @@
     const errorMessage = ref<string | null>( null );
     const ethicsAgreementUrl = ( import.meta.env.VITE_ETHICS_AGREEMENT_URL as string | undefined ) || '/ethics-agreement.pdf';
     const isOpen = computed( {
-        'get': () => isAbTestEnabled() && authStore.isAuth && authStore.ethicsAgreed === false,
+        'get': () => AB_TEST_ENABLED && authStore.isAuth && authStore.ethicsAgreed === false,
         'set': () => { /* Persistent consent dialog cannot be dismissed without accepting. */ }
     } );
 

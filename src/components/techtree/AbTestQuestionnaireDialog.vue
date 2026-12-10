@@ -1,18 +1,18 @@
 <script setup lang="ts">
-    import {
-        computed
-    } from 'vue';
     import PopupElement from '@/components/custom-ui-elements/PopupElement.vue';
     import {
         buildStudySurveyLink
     } from '@/ts/util/study-survey';
+    import {
+        computed
+    } from 'vue';
 
     const isOpen = defineModel<boolean>( {
         'default': false
     } );
     const props = defineProps<{
-        'userId': string | null;
-        'ordering': number | null;
+        'userId'?: string;
+        'ordering'?: number;
     }>();
     const emit = defineEmits<{
         ( e: 'continue' ): void;
@@ -20,8 +20,8 @@
     const survey = computed( () => buildStudySurveyLink(
         import.meta.env.VITE_TLX_SURVEY_URL,
         {
-            'userid': props.userId,
-            'ordering': props.ordering
+            'userid': props.userId ?? null,
+            'ordering': props.ordering ?? null
         }
     ) );
 </script>
@@ -35,7 +35,8 @@
             Correct Answer!
         </h2>
         <p class="text-body-1 mb-4">
-            We now kindly ask you to complete a short questionnaire on the interface you used. After this, you will continue with a second variant of the same interface.
+            We now kindly ask you to complete a short questionnaire on the interface you used.
+            After this, you will continue with a second variant of the same interface.
         </p>
 
         <v-alert

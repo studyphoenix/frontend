@@ -1,4 +1,5 @@
 import {
+    AB_TEST_ENABLED,
     activeFormat,
     loadPhase
 } from '../abtest';
@@ -12,8 +13,6 @@ import {
 import {
     useAuthStore
 } from '@/stores/authstore';
-
-export const isAbTestEnabled = (): boolean => import.meta.env.VITE_ENABLE_AB_TEST === 'true';
 
 export const loadUserProfile = async () => {
     const store = useAuthStore();
@@ -41,7 +40,7 @@ export const loadUserProfile = async () => {
         store.ethicsAgreed = Boolean( user.ethicsAgreed );
         loadPhase();
 
-        if ( isAbTestEnabled() && store.ethicsAgreed ) {
+        if ( AB_TEST_ENABLED && store.ethicsAgreed ) {
             logger.initTracking();
         }
     } catch { /* emtpy */ }
@@ -57,7 +56,7 @@ export const agreeToEthics = async (): Promise<void> => {
 
     store.ethicsAgreed = true;
 
-    if ( isAbTestEnabled() ) {
+    if ( AB_TEST_ENABLED ) {
         logger.initTracking();
     }
 };

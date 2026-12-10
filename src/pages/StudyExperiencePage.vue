@@ -8,6 +8,7 @@
         computed,
         ref
     } from 'vue';
+    import AbTestQuestionnaireDialog from '@/components/techtree/AbTestQuestionnaireDialog.vue';
     import NaiveListPage from '@/pages/NaiveListPage.vue';
     import StudyTaskPromptDialog from '@/components/techtree/StudyTaskPromptDialog.vue';
     import TechTreePage from '@/pages/TechTreePage.vue';
@@ -44,6 +45,7 @@
 
 <template>
     <div>
+        <AbTestQuestionnaireDialog />
         <div
             v-if="abTestInProgress && isLoadingSubjects"
             class="d-flex align-center justify-center fill-height"

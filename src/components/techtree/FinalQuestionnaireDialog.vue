@@ -1,24 +1,24 @@
 <script setup lang="ts">
-    import {
-        computed
-    } from 'vue';
     import PopupElement from '@/components/custom-ui-elements/PopupElement.vue';
     import {
         buildStudySurveyLink
     } from '@/ts/util/study-survey';
+    import {
+        computed
+    } from 'vue';
 
     const isOpen = defineModel<boolean>( {
         'default': false
     } );
     const props = defineProps<{
-        'userId': string | null;
-        'group': number | null;
+        'userId'?: string;
+        'group'?: number;
     }>();
     const survey = computed( () => buildStudySurveyLink(
         import.meta.env.VITE_FINAL_SURVEY_URL,
         {
-            'userid': props.userId,
-            'group': props.group
+            'userid': props.userId ?? null,
+            'group': props.group ?? null
         }
     ) );
 </script>
@@ -26,13 +26,17 @@
 <template>
     <PopupElement
         v-model="isOpen"
+        :show-close="true"
         :max-width="640"
     >
         <h2 class="text-h6 font-weight-bold mb-4">
             Explore the app
         </h2>
         <p class="text-body-1 mb-4">
-            Please freely explore the app by closing this popup, and complete the final questionnaire.
+            Thanks for completing our A/B test.
+            We would now like you to freely explore the app and to fill out our final questionnaire,
+            asking you about your experience using the app.
+            <strong>You can close this popup and open it again whenever you like in the bottom right corner.</strong>
         </p>
 
         <v-alert
@@ -52,7 +56,7 @@
                 rel="noopener noreferrer"
                 target="_blank"
             >
-                Open final questionnaire
+                Open questionnaire
             </v-btn>
         </div>
     </PopupElement>
