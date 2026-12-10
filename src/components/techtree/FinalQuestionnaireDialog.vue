@@ -35,12 +35,12 @@
         <div class="text-body-1 mb-4">
             <p class="mb-3">
                 Thank you for completing the comparison task.
-                Feel free to explore the rest of StudyPhoenix, then fill out our final questionnaire about your
-                overall experience.
+                Before filling out our final questionnaire, please explore the rest of StudyPhoenix (such as the
+                study chat modes and flashcards) so you can evaluate your overall experience.
             </p>
             <p class="mb-0 font-weight-medium">
-                You can close this dialog and reopen the questionnaire anytime using the button in the bottom right
-                corner.
+                Close this dialog while you explore, then reopen the questionnaire anytime using the button in the
+                bottom right corner.
             </p>
         </div>
 
