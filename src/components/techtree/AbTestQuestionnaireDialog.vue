@@ -35,8 +35,8 @@
             Correct Answer!
         </h2>
         <p class="text-body-1 mb-4">
-            We now kindly ask you to complete a short questionnaire on the interface you used.
-            After this, you will continue with a second variant of the same interface.
+            Please complete a short questionnaire about the interface you just used.
+            Afterward, you will repeat the task using the alternative layout.
         </p>
 
         <v-alert

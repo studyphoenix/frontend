@@ -18,10 +18,14 @@
     } );
     const showTarget = ref( false );
     const targetSubtopic = computed( () => {
-        return studyPhase.value === 0 ? AB_TEST_TARGET_SUBTOPIC_1_NAME : AB_TEST_TARGET_SUBTOPIC_2_NAME;
+        const raw = studyPhase.value === 0 ? AB_TEST_TARGET_SUBTOPIC_1_NAME : AB_TEST_TARGET_SUBTOPIC_2_NAME;
+
+        return raw.trim() || 'the target subtopic';
     } );
     const selectedSubject = computed( () => {
-        return studyPhase.value === 0 ? AB_TEST_SUBJECT_1_NAME : AB_TEST_SUBJECT_2_NAME;
+        const raw = studyPhase.value === 0 ? AB_TEST_SUBJECT_1_NAME : AB_TEST_SUBJECT_2_NAME;
+
+        return raw.trim();
     } );
 
     watch( isOpen, async open => {
@@ -56,29 +60,34 @@
         </h2>
 
         <template v-if="showTarget">
-            <p class="text-body-1 mb-6">
-                Your task is to open a chat in Professor mode for the next subtopic you should (ideally) study
-                before you can effectively study subtopic {{ targetSubtopic }}.
-
-                There may be multiple correct solutions.
-            </p>
+            <div class="text-body-1 mb-6">
+                <p class="mb-3">
+                    Find the next prerequisite subtopic you should study before {{ targetSubtopic }}
+                    and open a chat in Professor mode for it.
+                </p>
+                <p class="mb-0">
+                    If more than one prerequisite qualifies, any of them is a valid choice.
+                </p>
+            </div>
         </template>
         <template v-else>
             <div class="text-body-1">
                 <p class="mb-3">
-                    You are studying for your course in {{ selectedSubject }} and,
-                    although some topics you have already studied and know well,
-                    next week you have a test on {{ targetSubtopic }},
-                    for which you have not studied yet.
+                    <template v-if="selectedSubject">
+                        You are studying for your {{ selectedSubject }} course and have a test next week on
+                        {{ targetSubtopic }}, which you have not studied yet.
+                    </template>
+                    <template v-else>
+                        You have a test next week on {{ targetSubtopic }}, which you have not studied yet.
+                    </template>
                 </p>
                 <p class="mb-3">
-                    Although you want to get started with {{ targetSubtopic }} right away,
-                    you know that it builds on other subtopics which you have not completed yet.
-                    If you jump into this new topic randomly, you might have a hard time understanding anything!
+                    Although you want to jump into {{ targetSubtopic }} right away, it builds on prerequisite
+                    subtopics that you have not completed yet, so starting there directly would be hard to follow.
                 </p>
                 <p class="mb-0">
-                    Since you have plenty of time until next week,
-                    you decide to study the prerequisites for {{ targetSubtopic }} first.
+                    Since you still have time before the test, you decide to study the missing prerequisites for
+                    {{ targetSubtopic }} first.
                 </p>
             </div>
         </template>
