@@ -1,11 +1,11 @@
 <template>
     <v-app>
-        <FinalQuestionnaireDialog v-if="AB_TEST_ENABLED && !abTestInProgress" />
+        <FinalQuestionnaireDialog v-if="AB_TEST_ENABLED && authStore.isAbTestParticipant && !abTestInProgress" />
         <v-main>
             <router-view />
         </v-main>
         <AssetManager />
-        <EthicsConsentDialog v-if="AB_TEST_ENABLED" />
+        <EthicsConsentDialog v-if="AB_TEST_ENABLED && authStore.isAbTestParticipant" />
     </v-app>
 </template>
 
