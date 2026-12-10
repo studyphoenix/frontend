@@ -3,14 +3,15 @@ import type {
     ModelSubject
 } from '@/ts/types/api';
 import {
+    ref,
+    watch
+} from 'vue';
+import {
     createSampleSubjects
 } from '@/composables/techtree-sample';
 import {
     defineStore
 } from 'pinia';
-import {
-    ref
-} from 'vue';
 import {
     request
 } from '@janishutz/oidc-login-sdk-browser';
@@ -22,6 +23,16 @@ export const useStateStore = defineStore( 'statestore', () => {
     const selectedChat = ref( -1 );
     const subjects = ref<ModelSubject[]>( [] );
     const subjectsError = ref<string | null>( null );
+
+    watch( selectedSubject, val => {
+        localStorage.setItem( 'sp-selected-subject', String( val ) );
+    } );
+    watch( selectedChat, val => {
+        localStorage.setItem( 'sp-selected-chat', String( val ) );
+    } );
+    watch( selectedSubtopic, val => {
+        localStorage.setItem( 'sp-selected-subtopic', String( val ) );
+    } );
 
     // ── Load currently selected ──────────────────────────────────────
     try {

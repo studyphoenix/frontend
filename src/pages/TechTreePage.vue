@@ -126,7 +126,6 @@
             return;
         }
 
-        localStorage.setItem( 'sp-selected-subject', String( subjectId ) );
         await Promise.all( [
             fetchTechTree( subjectId ),
             fetchSubjectAssets( subjectId )

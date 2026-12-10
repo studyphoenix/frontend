@@ -92,10 +92,6 @@
     ] ) => {
         if ( stId && stId > 0 ) {
             stateStore.selectedSubtopic = stId;
-
-            try {
-                localStorage.setItem( 'sp-selected-subtopic', String( stId ) );
-            } catch { /* */ }
         }
 
         await initSession( chatObj, props.chatName, stId, resolvedSubjectId.value );

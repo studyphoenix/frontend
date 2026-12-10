@@ -32,11 +32,7 @@
     const openSubject = ( subject: ModelSubject ) => {
         stateStore.selectedSubject = subject.id;
 
-        try {
-            localStorage.setItem( 'sp-selected-subject', String( subject.id ) );
-        } catch { /* */ }
-
-        void router.push( {
+        router.push( {
             'name': 'techtree'
         } );
     };
