@@ -5,17 +5,17 @@ import {
 
 type SubtopicFormat = 'tech-tree' | 'naive-list';
 
-export const AB_TEST_SUBJECT_1_NAME = '';
+export const AB_TEST_SUBJECT_1_NAME = 'Neuroinformatics';
 
-export const AB_TEST_SUBJECT_2_NAME = '';
+export const AB_TEST_SUBJECT_2_NAME = 'Power Markets';
 
-export const AB_TEST_TARGET_SUBTOPIC_1_NAME = '';
+export const AB_TEST_TARGET_SUBTOPIC_1_NAME = 'Neural Plasticity';
 
-export const AB_TEST_TARGET_SUBTOPIC_2_NAME = '';
+export const AB_TEST_TARGET_SUBTOPIC_2_NAME = 'HPFC';
 
-export const AB_TEST_1_CORRECT: string[] = [];
+export const AB_TEST_1_CORRECT: string[] = ['Resting Potentials', 'CNNs', 'ANNs'];
 
-export const AB_TEST_2_CORRECT: string[] = [];
+export const AB_TEST_2_CORRECT: string[] = ['Electricity spot markets', 'Portfolio management', 'Balancing Groups'];
 
 export const studyPhase = ref( 0 );
 
