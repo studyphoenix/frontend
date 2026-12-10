@@ -46,7 +46,7 @@ const router = createRouter( {
         {
             'path': '/techtree',
             'name': 'techtree',
-            'component': () => import( '@/pages/TechTreePage.vue' ),
+            'component': () => import( '@/pages/StudyExperiencePage.vue' ),
             'meta': {
                 'title': 'Tech Tree',
                 'auth': true

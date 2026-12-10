@@ -1,3 +1,7 @@
+import {
+    activeFormat,
+    loadPhase
+} from '../abtest';
 import type {
     ControllerUserProfileResponse
 } from '../types/api';
@@ -31,14 +35,16 @@ export const loadUserProfile = async () => {
 
         store.username = user.username;
         store.email = user.email;
+        activeFormat.value = user.ordering === 0 ? 'naive-list' : 'tech-tree';
         store.group = user.group ?? null;
         store.ordering = user.ordering ?? null;
         store.ethicsAgreed = Boolean( user.ethicsAgreed );
+        loadPhase();
 
         if ( isAbTestEnabled() && store.ethicsAgreed ) {
             logger.initTracking();
         }
-    } catch { /* empty */ }
+    } catch { /* emtpy */ }
 };
 
 export const agreeToEthics = async (): Promise<void> => {

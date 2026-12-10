@@ -4,22 +4,29 @@
         ref,
         watch
     } from 'vue';
-    import SideBar from '@/components/SideBar.vue';
-    import SubtopicDetailPopup from '@/components/techtree/SubtopicDetailPopup.vue';
-    import {
-        useStateStore
-    } from '@/stores/statestore';
     import type {
         ModelSubtopic
     } from '@/ts/types/api';
+    import SideBar from '@/components/SideBar.vue';
+    import SubtopicDetailPopup from '@/components/techtree/SubtopicDetailPopup.vue';
     import {
         buildTechTreeGraph
     } from '@/ts/util/techtree-layout';
     import logger from '@/ts/logger';
     import {
+        useStateStore
+    } from '@/stores/statestore';
+    import {
         useTechTree
     } from '@/composables/techtree';
 
+    const props = withDefaults( defineProps<{
+        'subjectSelectorDisabled'?: boolean;
+        'subjectsPreloaded'?: boolean;
+    }>(), {
+        'subjectSelectorDisabled': false,
+        'subjectsPreloaded': false
+    } );
     const stateStore = useStateStore();
     const {
         subtopics,
@@ -99,9 +106,11 @@
         loadSelectedSubject( subjectId );
     } );
 
-    const init = async () => {
-        await stateStore.fetchSubjects();
+    watch( () => stateStore.subjects, () => {
+        init();
+    } );
 
+    const init = async () => {
         const hasValidSelection = stateStore.subjects.some( subject => subject.id === stateStore.selectedSubject );
 
         if ( !hasValidSelection && stateStore.subjects.length > 0 ) {
@@ -127,6 +136,7 @@
                 <v-select
                     v-if="stateStore.subjects.length > 0"
                     v-model="stateStore.selectedSubject"
+                    :disabled="props.subjectSelectorDisabled"
                     density="compact"
                     hide-details
                     item-title="name"
@@ -174,9 +184,9 @@
                         :key="item.subtopic.id"
                         location="bottom"
                     >
-                        <template #activator="{ props }">
+                        <template #activator="{ props: prop }">
                             <v-list-item
-                                v-bind="props"
+                                v-bind="prop"
                                 class="subtopic-row mb-2"
                                 rounded="lg"
                                 @click="openSubtopic( item.subtopic )"

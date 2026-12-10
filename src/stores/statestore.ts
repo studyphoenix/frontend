@@ -23,6 +23,7 @@ export const useStateStore = defineStore( 'statestore', () => {
     const subjects = ref<ModelSubject[]>( [] );
     const subjectsError = ref<string | null>( null );
 
+    // ── Load currently selected ──────────────────────────────────────
     try {
         selectedSubject.value = parseInt( localStorage.getItem( 'sp-selected-subject' )! );
     } catch { /* */ }

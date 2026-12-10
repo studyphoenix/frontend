@@ -47,6 +47,13 @@
         useTechTreeUpdate
     } from '@/composables/techtree-update';
 
+    const props = withDefaults( defineProps<{
+        'subjectSelectorDisabled'?: boolean;
+        'subjectsPreloaded'?: boolean;
+    }>(), {
+        'subjectSelectorDisabled': false,
+        'subjectsPreloaded': false
+    } );
     const isBackendless = import.meta.env.VITE_BACKENDLESS === 'true';
     const router = useRouter();
     const stateStore = useStateStore();
@@ -189,9 +196,11 @@
         loadSelectedSubject( subjectId );
     } );
 
-    const init = async () => {
-        await stateStore.fetchSubjects();
+    watch( () => stateStore.subjects, () => {
+        init();
+    } );
 
+    const init = async () => {
         const hasValidSelection = stateStore.subjects.some( s => s.id === stateStore.selectedSubject );
 
         if ( !hasValidSelection && stateStore.subjects.length > 0 ) {
@@ -219,6 +228,7 @@
                 <div v-if="stateStore.subjects.length > 0" class="d-flex align-center ga-2 flex-wrap">
                     <v-select
                         v-model="stateStore.selectedSubject"
+                        :disabled="props.subjectSelectorDisabled"
                         density="compact"
                         hide-details
                         item-title="name"
@@ -389,7 +399,6 @@
             :subject-id="stateStore.selectedSubject"
             :subtopic="selectedSubtopic"
         />
-
         <CreateSubjectDialog v-model="createSubjectDialogOpen" />
 
         <SubjectAssetsDialog

@@ -220,6 +220,32 @@ export interface ModelLogEventRequest {
     'timestamp': string;
 }
 
+export interface ModelMagicLinkCreateRequest {
+    /**
+   * @minLength 5
+   * @maxLength 100
+   */
+    'apiKey': string;
+    'users': {
+    /**
+     * group is the mode the user should test
+     * @example 1
+     */
+        'group': number;
+        /**
+     * The ordering of the A/B test. 0 is list first, 1 is tree first
+     * @example 1
+     */
+        'ordering': number;
+        /**
+     * @minLength 4
+     * @maxLength 100
+     * @example "magic"
+     */
+        'username': string;
+    }[];
+}
+
 export interface ModelSettings {
     /** @default false */
     'answerInBulletPoints': boolean;
