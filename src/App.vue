@@ -1,24 +1,29 @@
 <template>
     <v-app>
+        <FinalQuestionnaireDialog v-if="AB_TEST_ENABLED && !abTestInProgress" />
         <v-main>
             <router-view />
         </v-main>
         <AssetManager />
-        <EthicsConsentDialog v-if="abTestEnabled" />
+        <EthicsConsentDialog v-if="AB_TEST_ENABLED" />
     </v-app>
 </template>
 
 <script lang="ts" setup>
     import {
-        isAbTestEnabled,
-        loadUserProfile
-    } from '@/ts/util/user';
+        AB_TEST_ENABLED,
+        abTestInProgress
+    } from './ts/abtest';
     import {
         onMounted,
         watch
     } from 'vue';
     import AssetManager from '@/components/assets/AssetManager.vue';
     import EthicsConsentDialog from '@/components/authz/EthicsConsentDialog.vue';
+    import FinalQuestionnaireDialog from './components/techtree/FinalQuestionnaireDialog.vue';
+    import {
+        loadUserProfile
+    } from '@/ts/util/user';
     import {
         useAuthStore
     } from '@/stores/authstore';
@@ -27,12 +32,11 @@
     } from 'vuetify';
 
     const THEME_STORAGE_KEY = 'sp-theme';
-    const abTestEnabled = isAbTestEnabled();
     const authStore = useAuthStore();
     const theme = useTheme();
 
     onMounted( () => {
-        if ( abTestEnabled && authStore.isAuth && authStore.ethicsAgreed === null ) {
+        if ( AB_TEST_ENABLED && authStore.isAuth && authStore.ethicsAgreed === null ) {
             void loadUserProfile();
         }
     } );

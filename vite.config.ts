@@ -67,9 +67,9 @@ export default defineConfig( ( {
                     'finalize': false,
                     'inject': true
                 },
-                // optional: delete sourcemaps after upload so they are not served publicly
+                'telemetry': false,
                 'sourcemaps': {
-                    'filesToDeleteAfterUpload': [ './dist/**/*.map' ]
+                    'delete': true
                 }
             } )
         ],
