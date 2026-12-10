@@ -13,7 +13,10 @@ export const buildStudySurveyLink = ( baseUrl: string | undefined, params: Surve
         };
     }
 
-    for ( const [ key, value ] of Object.entries( params ) ) {
+    for ( const [
+        key,
+        value
+    ] of Object.entries( params ) ) {
         if ( value === null || ( typeof value === 'string' && !value.trim() ) ) {
             return {
                 'url': null,
@@ -25,7 +28,10 @@ export const buildStudySurveyLink = ( baseUrl: string | undefined, params: Surve
     try {
         const url = new URL( baseUrl );
 
-        for ( const [ key, value ] of Object.entries( params ) ) {
+        for ( const [
+            key,
+            value
+        ] of Object.entries( params ) ) {
             url.searchParams.set( key, String( value ) );
         }
 

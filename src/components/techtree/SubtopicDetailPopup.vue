@@ -2,8 +2,8 @@
     import {
         AB_TEST_1_CORRECT,
         AB_TEST_2_CORRECT,
-        activeFormat,
         abTestInProgress,
+        activeFormat,
         studyPhase
     } from '@/ts/abtest';
     import type {
