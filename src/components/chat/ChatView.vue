@@ -181,7 +181,7 @@
     <v-container class="chat-view fill-height d-flex flex-column px-0">
         <v-alert
             v-if="error"
-            class="mb-3 w-100 flex-shrink-0"
+            class="mb-3 w-100 flex-0-0"
             closable
             density="compact"
             :icon="false"
