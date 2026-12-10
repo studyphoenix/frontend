@@ -3,6 +3,22 @@ import type {
     DetectiveReplyKind,
     DetectiveTextLength
 } from '@/ts/prompts/detective';
+import {
+    callLlm,
+    isLlmMockEnabled
+} from '@/ts/ai/llm-client';
+import type {
+    LlmMessage
+} from '@/ts/types/ai';
+import type {
+    ModelAsset
+} from '@/ts/types/api';
+import {
+    loadAssetContentBlocks
+} from '@/ts/ai/asset-context';
+import {
+    prependAssetBlocks
+} from '@/ts/ai/asset-payload';
 
 export interface DetectiveAssetContext {
     'name': string;
@@ -18,19 +34,11 @@ export interface DetectiveTutorRequest {
     'textLength': DetectiveTextLength;
     'onlyFromSource': boolean;
     'assets': DetectiveAssetContext[];
+    'rawAssets'?: ModelAsset[];
     'history': DetectiveHistoryTurn[];
 }
 
-export const isDetectiveMockEnabled = (): boolean => {
-    if ( import.meta.env.VITE_MOCK_AI === 'true' || import.meta.env.VITE_BACKENDLESS === 'true' ) {
-        return true;
-    }
-
-    const hasProxyUrl = Boolean( import.meta.env.VITE_AI_API_URL );
-    const hasAnthropicKey = Boolean( import.meta.env.VITE_ANTHROPIC_API_KEY );
-
-    return !hasProxyUrl && !hasAnthropicKey;
-};
+export const isDetectiveMockEnabled = (): boolean => isLlmMockEnabled();
 
 const buildDetectiveSystemPrompt = ( req: DetectiveTutorRequest ): string => {
     const assetSummary = req.assets.length > 0
@@ -102,96 +110,20 @@ const createMockDetectiveReply = ( req: DetectiveTutorRequest ): string => {
     );
 };
 
-const callRemoteDetectiveApi = async (
-    systemPrompt: string,
-    messages: DetectiveHistoryTurn[]
-): Promise<string> => {
-    const proxyUrl = import.meta.env.VITE_AI_API_URL as string | undefined;
-    const apiKey = import.meta.env.VITE_ANTHROPIC_API_KEY as string | undefined;
-
-    if ( proxyUrl ) {
-        const res = await fetch( proxyUrl, {
-            'method': 'POST',
-            'headers': {
-                'Content-Type': 'application/json',
-                ...apiKey
-                    ? {
-                        'x-api-key': apiKey
-                    }
-                    : {}
-            },
-            'body': JSON.stringify( {
-                'system': systemPrompt,
-                'messages': messages
-            } )
-        } );
-
-        if ( !res.ok ) {
-            throw new Error( `AI proxy request failed (${ res.status })` );
-        }
-
-        const data = await res.json() as {
-            'reply'?: string;
-            'content'?: Array<{
-                'text'?: string
-            }>
-        };
-        const text = data.reply ?? data.content?.[0]?.text;
-
-        if ( !text ) {
-            throw new Error( 'Empty AI response from proxy' );
-        }
-
-        return text;
-    }
-
-    const res = await fetch( 'https://api.anthropic.com/v1/messages', {
-        'method': 'POST',
-        'headers': {
-            'Content-Type': 'application/json',
-            'x-api-key': apiKey!,
-            'anthropic-version': '2023-06-01',
-            'anthropic-dangerous-direct-browser-access': 'true'
-        },
-        'body': JSON.stringify( {
-            'model': 'claude-sonnet-4-20250514',
-            'max_tokens': 1024,
-            'system': systemPrompt,
-            'messages': messages
-        } )
-    } );
-
-    if ( !res.ok ) {
-        throw new Error( `Anthropic request failed (${ res.status })` );
-    }
-
-    const data = await res.json() as {
-        'content'?: Array<{
-            'text'?: string
-        }>
-    };
-    const text = data.content?.[0]?.text;
-
-    if ( !text ) {
-        throw new Error( 'Empty response from Anthropic API' );
-    }
-
-    return text;
-};
-
 export const askDetectiveTutor = async ( req: DetectiveTutorRequest ): Promise<string> => {
     if ( isDetectiveMockEnabled() ) {
         return createMockDetectiveReply( req );
     }
 
     const systemPrompt = buildDetectiveSystemPrompt( req );
-    const messages: DetectiveHistoryTurn[] = [
+    const messages: LlmMessage[] = [
         ...req.history,
         {
             'role': 'user',
             'content': req.userInput
         }
     ];
+    const assetBlocks = await loadAssetContentBlocks( req.rawAssets ?? [] );
 
-    return callRemoteDetectiveApi( systemPrompt, messages );
+    return callLlm( systemPrompt, prependAssetBlocks( messages, assetBlocks ) );
 };

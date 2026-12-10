@@ -18,6 +18,12 @@ import type {
 import type {
     ModelChatMessage
 } from '@/ts/types/api';
+import {
+    loadAssetContentBlocks
+} from '@/ts/ai/asset-context';
+import {
+    prependAssetBlocks
+} from '@/ts/ai/asset-payload';
 
 export const isProfessorMockEnabled = (): boolean => isLlmMockEnabled();
 
@@ -278,9 +284,11 @@ export const requestProfessorReply = async (
         'content': userMessage
     } );
 
+    const assetBlocks = await loadAssetContentBlocks( ctx.assets ?? [] );
+    const payloadMessages = prependAssetBlocks( messages, assetBlocks );
     const raw = customClient
-        ? await customClient( systemPrompt, messages )
-        : await callLlm( systemPrompt, messages );
+        ? await customClient( systemPrompt, payloadMessages )
+        : await callLlm( systemPrompt, payloadMessages );
 
     return {
         ...parseProfessorResponse( raw ),

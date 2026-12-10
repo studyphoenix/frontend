@@ -1,14 +1,16 @@
 import type {
-    LlmMessage
-} from '@/ts/types/ai';
-import type {
+    ModelAsset,
     ModelSettings
 } from '@/ts/types/api';
+import type {
+    LlmMessage
+} from '@/ts/types/ai';
 
 export interface ProfessorPromptContext {
     'subtopicName': string;
     'chatName': string;
     'assetNames': string[];
+    'assets'?: ModelAsset[];
     'settings': ModelSettings;
     'currentProgress': number;
     'checkpointActive': boolean;

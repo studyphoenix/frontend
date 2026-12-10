@@ -80,6 +80,7 @@
                 'existingSubtopics': existingGraphData.value.subtopics,
                 'existingEdges': existingGraphData.value.edges,
                 'assetNames': props.subjectAssets.map( asset => asset.name ),
+                'assets': props.subjectAssets,
                 'newAssetNames': props.newAssetNames,
                 'syllabusContext': syllabusContext.value
             } );
