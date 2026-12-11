@@ -10,6 +10,9 @@
     import SideBar from '@/components/SideBar.vue';
     import SubtopicDetailPopup from '@/components/techtree/SubtopicDetailPopup.vue';
     import {
+        abTestInProgress
+    } from '@/ts/abtest';
+    import {
         buildTechTreeGraph
     } from '@/ts/util/techtree-layout';
     import logger from '@/ts/logger';
@@ -20,13 +23,6 @@
         useTechTree
     } from '@/composables/techtree';
 
-    const props = withDefaults( defineProps<{
-        'subjectSelectorDisabled'?: boolean;
-        'subjectsPreloaded'?: boolean;
-    }>(), {
-        'subjectSelectorDisabled': false,
-        'subjectsPreloaded': false
-    } );
     const stateStore = useStateStore();
     const {
         subtopics,
@@ -135,7 +131,7 @@
                 <v-select
                     v-if="stateStore.subjects.length > 0"
                     v-model="stateStore.selectedSubject"
-                    :disabled="props.subjectSelectorDisabled"
+                    :disabled="abTestInProgress"
                     density="compact"
                     hide-details
                     item-title="name"

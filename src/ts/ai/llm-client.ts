@@ -123,7 +123,7 @@ export const callLlm = async (
         throw new Error( 'No AI endpoint or API key configured.' );
     }
 
-    const model = ( import.meta.env.VITE_ANTHROPIC_MODEL as string | undefined ) || 'claude-sonnet-4-5-20250929';
+    const model = ( import.meta.env.VITE_ANTHROPIC_MODEL as string | undefined ) || 'claude-haiku-5-5';
     const res = await fetch( 'https://api.anthropic.com/v1/messages', {
         'method': 'POST',
         'headers': {

@@ -6,6 +6,9 @@
     } from '@/composables/asset-manager';
     import LogoutProvider from '@/components/authz/LogoutProvider.vue';
     import {
+        abTestInProgress
+    } from '@/ts/abtest';
+    import {
         computed
     } from 'vue';
     import {
@@ -73,6 +76,7 @@
         <v-list density="compact" nav>
             <v-list-item
                 :active="isAssetManagerOpen ? false : undefined"
+                :disabled="abTestInProgress"
                 prepend-icon="mdi-home"
                 title="Home"
                 value="home"
@@ -91,6 +95,7 @@
                 :active="isAssetManagerOpen"
                 prepend-icon="mdi-folder-multiple-outline"
                 title="Assets"
+                :disabled="abTestInProgress"
                 @click="openAssetManager( 'default' )"
             />
         </v-list>

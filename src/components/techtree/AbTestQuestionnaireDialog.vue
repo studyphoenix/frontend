@@ -3,37 +3,39 @@
         computed,
         ref
     } from 'vue';
+    import {
+        currentAbStage,
+        goToNextStage
+    } from '@/ts/abtest';
     import PopupElement from '@/components/custom-ui-elements/PopupElement.vue';
     import {
         buildStudySurveyLink
     } from '@/ts/util/study-survey';
+    import {
+        useAuthStore
+    } from '@/stores/authstore';
 
-    const isOpen = defineModel<boolean>( {
-        'default': false
+    const isOpen = computed( {
+        'get': () => currentAbStage.value === 'questionnaire1' || currentAbStage.value === 'questionnaire2',
+        'set': () => { /* Persistent consent dialog cannot be dismissed without accepting. */ }
     } );
-    const props = defineProps<{
-        'userId'?: string;
-        'ordering'?: number;
-    }>();
-    const emit = defineEmits<{
-        ( e: 'continue' ): void;
-    }>();
     const completionCode = ref( '' );
     const expectedCompletionCode = import.meta.env.VITE_TLX_SURVEY_COMPLETION_CODE?.trim() ?? '';
+    const store = useAuthStore();
     const survey = computed( () => buildStudySurveyLink(
         import.meta.env.VITE_TLX_SURVEY_URL,
         {
-            'userid': props.userId ?? null,
-            'ordering': props.ordering ?? null
+            'userid': String( store.userid ),
+            'ordering': store.ordering
         }
     ) );
     const canContinue = computed( () => Boolean(
-        survey.value.url && expectedCompletionCode && completionCode.value.trim() === expectedCompletionCode
+        !expectedCompletionCode || ( survey.value.url && completionCode.value.trim() === expectedCompletionCode )
     ) );
 
     const continueAfterSurvey = () => {
         if ( canContinue.value ) {
-            emit( 'continue' );
+            goToNextStage();
         }
     };
 </script>
@@ -63,16 +65,17 @@
         <v-alert
             v-if="!expectedCompletionCode"
             class="mb-4"
-            type="error"
+            type="warning"
             variant="tonal"
         >
             The survey completion code has not been configured.
         </v-alert>
 
         <v-text-field
+            v-if="expectedCompletionCode"
             v-model="completionCode"
             class="mb-2"
-            :disabled="!survey.url || !expectedCompletionCode"
+            :disabled="!survey.url"
             label="Survey completion code"
             placeholder="Enter the code shown at the end of the questionnaire"
             autocomplete="off"

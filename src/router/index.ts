@@ -3,6 +3,9 @@ import {
     createWebHistory
 } from 'vue-router';
 import {
+    abTestInProgress
+} from '@/ts/abtest';
+import {
     auth
 } from '@janishutz/oidc-login-sdk-browser';
 import {
@@ -49,7 +52,8 @@ const router = createRouter( {
             'component': () => import( '@/pages/StudyExperiencePage.vue' ),
             'meta': {
                 'title': 'Tech Tree',
-                'auth': true
+                'auth': true,
+                'allowedForAbTest': true
             }
         },
         {
@@ -83,7 +87,11 @@ const router = createRouter( {
 router.beforeEach( async to => {
     const store = useAuthStore();
 
-    if ( to.meta.auth && !store.isAuth ) {
+    if ( abTestInProgress.value && !to.meta.allowedForAbTest ) {
+        return {
+            'name': 'techtree'
+        };
+    } else if ( to.meta.auth && !store.isAuth ) {
         try {
             store.isAuth = await auth.check();
         } catch {

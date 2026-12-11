@@ -21,6 +21,9 @@
             'behavior': 'smooth'
         } );
     };
+
+    const version = ( import.meta.env.VITE_GIT_REF ? ( import.meta.env.VITE_GIT_REF as string ).slice( 0, 10 ) : 'dev' ) + ( import.meta.env.PROD ? '-prod' : '-dev' );
+    const gitRef = import.meta.env.VITE_GIT_REF;
 </script>
 
 <template>
@@ -125,6 +128,15 @@
             <div class="landing-shell">
                 <div class="d-flex align-center justify-space-between ga-3">
                     <span>© 2026 StudyPhoenix</span>
+
+                    <a
+                        :href="gitRef ? 'https://github.com/studyphoenix/frontend/compare/' + gitRef + '...dev' : 'https://github.com/studyphoenix/frontend'"
+                        target="_blank"
+                        class="landing-footer__github d-inline-flex align-center ga-2"
+                    >
+                        <v-icon icon="mdi-source-branch" size="20" />
+                        {{ version }}
+                    </a>
 
                     <a
                         class="landing-footer__github d-inline-flex align-center ga-2"

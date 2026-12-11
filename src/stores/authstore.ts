@@ -1,15 +1,16 @@
 import {
-    defineStore
-} from 'pinia';
-import {
     computed,
     ref
 } from 'vue';
+import {
+    defineStore
+} from 'pinia';
 
 export const useAuthStore = defineStore( 'authstore', () => {
     const isAuth = ref( import.meta.env.PROD ? false : ( import.meta.env.VITE_BACKENDLESS == 'true' ? true : false ) );
     const username = ref( '' );
     const email = ref( '' );
+    const userid = ref( -1 );
     const ethicsAgreed = ref<boolean | null>( null );
     const group = ref<number | null>( null );
     const ordering = ref<number | null>( null );
@@ -22,6 +23,7 @@ export const useAuthStore = defineStore( 'authstore', () => {
         ethicsAgreed,
         group,
         ordering,
-        isAbTestParticipant
+        isAbTestParticipant,
+        userid
     };
 } );

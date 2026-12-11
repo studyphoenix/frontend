@@ -1,8 +1,10 @@
 import {
     AB_TEST_ENABLED,
     abTestInProgress,
-    activeFormat,
-    loadPhase
+    currentAbStage,
+    enableABTest,
+    loadExistingAbTestProgress,
+    startABTest
 } from '../abtest';
 import type {
     ControllerUserProfileResponse
@@ -35,15 +37,15 @@ export const loadUserProfile = async () => {
 
         store.username = user.username;
         store.email = user.email;
-        activeFormat.value = user.ordering === 0 ? 'naive-list' : 'tech-tree';
         store.group = user.group ?? null;
         store.ordering = user.ordering ?? null;
+        store.userid = user.userId;
         store.ethicsAgreed = Boolean( user.ethicsAgreed );
-        abTestInProgress.value = AB_TEST_ENABLED && store.isAbTestParticipant;
 
-        if ( abTestInProgress.value ) {
-            loadPhase();
-        }
+        loadExistingAbTestProgress();
+
+        if ( currentAbStage.value === 'inactive' && store.group !== null )
+            enableABTest();
 
         if ( abTestInProgress.value && store.ethicsAgreed ) {
             logger.initTracking();
@@ -62,6 +64,7 @@ export const agreeToEthics = async (): Promise<void> => {
     store.ethicsAgreed = true;
 
     if ( AB_TEST_ENABLED && store.isAbTestParticipant ) {
+        startABTest();
         logger.initTracking();
     }
 };
