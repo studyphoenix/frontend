@@ -6,9 +6,13 @@
     import {
         computed
     } from 'vue';
+    import {
+        currentAbStage
+    } from '@/ts/abtest';
 
-    const isOpen = defineModel<boolean>( {
-        'default': false
+    const isOpen = computed( {
+        'get': () => currentAbStage.value === 'questionnaire1' || currentAbStage.value === 'questionnaire2',
+        'set': () => { /* Persistent consent dialog cannot be dismissed without accepting. */ }
     } );
     const props = defineProps<{
         'userId'?: string;

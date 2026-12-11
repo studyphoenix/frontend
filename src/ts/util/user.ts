@@ -2,7 +2,7 @@ import {
     AB_TEST_ENABLED,
     abTestInProgress,
     activeFormat,
-    loadPhase
+    startAbTest
 } from '../abtest';
 import type {
     ControllerUserProfileResponse
@@ -39,11 +39,8 @@ export const loadUserProfile = async () => {
         store.group = user.group ?? null;
         store.ordering = user.ordering ?? null;
         store.ethicsAgreed = Boolean( user.ethicsAgreed );
-        abTestInProgress.value = AB_TEST_ENABLED && store.isAbTestParticipant;
 
-        if ( abTestInProgress.value ) {
-            loadPhase();
-        }
+        startAbTest();
 
         if ( abTestInProgress.value && store.ethicsAgreed ) {
             logger.initTracking();

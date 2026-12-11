@@ -2,15 +2,11 @@
 <script setup lang="ts">
     import {
         abTestInProgress,
-        activeFormat,
-        hasSeenTaskPromptForPhase,
-        markTaskPromptSeen,
-        studyPhase
+        activeFormat
     } from '@/ts/abtest';
     import {
         computed,
-        ref,
-        watch
+        ref
     } from 'vue';
     import AbTestQuestionnaireDialog from '@/components/techtree/AbTestQuestionnaireDialog.vue';
     import NaiveListPage from '@/pages/NaiveListPage.vue';
@@ -23,21 +19,8 @@
 
     const stateStore = useStateStore();
     const isLoadingSubjects = ref( true );
-    const taskPromptOpen = ref( abTestInProgress.value && !hasSeenTaskPromptForPhase( studyPhase.value ) );
     const activePage = computed( () => {
         return activeFormat.value === 'naive-list' && abTestInProgress.value ? NaiveListPage : TechTreePage;
-    } );
-
-    watch( taskPromptOpen, ( open, prevOpen ) => {
-        if ( prevOpen && !open ) {
-            markTaskPromptSeen( studyPhase.value );
-        }
-    } );
-
-    watch( studyPhase, nextPhase => {
-        if ( abTestInProgress.value && !hasSeenTaskPromptForPhase( nextPhase ) ) {
-            taskPromptOpen.value = true;
-        }
     } );
 
     const init = async () => {
@@ -63,7 +46,6 @@
 
 <template>
     <div>
-        <AbTestQuestionnaireDialog />
         <div
             v-if="abTestInProgress && isLoadingSubjects"
             class="d-flex align-center justify-center fill-height"
@@ -86,9 +68,7 @@
             :subjects-preloaded="abTestInProgress"
         />
 
-        <StudyTaskPromptDialog
-            v-if="abTestInProgress"
-            v-model="taskPromptOpen"
-        />
+        <StudyTaskPromptDialog v-if="!abTestInProgress" />
+        <AbTestQuestionnaireDialog v-if="abTestInProgress" />
     </div>
 </template>

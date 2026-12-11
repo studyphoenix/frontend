@@ -4,6 +4,7 @@
         AB_TEST_SUBJECT_2_NAME,
         AB_TEST_TARGET_SUBTOPIC_1_NAME,
         AB_TEST_TARGET_SUBTOPIC_2_NAME,
+        currentAbStage,
         studyPhase
     } from '@/ts/abtest';
     import {
@@ -13,8 +14,10 @@
     } from 'vue';
     import PopupElement from '@/components/custom-ui-elements/PopupElement.vue';
 
-    const isOpen = defineModel<boolean>( {
-        'default': false
+    // TODO: Select the correct subject
+    const isOpen = computed( {
+        'get': () => currentAbStage.value === 'instructions1' || currentAbStage.value === 'instructions2',
+        'set': () => { /* Persistent consent dialog cannot be dismissed without accepting. */ }
     } );
     const showTarget = ref( false );
     const targetSubtopic = computed( () => {

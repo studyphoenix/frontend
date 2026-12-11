@@ -1,11 +1,4 @@
 <script setup lang="ts">
-    import {
-        AB_TEST_1_CORRECT,
-        AB_TEST_2_CORRECT,
-        abTestInProgress,
-        activeFormat,
-        studyPhase
-    } from '@/ts/abtest';
     import type {
         ModelAsset,
         ModelChat,
@@ -166,19 +159,6 @@
             waitingForAssetSelection.value = false;
             await fetchSubtopicDetails( subtopicId, props.subtopic );
 
-            if ( abTestInProgress.value && studyPhase.value < 2 ) {
-                if ( ( studyPhase.value === 0 ? AB_TEST_1_CORRECT : AB_TEST_2_CORRECT ).includes( activeSubtopic.value?.name ?? '' ) ) {
-                    studyPhase.value += 1;
-
-                    if ( studyPhase.value >= 2 ) {
-                        abTestInProgress.value = false;
-                        activeFormat.value = 'tech-tree';
-                    } else {
-                        activeFormat.value = activeFormat.value === 'naive-list' ? 'tech-tree' : 'naive-list';
-                    }
-                }
-            }
-
             if ( props.subjectId && props.subjectId > 0 ) {
                 await fetchSubjectAssets( props.subjectId );
             }
@@ -235,6 +215,19 @@
     };
 
     const navigateToChat = ( chat: ModelChat ) => {
+        // if ( abTestInProgress.value && studyPhase.value < 2 ) {
+        //     if ( ( studyPhase.value === 0 ? AB_TEST_1_CORRECT : AB_TEST_2_CORRECT ).includes( activeSubtopic.value?.name ?? '' ) ) {
+        //         studyPhase.value += 1;
+        //
+        //         if ( studyPhase.value >= 2 ) {
+        //             abTestInProgress.value = false;
+        //             activeFormat.value = 'tech-tree';
+        //         } else {
+        //             activeFormat.value = activeFormat.value === 'naive-list' ? 'tech-tree' : 'naive-list';
+        //         }
+        //     }
+        // }
+
         newChatDialogOpen.value = false;
         isOpen.value = false;
         router.push( {
