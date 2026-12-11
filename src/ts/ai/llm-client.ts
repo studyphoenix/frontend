@@ -47,8 +47,14 @@ export const extractLlmText = ( data: unknown ): string => {
 
 type thinkingMode = 'adaptive' | 'disabled' | 'enabled';
 
-const getThinkingConfig = ( mode: thinkingMode, totalBudget: number, budget: number = 1024 ) => {
-    if ( mode === 'disabled' || budget < 1024 ) {
+/**
+ * Get the config for the thinking mode of the model
+ * @param mode - The thinking mode to use. Most of the time 'disabled' is good enough
+ * @param totalBudget - The budget for thinking + output
+ * @param thinkingBudget - The thinking budget only. Limited to totalBudget - 512 automatically
+ */
+const getThinkingConfig = ( mode: thinkingMode, totalBudget: number, thinkingBudget: number = 1024 ) => {
+    if ( mode === 'disabled' || thinkingBudget < 1024 ) {
         return {
             'type': 'disabled'
         };
@@ -61,9 +67,9 @@ const getThinkingConfig = ( mode: thinkingMode, totalBudget: number, budget: num
             'type': 'disabled'
         };
     } else {
-        if ( budget > totalBudget - 512 ) {
+        if ( thinkingBudget > totalBudget - 512 ) {
             console.info( `[LLM Client] Thinking budget reduced to ${ totalBudget - 512 } tokens to ensure returned normal output` );
-            budget = totalBudget - 512;
+            thinkingBudget = totalBudget - 512;
         }
     }
 
@@ -75,7 +81,7 @@ const getThinkingConfig = ( mode: thinkingMode, totalBudget: number, budget: num
     } else if ( mode === 'enabled' ) {
         return {
             'type': 'enabled',
-            'budget_tokens': budget,
+            'budget_tokens': thinkingBudget,
             'display': 'omitted'
         };
     }
