@@ -1,6 +1,7 @@
 import {
     AB_TEST_ENABLED,
     abTestInProgress,
+    clearABTest,
     currentAbStage,
     enableABTest,
     loadExistingAbTestProgress,
@@ -46,6 +47,9 @@ export const loadUserProfile = async () => {
 
         if ( currentAbStage.value === 'inactive' && store.group !== null )
             enableABTest();
+
+        if ( store.group === null )
+            clearABTest();
 
         if ( abTestInProgress.value && store.ethicsAgreed ) {
             logger.initTracking();
