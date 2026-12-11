@@ -14,8 +14,9 @@
         'userId'?: string;
         'group'?: number;
     }>();
+    const baseUrl = import.meta.env.VITE_FINAL_SURVEY_URL;
     const survey = computed( () => buildStudySurveyLink(
-        import.meta.env.VITE_FINAL_SURVEY_URL,
+        baseUrl,
         {
             'userid': props.userId ?? null,
             'group': props.group ?? null
@@ -53,7 +54,7 @@
             {{ survey.error }}
         </v-alert>
 
-        <div class="d-flex justify-end">
+        <div v-if="baseUrl" class="d-flex justify-end">
             <v-btn
                 v-if="survey.url"
                 :href="survey.url"

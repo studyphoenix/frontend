@@ -32,7 +32,7 @@
         }
     ) );
     const canContinue = computed( () => Boolean(
-        survey.value.url && expectedCompletionCode && completionCode.value.trim() === expectedCompletionCode
+        !expectedCompletionCode || ( survey.value.url && completionCode.value.trim() === expectedCompletionCode )
     ) );
 
     const continueAfterSurvey = () => {
@@ -67,16 +67,17 @@
         <v-alert
             v-if="!expectedCompletionCode"
             class="mb-4"
-            type="error"
+            type="warning"
             variant="tonal"
         >
             The survey completion code has not been configured.
         </v-alert>
 
         <v-text-field
+            v-if="expectedCompletionCode"
             v-model="completionCode"
             class="mb-2"
-            :disabled="!survey.url || !expectedCompletionCode"
+            :disabled="!survey.url"
             label="Survey completion code"
             placeholder="Enter the code shown at the end of the questionnaire"
             autocomplete="off"
