@@ -9,7 +9,7 @@
     } from '@/ts/util/study-survey';
 
     const isOpen = defineModel<boolean>( {
-        'default': true
+        'default': false
     } );
     const props = defineProps<{
         'userId'?: string;
