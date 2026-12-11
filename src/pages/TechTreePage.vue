@@ -25,6 +25,9 @@
         VueFlow
     } from '@vue-flow/core';
     import {
+        abTestInProgress
+    } from '@/ts/abtest';
+    import {
         buildTechTreeGraph
     } from '@/ts/util/techtree-layout';
     import logger from '@/ts/logger';
@@ -47,13 +50,6 @@
         useTechTreeUpdate
     } from '@/composables/techtree-update';
 
-    const props = withDefaults( defineProps<{
-        'subjectSelectorDisabled'?: boolean;
-        'subjectsPreloaded'?: boolean;
-    }>(), {
-        'subjectSelectorDisabled': false,
-        'subjectsPreloaded': false
-    } );
     const isBackendless = import.meta.env.VITE_BACKENDLESS === 'true';
     const router = useRouter();
     const stateStore = useStateStore();
@@ -227,7 +223,7 @@
                 <div v-if="stateStore.subjects.length > 0" class="d-flex align-center ga-2 flex-wrap">
                     <v-select
                         v-model="stateStore.selectedSubject"
-                        :disabled="props.subjectSelectorDisabled"
+                        :disabled="abTestInProgress"
                         density="compact"
                         hide-details
                         item-title="name"
@@ -244,6 +240,7 @@
                         height="40"
                         prepend-icon="mdi-plus"
                         variant="outlined"
+                        :disabled="abTestInProgress"
                         @click="openCreateSubjectDialog"
                     >
                         New Subject
@@ -255,6 +252,7 @@
                         height="40"
                         prepend-icon="mdi-folder-outline"
                         variant="outlined"
+                        :disabled="abTestInProgress"
                         @click="subjectAssetsDialogOpen = true"
                     >
                         Subject Assets
@@ -272,6 +270,7 @@
                         height="40"
                         prepend-icon="mdi-auto-fix"
                         variant="outlined"
+                        :disabled="abTestInProgress"
                         @click="openUpdateTreeDialog()"
                     >
                         Update Tree
@@ -284,6 +283,7 @@
                         :loading="startingFlashcardSession"
                         prepend-icon="mdi-cards-outline"
                         variant="outlined"
+                        :disabled="abTestInProgress"
                         @click="startSubjectFlashcardSession"
                     >
                         Flashcard Session

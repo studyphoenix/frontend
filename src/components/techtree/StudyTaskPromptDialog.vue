@@ -5,7 +5,7 @@
         AB_TEST_TARGET_SUBTOPIC_1_NAME,
         AB_TEST_TARGET_SUBTOPIC_2_NAME,
         currentAbStage,
-        studyPhase
+        goToNextStage
     } from '@/ts/abtest';
     import {
         computed,
@@ -14,19 +14,21 @@
     } from 'vue';
     import PopupElement from '@/components/custom-ui-elements/PopupElement.vue';
 
-    // TODO: Select the correct subject
+    const userWantsOpen = defineModel<boolean>();
     const isOpen = computed( {
-        'get': () => currentAbStage.value === 'instructions1' || currentAbStage.value === 'instructions2',
-        'set': () => { /* Persistent consent dialog cannot be dismissed without accepting. */ }
+        'get': () => currentAbStage.value === 'instructions1' || currentAbStage.value === 'instructions2' || userWantsOpen.value,
+        'set': () => {
+            userWantsOpen.value = false;
+        }
     } );
     const showTarget = ref( false );
     const targetSubtopic = computed( () => {
-        const raw = studyPhase.value === 0 ? AB_TEST_TARGET_SUBTOPIC_1_NAME : AB_TEST_TARGET_SUBTOPIC_2_NAME;
+        const raw = currentAbStage.value === 'task1' ? AB_TEST_TARGET_SUBTOPIC_1_NAME : AB_TEST_TARGET_SUBTOPIC_2_NAME;
 
         return raw.trim() || 'the target subtopic';
     } );
     const selectedSubject = computed( () => {
-        const raw = studyPhase.value === 0 ? AB_TEST_SUBJECT_1_NAME : AB_TEST_SUBJECT_2_NAME;
+        const raw = currentAbStage.value === 'task1' ? AB_TEST_SUBJECT_1_NAME : AB_TEST_SUBJECT_2_NAME;
 
         return raw.trim();
     } );
@@ -39,7 +41,10 @@
 
     const advance = () => {
         if ( showTarget.value ) {
-            isOpen.value = false;
+            if ( !userWantsOpen.value )
+                goToNextStage();
+
+            userWantsOpen.value = false;
 
             return;
         }
@@ -51,6 +56,7 @@
 <template>
     <PopupElement
         v-model="isOpen"
+        :show-close="true"
         :max-width="640"
     >
         <h2 class="text-h6 font-weight-bold mb-4">

@@ -1,4 +1,13 @@
 <script setup lang="ts">
+    import {
+        AB_TEST_1_CORRECT,
+        AB_TEST_1_EXPECTED_MODE,
+        AB_TEST_2_CORRECT,
+        AB_TEST_2_EXPECTED_MODE,
+        abTestInProgress, currentAbStage, goToNextStage,
+        isWrongChatType,
+        showIncorrectSubjectPopup
+    } from '@/ts/abtest';
     import type {
         ModelAsset,
         ModelChat,
@@ -215,36 +224,39 @@
     };
 
     const navigateToChat = ( chat: ModelChat ) => {
-        // if ( abTestInProgress.value && studyPhase.value < 2 ) {
-        //     if ( ( studyPhase.value === 0 ? AB_TEST_1_CORRECT : AB_TEST_2_CORRECT ).includes( activeSubtopic.value?.name ?? '' ) ) {
-        //         studyPhase.value += 1;
-        //
-        //         if ( studyPhase.value >= 2 ) {
-        //             abTestInProgress.value = false;
-        //             activeFormat.value = 'tech-tree';
-        //         } else {
-        //             activeFormat.value = activeFormat.value === 'naive-list' ? 'tech-tree' : 'naive-list';
-        //         }
-        //     }
-        // }
-
         newChatDialogOpen.value = false;
         isOpen.value = false;
-        router.push( {
-            'name': 'chat',
-            'params': {
-                'id': String( chat.id )
-            },
-            'query': {
-                'name': chat.name,
-                'mode': String( chat.mode ),
-                ...detail.value?.id
-                    ? {
-                        'subtopicId': String( detail.value.id )
-                    }
-                    : {}
+
+        if ( abTestInProgress.value ) {
+            const correct = currentAbStage.value === 'task1' ? AB_TEST_1_CORRECT : AB_TEST_2_CORRECT;
+
+            if ( correct.includes( activeSubtopic.value?.name ?? '' ) ) {
+                if ( ( currentAbStage.value === 'task1' ? AB_TEST_1_EXPECTED_MODE : AB_TEST_2_EXPECTED_MODE ) === chat.mode )
+                    goToNextStage();
+                else {
+                    showIncorrectSubjectPopup.value = true;
+                    isWrongChatType.value = true;
+                }
+            } else {
+                showIncorrectSubjectPopup.value = true;
             }
-        } );
+        } else {
+            router.push( {
+                'name': 'chat',
+                'params': {
+                    'id': String( chat.id )
+                },
+                'query': {
+                    'name': chat.name,
+                    'mode': String( chat.mode ),
+                    ...detail.value?.id
+                        ? {
+                            'subtopicId': String( detail.value.id )
+                        }
+                        : {}
+                }
+            } );
+        }
     };
 
     const handleCreateChat = async ( payload: {

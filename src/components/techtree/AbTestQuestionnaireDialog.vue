@@ -1,11 +1,12 @@
 <script setup lang="ts">
+    import {
+        computed,
+        ref
+    } from 'vue';
     import PopupElement from '@/components/custom-ui-elements/PopupElement.vue';
     import {
         buildStudySurveyLink
     } from '@/ts/util/study-survey';
-    import {
-        computed
-    } from 'vue';
     import {
         currentAbStage
     } from '@/ts/abtest';

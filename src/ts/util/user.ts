@@ -1,7 +1,8 @@
 import {
     AB_TEST_ENABLED,
     abTestInProgress,
-    activeFormat,
+    currentAbStage,
+    loadExistingAbTestProgress,
     startAbTest
 } from '../abtest';
 import type {
@@ -35,12 +36,14 @@ export const loadUserProfile = async () => {
 
         store.username = user.username;
         store.email = user.email;
-        activeFormat.value = user.ordering === 0 ? 'naive-list' : 'tech-tree';
         store.group = user.group ?? null;
         store.ordering = user.ordering ?? null;
         store.ethicsAgreed = Boolean( user.ethicsAgreed );
 
-        startAbTest();
+        loadExistingAbTestProgress();
+
+        if ( currentAbStage.value === 'inactive' && store.group !== null )
+            startAbTest();
 
         if ( abTestInProgress.value && store.ethicsAgreed ) {
             logger.initTracking();

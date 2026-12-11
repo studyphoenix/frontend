@@ -3,6 +3,9 @@ import {
     createWebHistory
 } from 'vue-router';
 import {
+    abTestInProgress
+} from '@/ts/abtest';
+import {
     auth
 } from '@janishutz/oidc-login-sdk-browser';
 import {
@@ -74,16 +77,19 @@ const router = createRouter( {
             'component': () => import( '@/pages/TestChatPage.vue' ),
             'meta': {
                 'title': 'Test Chat View',
-                'auth': true
+                'auth': true,
+                'allowedForAbTest': true
             }
         }
     ]
 } );
 
-router.beforeEach( async to => {
+router.beforeEach( async ( to, from ) => {
     const store = useAuthStore();
 
-    if ( to.meta.auth && !store.isAuth ) {
+    if ( abTestInProgress.value && !to.meta.allowedForAbTest ) {
+        return from;
+    } else if ( to.meta.auth && !store.isAuth ) {
         try {
             store.isAuth = await auth.check();
         } catch {

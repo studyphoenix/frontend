@@ -2,16 +2,14 @@
 <script setup lang="ts">
     import {
         abTestInProgress,
-        activeFormat,
-        hasSeenTaskPromptForPhase,
-        markTaskPromptSeen,
-        studyPhase
+        showIncorrectSubjectPopup,
+        showTechTree
     } from '@/ts/abtest';
     import {
         computed,
-        ref,
-        watch
+        ref
     } from 'vue';
+    import AbTestIncorrectDialog from '@/components/techtree/AbTestIncorrectDialog.vue';
     import AbTestQuestionnaireDialog from '@/components/techtree/AbTestQuestionnaireDialog.vue';
     import NaiveListPage from '@/pages/NaiveListPage.vue';
     import StudyTaskPromptDialog from '@/components/techtree/StudyTaskPromptDialog.vue';
@@ -23,8 +21,9 @@
 
     const stateStore = useStateStore();
     const isLoadingSubjects = ref( true );
+    const userInitiatedTaskPromptOpen = ref( false );
     const activePage = computed( () => {
-        return activeFormat.value === 'naive-list' && abTestInProgress.value ? NaiveListPage : TechTreePage;
+        return !showTechTree && abTestInProgress.value ? NaiveListPage : TechTreePage;
     } );
 
     const init = async () => {
@@ -43,6 +42,10 @@
         if ( abTestInProgress.value ) {
             stateStore.selectedSubject = stateStore.subjects[0].id;
         }
+    };
+
+    const dismissIncorrectDialog = ( showTask: boolean ) => {
+        userInitiatedTaskPromptOpen.value = showTask;
     };
 
     init();
@@ -69,20 +72,20 @@
         <component
             :is="activePage"
             v-else
-            :subject-selector-disabled="abTestInProgress"
             :subjects-preloaded="abTestInProgress"
         />
 
-        <StudyTaskPromptDialog v-if="!abTestInProgress" />
+        <StudyTaskPromptDialog v-if="abTestInProgress" v-model="userInitiatedTaskPromptOpen" />
         <AbTestQuestionnaireDialog v-if="abTestInProgress" />
+        <AbTestIncorrectDialog v-if="abTestInProgress" v-model="showIncorrectSubjectPopup" @continue="dismissIncorrectDialog" />
         <v-fab
-            v-if="abTestInProgress && !taskPromptOpen"
+            v-if="abTestInProgress"
             app
             aria-label="Reopen study task description"
             color="primary"
             icon="mdi-information-outline"
             location="bottom end"
-            @click="taskPromptOpen = true"
+            @click="userInitiatedTaskPromptOpen = true"
         />
     </div>
 </template>

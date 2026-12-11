@@ -1,10 +1,13 @@
 import {
     type Ref,
     computed,
-    ref
+    ref,
+    watch
 } from 'vue';
-
-type SubtopicFormat = 'tech-tree' | 'naive-list';
+import router from '@/router';
+import {
+    useStateStore
+} from '@/stores/statestore';
 
 // ── Constants ────────────────────────────────────────────────────
 export const AB_TEST_SUBJECT_1_NAME = 'Neuroinformatics';
@@ -15,9 +18,9 @@ export const AB_TEST_TARGET_SUBTOPIC_1_NAME = 'Neural Plasticity';
 
 export const AB_TEST_TARGET_SUBTOPIC_2_NAME = 'HPFC';
 
-export const AB_TEST_1_EXPECTED_MODE = 'professor';
+export const AB_TEST_1_EXPECTED_MODE = 1;
 
-export const AB_TEST_2_EXPECTED_MODE = 'professor';
+export const AB_TEST_2_EXPECTED_MODE = 1;
 
 export const AB_TEST_1_CORRECT: string[] = [
     'Resting Potentials',
@@ -33,76 +36,79 @@ export const AB_TEST_2_CORRECT: string[] = [
 
 export const AB_TEST_ENABLED = import.meta.env.VITE_ENABLE_AB_TEST === 'true';
 
+const AB_TEST_STAGE_KEY = 'sp-ab-test-stage';
+const AB_TEST_ORDERING_KEY = 'sp-ab-test-ordering';
+
 
 // ── phase tracking ───────────────────────────────────────────────
-export const phases = [
+export const stages = [
     'inactive',
     'instructions1',
     'task1',
     'questionnaire1',
     'instructions2',
+    'task2',
     'questionnaire2',
     'done'
 ] as const;
 
-export type StudyPhases = typeof phases[number];
+export type StudyPhases = typeof stages[number];
 
 export const currentAbStage: Ref<StudyPhases> = ref( 'inactive' );
 
-// TODO: make sure that instructions1 is preloaded into currentAbStage if the user is ab test user
-export const abTestInProgress = computed( () => currentAbStage.value === 'inactive' || currentAbStage.value === 'done' );
+export const abTestInProgress = computed( () => !( currentAbStage.value === 'inactive' || currentAbStage.value === 'done' ) );
+
+const interfaceOrderReversed = ref( false );
 
 export const startAbTest = () => {
     currentAbStage.value = 'instructions1';
+    router.push( '/techtree' );
+    interfaceOrderReversed.value = Math.random() < 0.5;
+    localStorage.setItem( AB_TEST_ORDERING_KEY, String( interfaceOrderReversed.value ) );
 };
 
 export const goToNextStage = () => {
     if ( currentAbStage.value === 'inactive' ) return;
 
-    const idx = phases.indexOf( currentAbStage.value );
+    const idx = stages.indexOf( currentAbStage.value );
 
-    if ( idx >= phases.length - 1 ) return;
+    if ( idx >= stages.length - 1 ) return;
 
-    currentAbStage.value = phases[idx + 1];
+    currentAbStage.value = stages[idx + 1];
+
+    loadCorrectSubject();
+};
+
+const loadCorrectSubject = () => {
+    const store = useStateStore();
+
+    if ( currentAbStage.value === 'task1' ) {
+        store.selectedSubject = store.subjects[0].id;
+    } else if ( currentAbStage.value === 'task2' ) {
+        store.selectedSubject = store.subjects[0].id;
+    }
 };
 
 /** This is automatically set and is a readonly ComputedRef */
 export const showTechTree = computed( () => true );
 
-// TODO: store the stage in local storage and load it again
+// Storing the current stage
+watch( currentAbStage, val => {
+    localStorage.setItem( AB_TEST_STAGE_KEY, val );
+} );
 
+export const loadExistingAbTestProgress = () => {
+    const item = localStorage.getItem( AB_TEST_STAGE_KEY );
 
-// ── Everything below this line will go ───────────────────────────
-
-export const activeFormat = ref<SubtopicFormat>( 'naive-list' );
-
-export const studyPhase = ref( 0 );
-
-const TASK_PROMPT_SEEN_PHASE_KEY = 'sp-task-prompt-seen-phase';
-const QUESTIONNAIRE_ANSWERED_PHASE_KEY = 'sp-questionnaire-answered-phase';
-
-export const hasAnsweredQuestionnaireForPhase = ( phase: number ): boolean => {
-    if ( phase === 0 ) {
-        return true;
-    } else {
-        return localStorage.getItem( QUESTIONNAIRE_ANSWERED_PHASE_KEY ) === String( phase );
+    if ( item != null && item !== '' ) {
+        currentAbStage.value = item as StudyPhases;
     }
+
+    interfaceOrderReversed.value = localStorage.getItem( AB_TEST_ORDERING_KEY ) === 'true';
+
+    loadCorrectSubject();
 };
 
-export const markQuestionnaireAsAnsweredForPhase = ( phase: number ) => {
-    localStorage.setItem( QUESTIONNAIRE_ANSWERED_PHASE_KEY, String( phase ) );
-};
+export const showIncorrectSubjectPopup = ref( false );
 
-export const hasSeenTaskPromptForPhase = ( phase: number ): boolean => {
-    try {
-        return localStorage.getItem( TASK_PROMPT_SEEN_PHASE_KEY ) === String( phase );
-    } catch {
-        return false;
-    }
-};
-
-export const markTaskPromptSeen = ( phase: number ) => {
-    try {
-        localStorage.setItem( TASK_PROMPT_SEEN_PHASE_KEY, String( phase ) );
-    } catch { /* */ }
-};
+export const isWrongChatType = ref( false );
