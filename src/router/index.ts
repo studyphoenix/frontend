@@ -52,7 +52,8 @@ const router = createRouter( {
             'component': () => import( '@/pages/StudyExperiencePage.vue' ),
             'meta': {
                 'title': 'Tech Tree',
-                'auth': true
+                'auth': true,
+                'allowedForAbTest': true
             }
         },
         {
@@ -77,18 +78,19 @@ const router = createRouter( {
             'component': () => import( '@/pages/TestChatPage.vue' ),
             'meta': {
                 'title': 'Test Chat View',
-                'auth': true,
-                'allowedForAbTest': true
+                'auth': true
             }
         }
     ]
 } );
 
-router.beforeEach( async ( to, from ) => {
+router.beforeEach( async to => {
     const store = useAuthStore();
 
     if ( abTestInProgress.value && !to.meta.allowedForAbTest ) {
-        return from;
+        return {
+            'name': 'techtree'
+        };
     } else if ( to.meta.auth && !store.isAuth ) {
         try {
             store.isAuth = await auth.check();

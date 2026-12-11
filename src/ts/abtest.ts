@@ -52,6 +52,8 @@ export const stages = [
     'done'
 ] as const;
 
+const interfaceSwitchIdx = stages.indexOf( 'instructions2' );
+
 export type StudyPhases = typeof stages[number];
 
 export const currentAbStage: Ref<StudyPhases> = ref( 'inactive' );
@@ -62,8 +64,8 @@ const interfaceOrderReversed = ref( false );
 
 export const startAbTest = () => {
     currentAbStage.value = 'instructions1';
-    router.push( '/techtree' );
     interfaceOrderReversed.value = Math.random() < 0.5;
+    router.push( '/techtree' );
     localStorage.setItem( AB_TEST_ORDERING_KEY, String( interfaceOrderReversed.value ) );
 };
 
@@ -90,7 +92,15 @@ const loadCorrectSubject = () => {
 };
 
 /** This is automatically set and is a readonly ComputedRef */
-export const showTechTree = computed( () => true );
+export const showTechTree = computed( () => {
+    const idx = stages.indexOf( currentAbStage.value );
+
+    if ( idx >= interfaceSwitchIdx ) {
+        return !interfaceOrderReversed.value;
+    } else {
+        return interfaceOrderReversed.value;
+    }
+} );
 
 // Storing the current stage
 watch( currentAbStage, val => {
@@ -109,6 +119,8 @@ export const loadExistingAbTestProgress = () => {
     loadCorrectSubject();
 };
 
+
+// ── Incorrect subject or chat ────────────────────────────────────
 export const showIncorrectSubjectPopup = ref( false );
 
 export const isWrongChatType = ref( false );

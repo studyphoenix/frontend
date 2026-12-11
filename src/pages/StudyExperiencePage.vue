@@ -23,7 +23,7 @@
     const isLoadingSubjects = ref( true );
     const userInitiatedTaskPromptOpen = ref( false );
     const activePage = computed( () => {
-        return !showTechTree && abTestInProgress.value ? NaiveListPage : TechTreePage;
+        return !showTechTree.value && abTestInProgress.value ? NaiveListPage : TechTreePage;
     } );
 
     const init = async () => {
