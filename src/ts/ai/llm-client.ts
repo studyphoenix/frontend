@@ -45,10 +45,48 @@ export const extractLlmText = ( data: unknown ): string => {
     throw new Error( 'AI response did not contain generated text.' );
 };
 
+type thinkingMode = 'adaptive' | 'disabled' | 'enabled';
+
+const getThinkingConfig = ( mode: thinkingMode, totalBudget: number, budget: number = 1024 ) => {
+    if ( mode === 'disabled' || budget < 1024 ) {
+        return {
+            'type': 'disabled'
+        };
+    }
+
+    if ( totalBudget < 2048 ) {
+        console.info( '[LLM Client] Thinking disabled due to too small token limit' );
+
+        return {
+            'type': 'disabled'
+        };
+    } else {
+        if ( budget > totalBudget - 512 ) {
+            console.info( `[LLM Client] Thinking budget reduced to ${ totalBudget - 512 } tokens to ensure returned normal output` );
+            budget = totalBudget - 512;
+        }
+    }
+
+    if ( mode === 'adaptive' ) {
+        return {
+            'type': 'adaptive',
+            'display': 'omitted'
+        };
+    } else if ( mode === 'enabled' ) {
+        return {
+            'type': 'enabled',
+            'budget_tokens': budget,
+            'display': 'omitted'
+        };
+    }
+};
+
 export const callLlm = async (
     systemPrompt: string,
     messages: LlmMessage[],
-    maxTokens = 1024
+    maxTokens = 1024,
+    thinkingMode: thinkingMode = 'disabled',
+    thinkingBudget = 1024
 ): Promise<string> => {
     const proxyUrl = import.meta.env.VITE_AI_API_URL as string | undefined;
 
@@ -61,6 +99,7 @@ export const callLlm = async (
             },
             'body': JSON.stringify( {
                 'system': systemPrompt,
+                'thinking': getThinkingConfig( thinkingMode, maxTokens, thinkingBudget ),
                 messages
             } )
         } );
