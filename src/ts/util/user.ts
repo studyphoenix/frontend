@@ -2,8 +2,9 @@ import {
     AB_TEST_ENABLED,
     abTestInProgress,
     currentAbStage,
+    enableABTest,
     loadExistingAbTestProgress,
-    startAbTest
+    startABTest
 } from '../abtest';
 import type {
     ControllerUserProfileResponse
@@ -44,7 +45,7 @@ export const loadUserProfile = async () => {
         loadExistingAbTestProgress();
 
         if ( currentAbStage.value === 'inactive' && store.group !== null )
-            startAbTest();
+            enableABTest();
 
         if ( abTestInProgress.value && store.ethicsAgreed ) {
             logger.initTracking();
@@ -63,6 +64,7 @@ export const agreeToEthics = async (): Promise<void> => {
     store.ethicsAgreed = true;
 
     if ( AB_TEST_ENABLED && store.isAbTestParticipant ) {
+        startABTest();
         logger.initTracking();
     }
 };

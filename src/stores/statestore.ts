@@ -47,6 +47,15 @@ export const useStateStore = defineStore( 'statestore', () => {
         selectedChat.value = parseInt( localStorage.getItem( 'sp-selected-chat' )! );
     } catch { /* */ }
 
+    let callback = () => {};
+
+    let cbUsed = true;
+
+    const setCallbackOnSubjectLoad = ( cb: () => void ) => {
+        cbUsed = false;
+        callback = cb;
+    };
+
     const fetchSubjects = async () => {
         if ( isBackendless ) {
             if ( subjects.value.length === 0 ) {
@@ -63,6 +72,13 @@ export const useStateStore = defineStore( 'statestore', () => {
             const data = await response.json();
 
             subjects.value = Array.isArray( data ) ? data : [];
+
+            if ( !cbUsed ) {
+                setTimeout( () => {
+                    callback();
+                }, 250 );
+                cbUsed = true;
+            }
         } catch ( err ) {
             subjectsError.value = err instanceof Error ? err.message : 'Failed to load subjects';
             subjects.value = [];
@@ -139,6 +155,7 @@ export const useStateStore = defineStore( 'statestore', () => {
         subjects,
         subjectsError,
         fetchSubjects,
-        createSubject
+        createSubject,
+        setCallbackOnSubjectLoad
     };
 } );

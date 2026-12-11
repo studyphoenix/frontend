@@ -43,6 +43,7 @@ const AB_TEST_ORDERING_KEY = 'sp-ab-test-ordering';
 // ── phase tracking ───────────────────────────────────────────────
 export const stages = [
     'inactive',
+    'waiting',
     'instructions1',
     'task1',
     'questionnaire1',
@@ -58,15 +59,19 @@ export type StudyPhases = typeof stages[number];
 
 export const currentAbStage: Ref<StudyPhases> = ref( 'inactive' );
 
-export const abTestInProgress = computed( () => !( currentAbStage.value === 'inactive' || currentAbStage.value === 'done' ) );
+export const abTestInProgress = computed( () => !( currentAbStage.value === 'inactive' || currentAbStage.value === 'done' || currentAbStage.value === 'waiting' ) );
 
 const interfaceOrderReversed = ref( false );
 
-export const startAbTest = () => {
-    currentAbStage.value = 'instructions1';
+export const enableABTest = () => {
+    currentAbStage.value = 'waiting';
     interfaceOrderReversed.value = Math.random() < 0.5;
     router.push( '/techtree' );
     localStorage.setItem( AB_TEST_ORDERING_KEY, String( interfaceOrderReversed.value ) );
+};
+
+export const startABTest = () => {
+    currentAbStage.value = 'instructions1';
 };
 
 export const goToNextStage = () => {
@@ -87,7 +92,7 @@ const loadCorrectSubject = () => {
     if ( currentAbStage.value === 'task1' ) {
         store.selectedSubject = store.subjects[0].id;
     } else if ( currentAbStage.value === 'task2' ) {
-        store.selectedSubject = store.subjects[0].id;
+        store.selectedSubject = store.subjects[1].id;
     }
 };
 
@@ -116,7 +121,9 @@ export const loadExistingAbTestProgress = () => {
 
     interfaceOrderReversed.value = localStorage.getItem( AB_TEST_ORDERING_KEY ) === 'true';
 
-    loadCorrectSubject();
+    const store = useStateStore();
+
+    store.setCallbackOnSubjectLoad( loadCorrectSubject );
 };
 
 

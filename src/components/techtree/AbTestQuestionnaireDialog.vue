@@ -3,13 +3,14 @@
         computed,
         ref
     } from 'vue';
+    import {
+        currentAbStage,
+        goToNextStage
+    } from '@/ts/abtest';
     import PopupElement from '@/components/custom-ui-elements/PopupElement.vue';
     import {
         buildStudySurveyLink
     } from '@/ts/util/study-survey';
-    import {
-        currentAbStage
-    } from '@/ts/abtest';
     import {
         useAuthStore
     } from '@/stores/authstore';
@@ -18,9 +19,6 @@
         'get': () => currentAbStage.value === 'questionnaire1' || currentAbStage.value === 'questionnaire2',
         'set': () => { /* Persistent consent dialog cannot be dismissed without accepting. */ }
     } );
-    const emit = defineEmits<{
-        ( e: 'continue' ): void;
-    }>();
     const completionCode = ref( '' );
     const expectedCompletionCode = import.meta.env.VITE_TLX_SURVEY_COMPLETION_CODE?.trim() ?? '';
     const store = useAuthStore();
@@ -37,7 +35,7 @@
 
     const continueAfterSurvey = () => {
         if ( canContinue.value ) {
-            emit( 'continue' );
+            goToNextStage();
         }
     };
 </script>
