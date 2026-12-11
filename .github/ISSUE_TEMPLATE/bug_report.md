@@ -14,6 +14,11 @@ Steps to reproduce the behavior:
 1. Click X
 2. Click Y
 
+**Affected Version(s)**
+- Commit hash, branch or tag
+- Local version or Deployed version
+
+
 **Expected behavior**
 A clear and concise description of what you expected to happen.
 
