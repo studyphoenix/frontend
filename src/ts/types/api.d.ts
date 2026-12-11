@@ -17,9 +17,10 @@ export interface ControllerCreatedResponse {
 export interface ControllerUserProfileResponse {
     /** @example "jane.doe@example.com" */
     'email': string;
-    'ethicsAgreed'?: boolean;
+    'ethicsAgreed': boolean;
     'group'?: number;
     'ordering'?: number;
+    'userId': number;
     /** @example "My Nice Username" */
     'username': string;
 }
@@ -210,7 +211,6 @@ export interface ModelFlashcard {
 }
 
 export interface ModelLogEventRequest {
-    /** @minLength 3 */
     'data': string;
     /**
    * @minLength 3
@@ -224,6 +224,7 @@ export interface ModelMagicLinkCreateRequest {
     /**
    * @minLength 5
    * @maxLength 100
+   * @example "magic_key_api_key_test_mode_studyphoenix"
    */
     'apiKey': string;
     'users': {
@@ -297,6 +298,11 @@ export interface ModelSubtopicCreate {
    * @maxLength 22
    */
     'name': string;
+    /**
+   * @min 0
+   * @max 100
+   */
+    'progress'?: number;
     'tempId': number;
 }
 

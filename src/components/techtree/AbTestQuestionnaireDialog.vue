@@ -10,25 +10,25 @@
     import {
         currentAbStage
     } from '@/ts/abtest';
+    import {
+        useAuthStore
+    } from '@/stores/authstore';
 
     const isOpen = computed( {
         'get': () => currentAbStage.value === 'questionnaire1' || currentAbStage.value === 'questionnaire2',
         'set': () => { /* Persistent consent dialog cannot be dismissed without accepting. */ }
     } );
-    const props = defineProps<{
-        'userId'?: string;
-        'ordering'?: number;
-    }>();
     const emit = defineEmits<{
         ( e: 'continue' ): void;
     }>();
     const completionCode = ref( '' );
     const expectedCompletionCode = import.meta.env.VITE_TLX_SURVEY_COMPLETION_CODE?.trim() ?? '';
+    const store = useAuthStore();
     const survey = computed( () => buildStudySurveyLink(
         import.meta.env.VITE_TLX_SURVEY_URL,
         {
-            'userid': props.userId ?? null,
-            'ordering': props.ordering ?? null
+            'userid': String( store.userid ),
+            'ordering': store.ordering
         }
     ) );
     const canContinue = computed( () => Boolean(

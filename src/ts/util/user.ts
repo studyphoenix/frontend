@@ -38,6 +38,7 @@ export const loadUserProfile = async () => {
         store.email = user.email;
         store.group = user.group ?? null;
         store.ordering = user.ordering ?? null;
+        store.userid = user.userId;
         store.ethicsAgreed = Boolean( user.ethicsAgreed );
 
         loadExistingAbTestProgress();
