@@ -130,7 +130,7 @@
                     <span>© 2026 StudyPhoenix</span>
 
                     <a
-                        :href="gitRef ? 'https://github.com/janishutz/MusicPlayer/compare/' + gitRef + '...dev' : 'https://github.com/janishutz/MusicPlayer'"
+                        :href="gitRef ? 'https://github.com/studyphoenix/frontend/compare/' + gitRef + '...dev' : 'https://github.com/studyphoenix/frontend'"
                         target="_blank"
                         class="landing-footer__github d-inline-flex align-center ga-2"
                     >
