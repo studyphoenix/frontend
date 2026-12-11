@@ -90,5 +90,14 @@
             v-if="abTestInProgress"
             v-model="taskPromptOpen"
         />
+        <v-fab
+            v-if="abTestInProgress && !taskPromptOpen"
+            app
+            aria-label="Reopen study task description"
+            color="primary"
+            icon="mdi-information-outline"
+            location="bottom end"
+            @click="taskPromptOpen = true"
+        />
     </div>
 </template>
