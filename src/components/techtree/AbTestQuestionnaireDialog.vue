@@ -28,7 +28,7 @@
         }
     ) );
     const canContinue = computed( () => Boolean(
-        survey.value.url
+            survey.value.url
         && expectedCompletionCode
         && completionCode.value.trim() === expectedCompletionCode
     ) );
