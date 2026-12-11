@@ -3,6 +3,7 @@
 
 interface ImportMetaEnv {
     readonly VITE_TLX_SURVEY_URL?: string;
+    readonly VITE_TLX_SURVEY_COMPLETION_CODE?: string;
     readonly VITE_FINAL_SURVEY_URL?: string;
     readonly VITE_ENABLE_AB_TEST?: string;
     readonly VITE_BACKENDLESS?: string;

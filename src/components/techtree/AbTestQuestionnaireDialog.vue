@@ -1,11 +1,12 @@
 <script setup lang="ts">
+    import {
+        computed,
+        ref
+    } from 'vue';
     import PopupElement from '@/components/custom-ui-elements/PopupElement.vue';
     import {
         buildStudySurveyLink
     } from '@/ts/util/study-survey';
-    import {
-        computed
-    } from 'vue';
 
     const isOpen = defineModel<boolean>( {
         'default': false
@@ -17,6 +18,8 @@
     const emit = defineEmits<{
         ( e: 'continue' ): void;
     }>();
+    const completionCode = ref( '' );
+    const expectedCompletionCode = import.meta.env.VITE_TLX_SURVEY_COMPLETION_CODE?.trim() ?? '';
     const survey = computed( () => buildStudySurveyLink(
         import.meta.env.VITE_TLX_SURVEY_URL,
         {
@@ -24,6 +27,15 @@
             'ordering': props.ordering ?? null
         }
     ) );
+    const canContinue = computed( () => Boolean(
+        survey.value.url && expectedCompletionCode && completionCode.value.trim() === expectedCompletionCode
+    ) );
+
+    const continueAfterSurvey = () => {
+        if ( canContinue.value ) {
+            emit( 'continue' );
+        }
+    };
 </script>
 
 <template>
@@ -48,6 +60,24 @@
             {{ survey.error }}
         </v-alert>
 
+        <v-alert
+            v-if="!expectedCompletionCode"
+            class="mb-4"
+            type="error"
+            variant="tonal"
+        >
+            The survey completion code has not been configured.
+        </v-alert>
+
+        <v-text-field
+            v-model="completionCode"
+            class="mb-2"
+            :disabled="!survey.url || !expectedCompletionCode"
+            label="Survey completion code"
+            placeholder="Enter the code shown at the end of the questionnaire"
+            autocomplete="off"
+        />
+
         <div class="d-flex justify-end ga-2">
             <v-btn
                 v-if="survey.url"
@@ -60,8 +90,8 @@
             </v-btn>
             <v-btn
                 color="primary"
-                :disabled="!survey.url"
-                @click="emit( 'continue' )"
+                :disabled="!canContinue"
+                @click="continueAfterSurvey"
             >
                 Continue
             </v-btn>
