@@ -2,11 +2,15 @@
 <script setup lang="ts">
     import {
         abTestInProgress,
-        activeFormat
+        activeFormat,
+        hasSeenTaskPromptForPhase,
+        markTaskPromptSeen,
+        studyPhase
     } from '@/ts/abtest';
     import {
         computed,
-        ref
+        ref,
+        watch
     } from 'vue';
     import AbTestQuestionnaireDialog from '@/components/techtree/AbTestQuestionnaireDialog.vue';
     import NaiveListPage from '@/pages/NaiveListPage.vue';
@@ -46,6 +50,7 @@
 
 <template>
     <div>
+        <AbTestQuestionnaireDialog />
         <div
             v-if="abTestInProgress && isLoadingSubjects"
             class="d-flex align-center justify-center fill-height"
@@ -70,5 +75,14 @@
 
         <StudyTaskPromptDialog v-if="!abTestInProgress" />
         <AbTestQuestionnaireDialog v-if="abTestInProgress" />
+        <v-fab
+            v-if="abTestInProgress && !taskPromptOpen"
+            app
+            aria-label="Reopen study task description"
+            color="primary"
+            icon="mdi-information-outline"
+            location="bottom end"
+            @click="taskPromptOpen = true"
+        />
     </div>
 </template>
