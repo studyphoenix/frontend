@@ -1,15 +1,15 @@
 <script setup lang="ts">
-    import PopupElement from '@/components/custom-ui-elements/PopupElement.vue';
-    import {
-        buildStudySurveyLink
-    } from '@/ts/util/study-survey';
     import {
         computed,
         ref
     } from 'vue';
+    import PopupElement from '@/components/custom-ui-elements/PopupElement.vue';
+    import {
+        buildStudySurveyLink
+    } from '@/ts/util/study-survey';
 
     const isOpen = defineModel<boolean>( {
-        'default': false
+        'default': true
     } );
     const props = defineProps<{
         'userId'?: string;
@@ -28,10 +28,9 @@
         }
     ) );
     const canContinue = computed( () => Boolean(
-            survey.value.url
-        && expectedCompletionCode
-        && completionCode.value.trim() === expectedCompletionCode
+        survey.value.url && expectedCompletionCode && completionCode.value.trim() === expectedCompletionCode
     ) );
+
     const continueAfterSurvey = () => {
         if ( canContinue.value ) {
             emit( 'continue' );
