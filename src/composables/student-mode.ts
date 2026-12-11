@@ -1,6 +1,5 @@
 import type {
     ModelAsset,
-    ModelChatMessage,
     ModelFlashcard,
     ModelSubject,
     ModelSubtopic
@@ -121,20 +120,7 @@ export const useStudentMode = ( options: StudentModeOptions ) => {
         }
 
         try {
-            const res = await request.get( `/chats/get/${ chatId }` );
-
-            if ( !res.ok ) {
-                return;
-            }
-
-            const data = await res.json() as {
-                'chatMessages'?: ModelChatMessage[];
-            };
-            const chatMessages = Array.isArray( data.chatMessages ) ? data.chatMessages : [];
-
-            for ( const msg of chatMessages ) {
-                await request.deleteRequest( `/chats/messages/delete/${ msg.id }` );
-            }
+            await request.deleteRequest( `/chats/clear/${ chatId }` );
         } catch { /* non-blocking */ }
     };
 
