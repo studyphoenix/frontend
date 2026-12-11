@@ -374,6 +374,7 @@
 
                 <div class="chat-slot flex-grow-1 d-flex flex-column">
                     <ChatView
+                        :key="currentCard.id"
                         :assets="assets"
                         :chat-id="chatId"
                     />

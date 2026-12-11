@@ -31,6 +31,7 @@ const BACKENDLESS_SEED_SCORES = [
     0.62,
     0.40
 ];
+const SEARCH_PAGE_SIZE = 100;
 
 const asFlashcards = ( data: unknown ): ModelFlashcard[] => {
     return Array.isArray( data ) ? data : [];
@@ -76,6 +77,89 @@ export const collectUniqueSubtopics = ( roots: ModelSubtopic[] ): ModelSubtopic[
     return Array.from( byId.values() );
 };
 
+const fetchAllFlashcardsFromSearch = async ( baseParams: Record<string, string> ): Promise<ModelFlashcard[]> => {
+    const collected: ModelFlashcard[] = [];
+
+    let offset = 0;
+
+    while ( true ) {
+        const query = new URLSearchParams( {
+            ...baseParams,
+            'count': String( SEARCH_PAGE_SIZE ),
+            'offset': String( offset )
+        } );
+        const res = await request.get( `/flashcards/search?${ query.toString() }` );
+
+        if ( !res.ok ) {
+            throw new Error( `Failed to load flashcards (${ res.status })` );
+        }
+
+        const page = asFlashcards( await res.json() );
+
+        collected.push( ...page );
+
+        if ( page.length < SEARCH_PAGE_SIZE ) {
+            break;
+        }
+
+        offset += page.length;
+    }
+
+    return collected;
+};
+
+const resolveCardSubtopic = (
+    card: ModelFlashcard,
+    subtopicsList: ModelSubtopic[],
+    subtopicById: Map<number, ModelSubtopic>,
+    sortedByNameLength: ModelSubtopic[],
+    fallbackIndex: number
+): {
+    'subtopicId': number;
+    'subtopicName': string;
+} => {
+    const rawCard = card as ModelFlashcard & {
+        'subtopicId'?: unknown;
+        'subtopic_id'?: unknown;
+    };
+    const directId = typeof rawCard.subtopicId === 'number'
+        ? rawCard.subtopicId
+        : typeof rawCard.subtopic_id === 'number'
+            ? rawCard.subtopic_id
+            : null;
+
+    if ( directId !== null ) {
+        const directMatch = subtopicById.get( directId );
+
+        if ( directMatch ) {
+            return {
+                'subtopicId': directMatch.id,
+                'subtopicName': directMatch.name
+            };
+        }
+    }
+
+    const lowerName = card.name.trim().toLowerCase();
+
+    for ( const st of sortedByNameLength ) {
+        const stLower = st.name.trim().toLowerCase();
+
+        if ( stLower.length > 0 && ( lowerName.startsWith( stLower ) || lowerName.includes( stLower ) ) ) {
+            return {
+                'subtopicId': st.id,
+                'subtopicName': st.name
+            };
+        }
+    }
+
+    const fallback = subtopicsList[fallbackIndex % subtopicsList.length];
+
+    return {
+        'subtopicId': fallback.id,
+        'subtopicName': subtopicsList.length === 1 ? fallback.name : ''
+    };
+};
+
 export const useFlashcards = () => {
     const isBackendless = import.meta.env.VITE_BACKENDLESS === 'true';
     const flashcards = ref<ModelFlashcard[]>( [] );
@@ -99,16 +183,15 @@ export const useFlashcards = () => {
         loading.value = true;
 
         try {
-            const url = subtopicId && subtopicId > 0
-                ? `/flashcards/search?subtopic=${ subtopicId }&limit=100`
-                : '/flashcards/search?limit=100';
-            const res = await request.get( url );
+            const params: Record<string, string> = {};
 
-            if ( !res.ok ) {
-                throw new Error( `Failed to load flashcards (${ res.status })` );
+            if ( subtopicId && subtopicId > 0 ) {
+                params.subtopicId = String( subtopicId );
             }
 
-            flashcards.value = asFlashcards( await res.json() ).map( card => ( {
+            const rawCards = await fetchAllFlashcardsFromSearch( params );
+
+            flashcards.value = rawCards.map( card => ( {
                 ...card,
                 'score': normalizeImportanceScore( card.score )
             } ) );
@@ -149,6 +232,12 @@ export const useFlashcards = () => {
             const seenCardIds = new Set<number>();
             const pot: SubtopicFlashcard[] = [];
 
+            if ( subtopicsList.length === 0 ) {
+                subjectPot.value = [];
+
+                return [];
+            }
+
             if ( isBackendless ) {
                 for ( const st of subtopicsList ) {
                     const localCards = readLocal( storageKey( st.id, null ) );
@@ -171,33 +260,37 @@ export const useFlashcards = () => {
                 return pot;
             }
 
-            const res = await request.get( '/flashcards/search' );
+            const subtopicsParam = subtopicsList.map( st => st.id ).join( '-' );
+            const rawCards = await fetchAllFlashcardsFromSearch( {
+                'subtopics': subtopicsParam
+            } );
+            const subtopicById = new Map( subtopicsList.map( st => [
+                st.id,
+                st
+            ] ) );
+            const sortedByNameLength = [ ...subtopicsList ].sort( ( a, b ) => b.name.length - a.name.length );
 
-            if ( !res.ok ) {
-                throw new Error( `Failed to load subject flashcards (${ res.status })` );
-            }
-
-            const fallbackSubtopic = subtopicsList[0];
-
-            for ( const card of asFlashcards( await res.json() ) ) {
+            rawCards.forEach( ( card, idx ) => {
                 if ( seenCardIds.has( card.id ) ) {
-                    continue;
+                    return;
                 }
 
                 seenCardIds.add( card.id );
-                const matchedSubtopic = subtopicsList.find( st => {
-                    return Boolean( st.name ) && card.name.toLowerCase().includes( st.name.toLowerCase() );
-                } ) ?? fallbackSubtopic;
+                const resolved = resolveCardSubtopic(
+                    card,
+                    subtopicsList,
+                    subtopicById,
+                    sortedByNameLength,
+                    idx
+                );
 
-                if ( matchedSubtopic ) {
-                    pot.push( {
-                        ...card,
-                        'score': normalizeImportanceScore( card.score ),
-                        'subtopicId': matchedSubtopic.id,
-                        'subtopicName': matchedSubtopic.name
-                    } );
-                }
-            }
+                pot.push( {
+                    ...card,
+                    'score': normalizeImportanceScore( card.score ),
+                    'subtopicId': resolved.subtopicId,
+                    'subtopicName': resolved.subtopicName
+                } );
+            } );
 
             subjectPot.value = pot;
 
@@ -231,11 +324,6 @@ export const useFlashcards = () => {
                 'existingNames': flashcards.value.map( c => c.name ),
                 'count': options.count ?? 4
             } );
-
-            if ( drafts.length === 0 ) {
-                return flashcards.value;
-            }
-
             const now = new Date().toISOString();
 
             if ( isBackendless ) {
