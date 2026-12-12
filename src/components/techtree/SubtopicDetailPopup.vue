@@ -4,10 +4,9 @@
         AB_TEST_1_EXPECTED_MODE,
         AB_TEST_2_CORRECT,
         AB_TEST_2_EXPECTED_MODE,
-        abTestInProgress, currentAbStage, goToNextStage,
+        abTestInProgress, currentAbStage, currentAbVariant, goToNextStage,
         isWrongChatType,
-        showIncorrectSubjectPopup,
-        showTechTree
+        showIncorrectSubjectPopup
     } from '@/ts/abtest';
     import type {
         ModelAsset,
@@ -231,18 +230,31 @@
 
         if ( abTestInProgress.value ) {
             const correct = currentAbStage.value === 'task1' ? AB_TEST_1_CORRECT : AB_TEST_2_CORRECT;
+            const variant = currentAbVariant.value;
+            const taskId = currentAbStage.value;
+            const attemptDetails = {
+                'subtopicId': detail.value?.id,
+                'subtopicName': detail.value?.name,
+                'chatMode': chat.mode
+            };
 
             if ( correct.includes( activeSubtopic.value?.name ?? '' ) ) {
                 if ( ( currentAbStage.value === 'task1' ? AB_TEST_1_EXPECTED_MODE : AB_TEST_2_EXPECTED_MODE ) === chat.mode ) {
-                    logger.logTaskEvent( 'complete', currentAbStage.value, showTechTree.value ? 'tech-tree' : 'list' );
+                    logger.logTaskEvent( 'complete', variant, taskId, attemptDetails );
                     goToNextStage();
                 } else {
-                    logger.logTaskEvent( 'incorrect', currentAbStage.value, showTechTree.value ? 'tech-tree' : 'list' );
+                    logger.logTaskEvent( 'incorrect', variant, taskId, {
+                        ...attemptDetails,
+                        'reason': 'wrong-chat-mode'
+                    } );
                     showIncorrectSubjectPopup.value = true;
                     isWrongChatType.value = true;
                 }
             } else {
-                logger.logTaskEvent( 'incorrect', currentAbStage.value, showTechTree.value ? 'tech-tree' : 'list' );
+                logger.logTaskEvent( 'incorrect', variant, taskId, {
+                    ...attemptDetails,
+                    'reason': 'wrong-subtopic'
+                } );
                 showIncorrectSubjectPopup.value = true;
             }
         } else {

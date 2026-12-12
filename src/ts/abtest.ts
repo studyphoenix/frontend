@@ -4,6 +4,7 @@ import {
     ref,
     watch
 } from 'vue';
+import logger from '@/ts/logger';
 import router from '@/router';
 import {
     useStateStore
@@ -85,6 +86,10 @@ export const goToNextStage = () => {
 
     currentAbStage.value = stages[idx + 1];
 
+    if ( currentAbStage.value === 'task1' || currentAbStage.value === 'task2' ) {
+        logger.logTaskEvent( 'start', currentAbVariant.value, currentAbStage.value );
+    }
+
     loadCorrectSubject();
 };
 
@@ -107,6 +112,10 @@ export const showTechTree = computed( () => {
     } else {
         return interfaceOrderReversed.value;
     }
+} );
+
+export const currentAbVariant = computed<'tech-tree' | 'naive-list'>( () => {
+    return showTechTree.value ? 'tech-tree' : 'naive-list';
 } );
 
 // Storing the current stage

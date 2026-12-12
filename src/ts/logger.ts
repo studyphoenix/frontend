@@ -6,6 +6,15 @@ import {
 let cursorTrackingTimeout = 250;
 let trackingInitialized = false;
 
+export type StudyVariant = 'tech-tree' | 'naive-list';
+
+export interface TaskEventDetails {
+    'reason'?: 'wrong-subtopic' | 'wrong-chat-mode';
+    'subtopicId'?: number;
+    'subtopicName'?: string;
+    'chatMode'?: number;
+}
+
 const describeClickTarget = ( target: EventTarget | null ): string => {
     if ( !( target instanceof HTMLElement ) ) {
         return 'unknown';
@@ -26,9 +35,15 @@ const describeClickTarget = ( target: EventTarget | null ): string => {
 
 /**
  * @param cursorTrackingInterval - After how many miliseconds the cursor position is stored again. Default: 250
- * @param interval - After how many seconds the cached data is sent to the backend. Default: 60
+ * @param interval - After how many seconds the cached data is sent to the backend. Default: 15
  */
 const initTracking = ( cursorTrackingInterval?: number, interval?: number ) => {
+    if ( trackingInitialized ) {
+        return;
+    }
+
+    trackingInitialized = true;
+
     if ( cursorTrackingInterval ) {
         cursorTrackingTimeout = cursorTrackingInterval;
     }
@@ -38,13 +53,7 @@ const initTracking = ( cursorTrackingInterval?: number, interval?: number ) => {
         'backendUrl': request.getBackendURL(),
         'sendCookies': true,
         'loggingEndpoint': '/user/log'
-    }, interval ?? 60 );
-
-    if ( trackingInitialized ) {
-        return;
-    }
-
-    trackingInitialized = true;
+    }, interval ?? 15 );
 
     flaglogr.log( 'viewport', {
         'w': window.innerWidth,
@@ -152,18 +161,26 @@ const logPageView = ( name: string, path: string ) => {
     } );
 };
 
-const logTaskEvent = ( phase: 'start' | 'incorrect' | 'complete', variant: string, taskId: string ) => {
+const logTaskEvent = ( phase: 'start' | 'incorrect' | 'complete', variant: StudyVariant, taskId: string, details?: TaskEventDetails ) => {
     flaglogr.log( 'task-' + phase, {
         'variant': variant,
-        'taskId': taskId
+        'taskId': taskId,
+        ...details
     } );
 };
 
-const logSubtopicOpened = ( variant: 'tech-tree' | 'naive-list', subtopicId: number ) => {
+const logSubtopicOpened = ( variant: StudyVariant, subtopicId: number ) => {
     flaglogr.log( 'subtopic-opened', {
         'variant': variant,
         'id': subtopicId
     } );
+};
+
+const logFlashcardEvent = (
+    action: 'session-start' | 'answer-check' | 'help-chat' | 'card-complete' | 'round-complete' | 'next-round',
+    details: Record<string, unknown>
+) => {
+    flaglogr.log( 'flashcard-' + action, details );
 };
 
 const logGeneric = flaglogr.log;
@@ -185,5 +202,6 @@ export default {
     logPageView,
     logTaskEvent,
     logSubtopicOpened,
+    logFlashcardEvent,
     logGeneric
 };
