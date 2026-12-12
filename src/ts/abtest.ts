@@ -128,6 +128,13 @@ export const loadExistingAbTestProgress = () => {
     store.setCallbackOnSubjectLoad( loadCorrectSubject );
 };
 
+
+export const clearABTest = () => {
+    localStorage.removeItem( AB_TEST_STAGE_KEY );
+    localStorage.removeItem( AB_TEST_ORDERING_KEY );
+};
+
+
 // ── Incorrect subject or chat ────────────────────────────────────
 export const showIncorrectSubjectPopup = ref( false );
 

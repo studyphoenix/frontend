@@ -1,6 +1,9 @@
 <script setup lang="ts">
     import * as sdk from '@janishutz/oidc-login-sdk-browser';
     import {
+        clearABTest
+    } from '@/ts/abtest';
+    import {
         ref
     } from 'vue';
     import {
@@ -21,6 +24,8 @@
         store.ethicsAgreed = null;
         store.group = null;
         store.ordering = null;
+
+        clearABTest();
 
         sdk.auth.logout();
         dialog.value = false;
