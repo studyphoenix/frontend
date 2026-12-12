@@ -4,6 +4,7 @@ import {
     ref,
     watch
 } from 'vue';
+import logger from '@/ts/logger';
 import router from '@/router';
 import {
     useStateStore
@@ -67,7 +68,7 @@ const interfaceOrderReversed = ref( false );
 
 export const enableABTest = ( ordering: number ) => {
     currentAbStage.value = 'waiting';
-    interfaceOrderReversed.value = ordering === 2;
+    interfaceOrderReversed.value = ordering !== 1;
     router.push( '/techtree' );
     localStorage.setItem( AB_TEST_ORDERING_KEY, String( interfaceOrderReversed.value ) );
 };
@@ -84,6 +85,10 @@ export const goToNextStage = () => {
     if ( idx >= stages.length - 1 ) return;
 
     currentAbStage.value = stages[idx + 1];
+
+    if ( currentAbStage.value === 'task1' || currentAbStage.value === 'task2' ) {
+        logger.logTaskEvent( 'start', currentAbVariant.value, currentAbStage.value );
+    }
 
     loadCorrectSubject();
 };
@@ -107,6 +112,10 @@ export const showTechTree = computed( () => {
     } else {
         return interfaceOrderReversed.value;
     }
+} );
+
+export const currentAbVariant = computed<'tech-tree' | 'naive-list'>( () => {
+    return showTechTree.value ? 'tech-tree' : 'naive-list';
 } );
 
 // Storing the current stage

@@ -4,7 +4,7 @@
         AB_TEST_1_EXPECTED_MODE,
         AB_TEST_2_CORRECT,
         AB_TEST_2_EXPECTED_MODE,
-        abTestInProgress, currentAbStage, goToNextStage,
+        abTestInProgress, currentAbStage, currentAbVariant, goToNextStage,
         isWrongChatType,
         showIncorrectSubjectPopup
     } from '@/ts/abtest';
@@ -32,6 +32,7 @@
     import ConfirmDeleteDialog from '@/components/custom-ui-elements/ConfirmDeleteDialog.vue';
     import NewChatDialog from '@/components/techtree/NewChatDialog.vue';
     import PopupElement from '@/components/custom-ui-elements/PopupElement.vue';
+    import logger from '@/ts/logger';
     import {
         useRouter
     } from 'vue-router';
@@ -229,15 +230,31 @@
 
         if ( abTestInProgress.value ) {
             const correct = currentAbStage.value === 'task1' ? AB_TEST_1_CORRECT : AB_TEST_2_CORRECT;
+            const variant = currentAbVariant.value;
+            const taskId = currentAbStage.value;
+            const attemptDetails = {
+                'subtopicId': detail.value?.id,
+                'subtopicName': detail.value?.name,
+                'chatMode': chat.mode
+            };
 
             if ( correct.includes( activeSubtopic.value?.name ?? '' ) ) {
-                if ( ( currentAbStage.value === 'task1' ? AB_TEST_1_EXPECTED_MODE : AB_TEST_2_EXPECTED_MODE ) === chat.mode )
+                if ( ( currentAbStage.value === 'task1' ? AB_TEST_1_EXPECTED_MODE : AB_TEST_2_EXPECTED_MODE ) === chat.mode ) {
+                    logger.logTaskEvent( 'complete', variant, taskId, attemptDetails );
                     goToNextStage();
-                else {
+                } else {
+                    logger.logTaskEvent( 'incorrect', variant, taskId, {
+                        ...attemptDetails,
+                        'reason': 'wrong-chat-mode'
+                    } );
                     showIncorrectSubjectPopup.value = true;
                     isWrongChatType.value = true;
                 }
             } else {
+                logger.logTaskEvent( 'incorrect', variant, taskId, {
+                    ...attemptDetails,
+                    'reason': 'wrong-subtopic'
+                } );
                 showIncorrectSubjectPopup.value = true;
             }
         } else {

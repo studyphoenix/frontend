@@ -5,12 +5,14 @@
     } from 'vue';
     import {
         currentAbStage,
+        currentAbVariant,
         goToNextStage
     } from '@/ts/abtest';
     import PopupElement from '@/components/custom-ui-elements/PopupElement.vue';
     import {
         buildStudySurveyLink
     } from '@/ts/util/study-survey';
+    import logger from '@/ts/logger';
     import {
         useAuthStore
     } from '@/stores/authstore';
@@ -32,9 +34,15 @@
     const canContinue = computed( () => Boolean(
         !expectedCompletionCode || ( survey.value.url && completionCode.value.trim() === expectedCompletionCode )
     ) );
+    const surveyId = computed( () => `${ currentAbStage.value }:${ currentAbVariant.value }` );
+
+    const handleOpenSurvey = () => {
+        logger.logSurveyStart( surveyId.value );
+    };
 
     const continueAfterSurvey = () => {
         if ( canContinue.value ) {
+            logger.logSurveyCompletion( surveyId.value );
             completionCode.value = '';
             goToNextStage();
         }
@@ -89,6 +97,7 @@
                 rel="noopener noreferrer"
                 target="_blank"
                 variant="outlined"
+                @click="handleOpenSurvey"
             >
                 Open questionnaire
             </v-btn>

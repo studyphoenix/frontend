@@ -11,6 +11,7 @@
     import {
         buildStudySurveyLink
     } from '@/ts/util/study-survey';
+    import logger from '@/ts/logger';
     import {
         useAuthStore
     } from '@/stores/authstore';
@@ -32,6 +33,10 @@
             'ordering': store.ordering
         }
     ) );
+
+    const handleOpenSurvey = () => {
+        logger.logSurveyStart( 'final' );
+    };
 </script>
 
 <template>
@@ -71,6 +76,7 @@
                 color="primary"
                 rel="noopener noreferrer"
                 target="_blank"
+                @click="handleOpenSurvey"
             >
                 Open questionnaire
             </v-btn>

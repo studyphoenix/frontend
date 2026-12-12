@@ -1,6 +1,5 @@
 import {
     AB_TEST_ENABLED,
-    abTestInProgress,
     clearABTest,
     currentAbStage,
     enableABTest,
@@ -51,7 +50,7 @@ export const loadUserProfile = async () => {
         if ( store.group === null )
             clearABTest();
 
-        if ( abTestInProgress.value && store.ethicsAgreed ) {
+        if ( AB_TEST_ENABLED && store.isAbTestParticipant && store.ethicsAgreed ) {
             logger.initTracking();
         }
     } catch { /* emtpy */ }
