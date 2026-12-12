@@ -50,6 +50,7 @@ export const stages = [
     'instructions2',
     'task2',
     'questionnaire2',
+    'finish',
     'done'
 ] as const;
 
@@ -59,7 +60,8 @@ export type StudyPhases = typeof stages[number];
 
 export const currentAbStage: Ref<StudyPhases> = ref( 'inactive' );
 
-export const abTestInProgress = computed( () => !( currentAbStage.value === 'inactive' || currentAbStage.value === 'done' || currentAbStage.value === 'waiting' ) );
+export const abTestInProgress = computed( () => !( currentAbStage.value === 'inactive' || currentAbStage.value === 'done'
+    || currentAbStage.value === 'waiting' || currentAbStage.value === 'finish' ) );
 
 const interfaceOrderReversed = ref( false );
 
@@ -125,7 +127,6 @@ export const loadExistingAbTestProgress = () => {
 
     store.setCallbackOnSubjectLoad( loadCorrectSubject );
 };
-
 
 // ── Incorrect subject or chat ────────────────────────────────────
 export const showIncorrectSubjectPopup = ref( false );
