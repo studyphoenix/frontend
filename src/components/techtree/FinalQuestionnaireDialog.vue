@@ -1,14 +1,24 @@
 <script setup lang="ts">
+    import {
+        computed,
+        ref
+    } from 'vue';
+    import {
+        currentAbStage,
+        goToNextStage
+    } from '@/ts/abtest';
     import PopupElement from '@/components/custom-ui-elements/PopupElement.vue';
     import {
         buildStudySurveyLink
     } from '@/ts/util/study-survey';
-    import {
-        computed
-    } from 'vue';
 
-    const isOpen = defineModel<boolean>( {
-        'default': false
+    const userRequestedShow = ref( false );
+    const isOpen = computed( {
+        'get': () => currentAbStage.value === 'finish' || userRequestedShow.value,
+        'set': () => {
+            userRequestedShow.value = false;
+            goToNextStage();
+        }
     } );
     const props = defineProps<{
         'userId'?: string;
@@ -74,6 +84,6 @@
         color="primary"
         icon="mdi-clipboard-text-outline"
         location="bottom end"
-        @click="isOpen = true"
+        @click="userRequestedShow = true"
     />
 </template>
