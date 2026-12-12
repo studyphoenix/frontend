@@ -23,6 +23,7 @@ import {
 import {
     evaluateFlashcardAnswer
 } from '@/ts/ai/flashcard-generator';
+import logger from '@/ts/logger';
 import {
     request
 } from '@janishutz/oidc-login-sdk-browser';
@@ -316,6 +317,12 @@ export const useStudentMode = ( options: StudentModeOptions ) => {
             const pot = await loadSubjectFlashcardPot( options.subjectId()! );
 
             selectNextIlpBatch( pot );
+            logger.logFlashcardEvent( 'session-start', {
+                'scope': 'subject',
+                'subjectId': options.subjectId(),
+                'potSize': pot.length,
+                'deckSize': activeBatch.value.length
+            } );
 
             return;
         }
@@ -335,6 +342,11 @@ export const useStudentMode = ( options: StudentModeOptions ) => {
         }
 
         snapshotScores( flashcards.value );
+        logger.logFlashcardEvent( 'session-start', {
+            'scope': 'subtopic',
+            'subtopicId': options.subtopicId(),
+            'deckSize': flashcards.value.length
+        } );
     };
 
     const recordAttemptOutcome = ( cardId: number, correct: boolean ) => {
@@ -361,10 +373,22 @@ export const useStudentMode = ( options: StudentModeOptions ) => {
         currentIndex.value++;
 
         if ( finishedCard ) {
+            logger.logFlashcardEvent( 'card-complete', {
+                'scope': options.isSubjectScope() ? 'subject' : 'subtopic',
+                'cardId': finishedCard.id,
+                'correct': roundOutcomes.value[finishedCard.id] === true,
+                'usedHelpChat': shouldClearChat
+            } );
             await markFlashcardCompleted( finishedCard.id, options.subtopicId(), options.chatId() );
         }
 
         if ( currentIndex.value >= deckCards.value.length ) {
+            logger.logFlashcardEvent( 'round-complete', {
+                'scope': options.isSubjectScope() ? 'subject' : 'subtopic',
+                'deckSize': deckCards.value.length,
+                'correctCount': correctCount.value
+            } );
+
             if ( options.isSubjectScope() ) {
                 await finalizeIlpRound();
             } else {
@@ -398,6 +422,12 @@ export const useStudentMode = ( options: StudentModeOptions ) => {
             const result = await evaluateFlashcardAnswer( card, attempt, assets.value );
 
             recordAttemptOutcome( card.id, result.correct );
+            logger.logFlashcardEvent( 'answer-check', {
+                'scope': options.isSubjectScope() ? 'subject' : 'subtopic',
+                'cardId': card.id,
+                'correct': result.correct,
+                'attemptLen': attempt.length
+            } );
 
             if ( result.correct ) {
                 lastFeedback.value = '';
@@ -428,6 +458,10 @@ export const useStudentMode = ( options: StudentModeOptions ) => {
             return;
         }
 
+        logger.logFlashcardEvent( 'help-chat', {
+            'scope': options.isSubjectScope() ? 'subject' : 'subtopic',
+            'cardId': currentCard.value.id
+        } );
         recordAttemptOutcome( currentCard.value.id, false );
         lastAttempt.value = userAnswer.value.trim();
         lastFeedback.value = '';
@@ -451,12 +485,20 @@ export const useStudentMode = ( options: StudentModeOptions ) => {
     const startNextRound = () => {
         if ( options.isSubjectScope() ) {
             selectNextIlpBatch( subjectPot.value );
+            logger.logFlashcardEvent( 'next-round', {
+                'scope': 'subject',
+                'deckSize': deckCards.value.length
+            } );
 
             return;
         }
 
         snapshotScores( flashcards.value );
         resetRoundUiState();
+        logger.logFlashcardEvent( 'next-round', {
+            'scope': 'subtopic',
+            'deckSize': deckCards.value.length
+        } );
     };
 
     return {

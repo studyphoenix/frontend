@@ -14,6 +14,7 @@ import {
 import {
     generateFlashcards
 } from '@/ts/ai/flashcard-generator';
+import logger from '@/ts/logger';
 import {
     ref
 } from 'vue';
@@ -326,6 +327,8 @@ export const useFlashcards = () => {
                 'existingNames': flashcards.value.map( c => c.name ),
                 'count': options.count ?? 4
             } );
+
+            logger.logAIUsage( 'generate-flashcards' );
             const now = new Date().toISOString();
 
             if ( isBackendless ) {
@@ -354,6 +357,10 @@ export const useFlashcards = () => {
             }
 
             const createdIds = ( await res.json() ) as number[];
+
+            for ( const id of createdIds ) {
+                logger.logCreated( 'flashcard', id );
+            }
 
             if ( options.subtopicId && options.subtopicId > 0 && createdIds.length > 0 ) {
                 try {
