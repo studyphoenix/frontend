@@ -180,26 +180,11 @@ export const useStudentMode = ( options: StudentModeOptions ) => {
             return null;
         }
 
-        let candidateSubjects = stateStore.subjects;
-
-        if ( candidateSubjects.length === 0 ) {
-            try {
-                const res = await request.get( '/subjects/search' );
-
-                if ( res.ok ) {
-                    const data = await res.json();
-
-                    if ( Array.isArray( data ) ) {
-                        candidateSubjects = data as ModelSubject[];
-                        stateStore.subjects = candidateSubjects;
-                    }
-                }
-            } catch {
-                return null;
-            }
+        if ( stateStore.subjects.length === 0 ) {
+            await stateStore.fetchSubjects();
         }
 
-        for ( const candidate of candidateSubjects ) {
+        for ( const candidate of stateStore.subjects ) {
             try {
                 const res = await request.get( `/subjects/techtree/get/${ candidate.id }` );
 
