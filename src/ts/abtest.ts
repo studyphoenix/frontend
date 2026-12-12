@@ -65,9 +65,9 @@ export const abTestInProgress = computed( () => !( currentAbStage.value === 'ina
 
 const interfaceOrderReversed = ref( false );
 
-export const enableABTest = () => {
+export const enableABTest = ( ordering: number ) => {
     currentAbStage.value = 'waiting';
-    interfaceOrderReversed.value = Math.random() < 0.5;
+    interfaceOrderReversed.value = ordering === 2;
     router.push( '/techtree' );
     localStorage.setItem( AB_TEST_ORDERING_KEY, String( interfaceOrderReversed.value ) );
 };
