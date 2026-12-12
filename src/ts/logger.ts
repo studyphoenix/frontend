@@ -152,7 +152,7 @@ const logPageView = ( name: string, path: string ) => {
     } );
 };
 
-const logTaskEvent = ( phase: 'start' | 'complete', variant: string, taskId: string ) => {
+const logTaskEvent = ( phase: 'start' | 'incorrect' | 'complete', variant: string, taskId: string ) => {
     flaglogr.log( 'task-' + phase, {
         'variant': variant,
         'taskId': taskId

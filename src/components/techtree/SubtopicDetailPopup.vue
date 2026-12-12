@@ -6,7 +6,8 @@
         AB_TEST_2_EXPECTED_MODE,
         abTestInProgress, currentAbStage, goToNextStage,
         isWrongChatType,
-        showIncorrectSubjectPopup
+        showIncorrectSubjectPopup,
+        showTechTree
     } from '@/ts/abtest';
     import type {
         ModelAsset,
@@ -32,6 +33,7 @@
     import ConfirmDeleteDialog from '@/components/custom-ui-elements/ConfirmDeleteDialog.vue';
     import NewChatDialog from '@/components/techtree/NewChatDialog.vue';
     import PopupElement from '@/components/custom-ui-elements/PopupElement.vue';
+    import logger from '@/ts/logger';
     import {
         useRouter
     } from 'vue-router';
@@ -231,13 +233,16 @@
             const correct = currentAbStage.value === 'task1' ? AB_TEST_1_CORRECT : AB_TEST_2_CORRECT;
 
             if ( correct.includes( activeSubtopic.value?.name ?? '' ) ) {
-                if ( ( currentAbStage.value === 'task1' ? AB_TEST_1_EXPECTED_MODE : AB_TEST_2_EXPECTED_MODE ) === chat.mode )
+                if ( ( currentAbStage.value === 'task1' ? AB_TEST_1_EXPECTED_MODE : AB_TEST_2_EXPECTED_MODE ) === chat.mode ) {
+                    logger.logTaskEvent( 'complete', currentAbStage.value, showTechTree.value ? 'tech-tree' : 'list' );
                     goToNextStage();
-                else {
+                } else {
+                    logger.logTaskEvent( 'incorrect', currentAbStage.value, showTechTree.value ? 'tech-tree' : 'list' );
                     showIncorrectSubjectPopup.value = true;
                     isWrongChatType.value = true;
                 }
             } else {
+                logger.logTaskEvent( 'incorrect', currentAbStage.value, showTechTree.value ? 'tech-tree' : 'list' );
                 showIncorrectSubjectPopup.value = true;
             }
         } else {

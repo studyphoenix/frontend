@@ -118,7 +118,7 @@ router.afterEach( to => {
         'behavior': 'smooth'
     } );
     document.title = to.meta.title ? to.meta.title + ' - StudyPhoenix' : 'StudyPhoenix';
-    logger.logPageView( String( to.name ?? '' ), to.path );
+    logger.logPageView( String( to.name ?? 'unknown page' ), to.path );
     // NProgress.done();
 } );
 
