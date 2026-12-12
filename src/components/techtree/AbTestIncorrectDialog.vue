@@ -13,6 +13,7 @@
 
     const continueTrying = ( showTask: boolean ) => {
         isOpen.value = false;
+        isWrongChatType.value = false;
         emit( 'continue', showTask );
     };
 </script>
