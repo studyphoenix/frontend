@@ -11,6 +11,9 @@
     import {
         buildStudySurveyLink
     } from '@/ts/util/study-survey';
+    import {
+        useAuthStore
+    } from '@/stores/authstore';
 
     const userRequestedShow = ref( false );
     const isOpen = computed( {
@@ -20,16 +23,13 @@
             goToNextStage();
         }
     } );
-    const props = defineProps<{
-        'userId'?: string;
-        'group'?: number;
-    }>();
     const baseUrl = import.meta.env.VITE_FINAL_SURVEY_URL;
+    const store = useAuthStore();
     const survey = computed( () => buildStudySurveyLink(
         baseUrl,
         {
-            'userid': props.userId ?? null,
-            'group': props.group ?? null
+            'userid': String( store.userid ),
+            'ordering': store.ordering
         }
     ) );
 </script>
