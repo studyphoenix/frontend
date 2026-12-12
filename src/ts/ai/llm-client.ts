@@ -105,7 +105,6 @@ export const callLlm = async (
             },
             'body': JSON.stringify( {
                 'system': systemPrompt,
-                'thinking': getThinkingConfig( thinkingMode, maxTokens, thinkingBudget ),
                 messages
             } )
         } );
@@ -136,6 +135,7 @@ export const callLlm = async (
             model,
             'max_tokens': maxTokens,
             'system': systemPrompt,
+            'thinking': getThinkingConfig( thinkingMode, maxTokens, thinkingBudget ),
             messages
         } )
     } );
