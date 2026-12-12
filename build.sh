@@ -5,7 +5,7 @@ read -p "Sentry DSN " sentry
 # TODO: Read this stuff from `.env` or stdin
 
 if [[ $sentry != "" ]]; then
-    export VITE_SENTRY_DSN=sentry
+    export VITE_SENTRY_DSN=$sentry
 fi
 export VITE_ENABLE_AB_TEST=true
 export VITE_TLX_SURVEY_COMPLETION_CODE=demo
