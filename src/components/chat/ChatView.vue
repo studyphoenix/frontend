@@ -31,6 +31,7 @@
     const props = defineProps<{
         'chatId': number | null;
         'assets'?: ModelAsset[];
+        'contextPrompt'?: string;
     }>();
     const CHAT_SYSTEM_PROMPT = 'You are a helpful university study tutor in StudyPhoenix. Answer the student clearly and concisely, encouraging active understanding rather than just giving bare answers.';
     const isBackendless = import.meta.env.VITE_BACKENDLESS === 'true';
@@ -67,15 +68,26 @@
         return llmMessages;
     };
 
+    const buildSystemPrompt = (): string => {
+        const extra = props.contextPrompt?.trim();
+
+        return extra
+            ? `${ CHAT_SYSTEM_PROMPT }\n\n${ extra }`
+            : CHAT_SYSTEM_PROMPT;
+    };
+
     const requestChatReply = async ( history: ModelChatMessage[], prompt: string ): Promise<string> => {
         if ( isLlmMockEnabled() ) {
-            return `Mock tutor reply regarding "${ prompt.slice( 0, 80 ) }": focus on the underlying definition and trace one small example step by step.`;
+            const cardMatch = props.contextPrompt?.match( /^- Flashcard Title:\s*(.+)$/m );
+            const cardSuffix = cardMatch ? ` on "${ cardMatch[1].trim() }"` : '';
+
+            return `Mock tutor reply${ cardSuffix } regarding "${ prompt.slice( 0, 80 ) }": focus on the underlying definition and trace one small example step by step.`;
         }
 
         const assetBlocks = await loadAssetContentBlocks( props.assets ?? [] );
         const llmMessages = prependAssetBlocks( buildLlmHistory( history, prompt ), assetBlocks );
 
-        return await callLlm( CHAT_SYSTEM_PROMPT, llmMessages, 1536 );
+        return await callLlm( buildSystemPrompt(), llmMessages, 1536 );
     };
 
     const loadMsgs = async ( chatId: number | null ) => {

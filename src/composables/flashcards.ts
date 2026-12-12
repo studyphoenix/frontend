@@ -308,6 +308,7 @@ export const useFlashcards = () => {
     const generateAndSaveFlashcards = async ( options: {
         'subtopicId': number | null;
         'chatId': number | null;
+        'subjectName'?: string;
         'topicName': string;
         'assetNames': string[];
         'assets'?: ModelAsset[];
@@ -318,6 +319,7 @@ export const useFlashcards = () => {
 
         try {
             const drafts = await generateFlashcards( {
+                'subjectName': options.subjectName,
                 'topicName': options.topicName,
                 'assetNames': options.assetNames,
                 'assets': options.assets,

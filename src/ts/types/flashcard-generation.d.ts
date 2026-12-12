@@ -3,6 +3,7 @@ import type {
 } from '@/ts/types/api';
 
 export interface FlashcardPromptContext {
+    'subjectName'?: string;
     'topicName': string;
     'assetNames': string[];
     'assets'?: ModelAsset[];

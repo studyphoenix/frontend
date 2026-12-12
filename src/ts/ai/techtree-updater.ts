@@ -12,6 +12,9 @@ import {
     callLlm,
     isLlmMockEnabled
 } from '@/ts/ai/llm-client';
+import type {
+    LlmMessage
+} from '@/ts/types/ai';
 import {
     loadAssetContentBlocks
 } from '@/ts/ai/asset-context';
@@ -21,6 +24,9 @@ import {
 import {
     prependAssetBlocks
 } from '@/ts/ai/asset-payload';
+import {
+    runWithValidationRetry
+} from '@/ts/util/techtree/retry';
 
 const FALLBACK_BRANCH_NAMES = [
     'Special Topics',
@@ -148,16 +154,51 @@ export const generateTechTreeUpdate = async (
 
     const userPrompt = buildTechTreeUpdateUserPrompt( ctx );
     const assetBlocks = customClient ? [] : await loadAssetContentBlocks( ctx.assets ?? [] );
-    const messages = prependAssetBlocks( [ {
+    const conversation: LlmMessage[] = prependAssetBlocks( [ {
         'role': 'user',
         'content': userPrompt
     } ], assetBlocks );
-    const raw = customClient
-        ? await customClient( TECHTREE_UPDATE_SYSTEM_PROMPT, userPrompt )
-        : await callLlm( TECHTREE_UPDATE_SYSTEM_PROMPT, messages );
+    const update = await runWithValidationRetry( {
+        'generate': async ( attempt, previousOutput, previousError ) => {
+            if ( attempt > 0 && previousOutput !== null && previousError ) {
+                const repairMessage = [
+                    `Your previous Tech Tree update JSON failed validation: ${ previousError }`,
+                    'Fix only the validation issue:',
+                    '- Keep every new subtopic "name" to 3 to 22 printable ASCII characters (aim for 10 to 18 characters).',
+                    '- Ensure every new subtopic attaches to an existing node without cycles or targeting existing nodes.',
+                    'Return ONLY the corrected raw JSON.'
+                ].join( '\n' );
+
+                if ( customClient ) {
+                    const combinedPrompt = `${ userPrompt }\n\nPrevious output:\n${ previousOutput }\n\n${ repairMessage }`;
+
+                    return await customClient( TECHTREE_UPDATE_SYSTEM_PROMPT, combinedPrompt );
+                }
+
+                conversation.push(
+                    {
+                        'role': 'assistant',
+                        'content': previousOutput
+                    },
+                    {
+                        'role': 'user',
+                        'content': repairMessage
+                    }
+                );
+            }
+
+            return customClient
+                ? await customClient( TECHTREE_UPDATE_SYSTEM_PROMPT, userPrompt )
+                : await callLlm( TECHTREE_UPDATE_SYSTEM_PROMPT, conversation, 1536 );
+        },
+        'parse': raw => parseAndValidateTechTreeUpdate( raw, ctx.existingSubtopics ),
+        'parseFallback': raw => parseAndValidateTechTreeUpdate( raw, ctx.existingSubtopics, {
+            'truncateLongNames': true
+        } )
+    } );
 
     return {
-        'update': parseAndValidateTechTreeUpdate( raw, ctx.existingSubtopics ),
+        update,
         'usedMock': false
     };
 };
