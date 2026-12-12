@@ -59,24 +59,25 @@ const generateMockFlashcards = ( ctx: FlashcardPromptContext ): ModelCreateFlash
         .trim()
         .slice( 0, 100 );
     const topic = clean.length >= 3 ? clean : 'Core Concept';
+    const subjectNote = ctx.subjectName?.trim() ? ` in ${ ctx.subjectName.trim() }` : '';
     const material = ctx.assetNames.length > 0 ? ` (${ ctx.assetNames[0] })` : '';
     const existing = new Set( ( ctx.existingNames ?? [] ).map( n => n.trim().toLowerCase() ) );
     const base: ModelCreateFlashcardRequest[] = [
         {
             'name': `${ topic }: Core Definition`,
-            'content': `How is ${ topic } formally defined, and what problem does it solve${ material }?`
+            'content': `How is ${ topic }${ subjectNote } formally defined, and what problem does it solve${ material }?`
         },
         {
             'name': `${ topic }: Key Properties`,
-            'content': `What are the main properties or assumptions required for ${ topic } to hold?`
+            'content': `What are the main properties or assumptions required for ${ topic }${ subjectNote } to hold?`
         },
         {
             'name': `${ topic }: Practical Application`,
-            'content': `Walk through a concrete example showing how ${ topic } is applied.`
+            'content': `Walk through a concrete example showing how ${ topic }${ subjectNote } is applied.`
         },
         {
             'name': `${ topic }: Edge Cases & Pitfalls`,
-            'content': `What common misconceptions or edge cases arise when working with ${ topic }?`
+            'content': `What common misconceptions or edge cases arise when working with ${ topic }${ subjectNote }?`
         }
     ];
     const fresh = base.filter( c => !existing.has( c.name.toLowerCase() ) );
@@ -90,11 +91,11 @@ const generateMockFlashcards = ( ctx: FlashcardPromptContext ): ModelCreateFlash
     return [
         {
             'name': `${ topic }: Synthesis Set ${ setNum }`,
-            'content': `Compare two core methods or results within ${ topic } and explain when each applies.`
+            'content': `Compare two core methods or results within ${ topic }${ subjectNote } and explain when each applies.`
         },
         {
             'name': `${ topic }: Derivation Check ${ setNum }`,
-            'content': `Outline the key steps needed to derive the main result in ${ topic }.`
+            'content': `Outline the key steps needed to derive the main result in ${ topic }${ subjectNote }.`
         }
     ];
 };
