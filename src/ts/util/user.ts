@@ -46,7 +46,7 @@ export const loadUserProfile = async () => {
         loadExistingAbTestProgress();
 
         if ( currentAbStage.value === 'inactive' && store.group !== null )
-            enableABTest();
+            enableABTest( user.ordering! );
 
         if ( store.group === null )
             clearABTest();
