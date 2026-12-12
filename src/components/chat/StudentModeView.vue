@@ -56,6 +56,7 @@
         currentIndex,
         deckProgress,
         progressColor,
+        flashcardChatContext,
         initSession,
         advanceToNextCard,
         handleCheckAnswer,
@@ -377,6 +378,7 @@
                         :key="currentCard.id"
                         :assets="assets"
                         :chat-id="chatId"
+                        :context-prompt="flashcardChatContext"
                     />
                 </div>
             </div>

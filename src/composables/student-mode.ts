@@ -18,6 +18,9 @@ import type {
     SubtopicFlashcard
 } from '@/composables/flashcards';
 import {
+    createSampleSubjects
+} from '@/composables/techtree-sample';
+import {
     evaluateFlashcardAnswer
 } from '@/ts/ai/flashcard-generator';
 import {
@@ -26,6 +29,9 @@ import {
 import {
     useFlashcards
 } from '@/composables/flashcards';
+import {
+    useStateStore
+} from '@/stores/statestore';
 
 export interface ActiveDeckCard extends ModelFlashcard {
     'subtopicId'?: number;
@@ -45,6 +51,7 @@ const ILP_LAMBDA_CAP = 0.25;
 
 export const useStudentMode = ( options: StudentModeOptions ) => {
     const isBackendless = import.meta.env.VITE_BACKENDLESS === 'true';
+    const stateStore = useStateStore();
     const {
         flashcards,
         subjectPot,
@@ -66,6 +73,7 @@ export const useStudentMode = ( options: StudentModeOptions ) => {
     const currentIndex = ref( 0 );
     const userAnswer = ref( '' );
     const lastAttempt = ref( '' );
+    const lastFeedback = ref( '' );
     const isStickyChatOpen = ref( false );
     const chatOpenedForCard = ref( false );
     const checking = ref( false );
@@ -103,6 +111,42 @@ export const useStudentMode = ( options: StudentModeOptions ) => {
 
         return deckProgress.value > 0 ? 'primary' : 'surface-variant';
     } );
+    const flashcardChatContext = computed( (): string => {
+        const card = currentCard.value;
+
+        if ( !card ) {
+            return '';
+        }
+
+        const lines: string[] = [ 'Active flashcard context (the student is currently practicing this card and opened chat for help):' ];
+        const subjectName = subject.value?.name?.trim();
+        const subtopicName = ( card.subtopicName || subtopic.value?.name || '' ).trim();
+
+        if ( subjectName ) {
+            lines.push( `- Subject: ${ subjectName }` );
+        }
+
+        if ( subtopicName && subtopicName.toLowerCase() !== subjectName?.toLowerCase() ) {
+            lines.push( `- Subtopic: ${ subtopicName }` );
+        }
+
+        lines.push( `- Flashcard Title: ${ card.name }` );
+        lines.push( `- Flashcard Question: ${ card.content }` );
+
+        if ( lastAttempt.value.trim() ) {
+            lines.push( `- Student's Previous Attempt: ${ lastAttempt.value.trim() }` );
+        }
+
+        if ( lastFeedback.value.trim() ) {
+            lines.push( `- Grading Feedback: ${ lastFeedback.value.trim() }` );
+        }
+
+        lines.push(
+            'Use this flashcard context (and any attached study materials) to help the student understand the concept, address any mistakes in their attempt if provided, and guide them toward the solution without simply giving away the bare answer unless they explicitly ask for it.'
+        );
+
+        return lines.join( '\n' );
+    } );
 
     const snapshotScores = ( cards: ModelFlashcard[] ) => {
         const scores: Record<number, number> = {};
@@ -130,11 +174,23 @@ export const useStudentMode = ( options: StudentModeOptions ) => {
         subject.value = null;
 
         if ( isBackendless ) {
+            subject.value = createSampleSubjects()[0] ?? null;
+            assets.value = [ {
+                'id': 101,
+                'name': 'Lecture Script Week 1',
+                'mediaType': 'application/pdf',
+                'icon': 'mdi-file-document-multiple',
+                'updatedAt': new Date().toISOString()
+            } ];
+
             return;
         }
 
         const collected: ModelAsset[] = [];
         const seenIds = new Set<number>();
+        const subtopicId = !options.isSubjectScope() ? options.subtopicId() : null;
+        const rawSubjectId = options.subjectId();
+        const resolvedSubjectId = rawSubjectId && rawSubjectId > 0 ? rawSubjectId : null;
 
         const collectAssets = ( list?: ModelAsset[] ) => {
             for ( const asset of list ?? [] ) {
@@ -145,9 +201,11 @@ export const useStudentMode = ( options: StudentModeOptions ) => {
             }
         };
 
-        if ( options.subjectId() ) {
+        if ( resolvedSubjectId ) {
+            stateStore.selectedSubject = resolvedSubjectId;
+
             try {
-                const res = await request.get( `/subjects/get/${ options.subjectId() }` );
+                const res = await request.get( `/subjects/get/${ resolvedSubjectId }` );
 
                 if ( res.ok ) {
                     subject.value = await res.json() as ModelSubject;
@@ -156,9 +214,9 @@ export const useStudentMode = ( options: StudentModeOptions ) => {
             } catch { /* optional context */ }
         }
 
-        if ( !options.isSubjectScope() && options.subtopicId() ) {
+        if ( subtopicId ) {
             try {
-                const res = await request.get( `/subtopics/get/${ options.subtopicId() }` );
+                const res = await request.get( `/subtopics/get/${ subtopicId }` );
 
                 if ( res.ok ) {
                     subtopic.value = await res.json() as ModelSubtopic;
@@ -174,6 +232,7 @@ export const useStudentMode = ( options: StudentModeOptions ) => {
         currentIndex.value = 0;
         userAnswer.value = '';
         lastAttempt.value = '';
+        lastFeedback.value = '';
         isStickyChatOpen.value = false;
         chatOpenedForCard.value = false;
         feedbackBanner.value = null;
@@ -267,6 +326,7 @@ export const useStudentMode = ( options: StudentModeOptions ) => {
             await generateAndSaveFlashcards( {
                 'subtopicId': options.subtopicId(),
                 'chatId': options.chatId(),
+                'subjectName': subject.value?.name,
                 'topicName': topicTitle.value,
                 'assetNames': assets.value.map( a => a.name ),
                 'assets': assets.value,
@@ -292,6 +352,7 @@ export const useStudentMode = ( options: StudentModeOptions ) => {
         chatOpenedForCard.value = false;
         userAnswer.value = '';
         lastAttempt.value = '';
+        lastFeedback.value = '';
 
         if ( shouldClearChat ) {
             await clearChatHistory( options.chatId() );
@@ -339,6 +400,7 @@ export const useStudentMode = ( options: StudentModeOptions ) => {
             recordAttemptOutcome( card.id, result.correct );
 
             if ( result.correct ) {
+                lastFeedback.value = '';
                 feedbackBanner.value = {
                     'type': 'success',
                     'text': result.feedback
@@ -348,6 +410,7 @@ export const useStudentMode = ( options: StudentModeOptions ) => {
                 }, 800 );
             } else {
                 lastAttempt.value = attempt;
+                lastFeedback.value = result.feedback;
                 feedbackBanner.value = {
                     'type': 'error',
                     'text': result.feedback
@@ -367,6 +430,7 @@ export const useStudentMode = ( options: StudentModeOptions ) => {
 
         recordAttemptOutcome( currentCard.value.id, false );
         lastAttempt.value = userAnswer.value.trim();
+        lastFeedback.value = '';
         feedbackBanner.value = null;
         isStickyChatOpen.value = true;
         chatOpenedForCard.value = true;
@@ -376,6 +440,7 @@ export const useStudentMode = ( options: StudentModeOptions ) => {
         await generateAndSaveFlashcards( {
             'subtopicId': options.subtopicId(),
             'chatId': options.chatId(),
+            'subjectName': subject.value?.name,
             'topicName': topicTitle.value,
             'assetNames': assets.value.map( a => a.name ),
             'assets': assets.value,
@@ -413,6 +478,7 @@ export const useStudentMode = ( options: StudentModeOptions ) => {
         currentIndex,
         deckProgress,
         progressColor,
+        flashcardChatContext,
         initSession,
         advanceToNextCard,
         handleCheckAnswer,

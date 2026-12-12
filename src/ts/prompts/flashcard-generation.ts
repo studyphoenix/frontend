@@ -29,10 +29,19 @@ const toAsciiTitle = ( raw: string ): string => {
 
 export const buildFlashcardUserPrompt = ( ctx: FlashcardPromptContext ): string => {
     const count = Math.max( 1, Math.min( 8, ctx.count ?? 4 ) );
-    const sections = [
-        `Topic: ${ ctx.topicName.trim() || 'Study Topic' }`,
-        `Count: ${ count }`
-    ];
+    const subjectName = ctx.subjectName?.trim();
+    const topicName = ctx.topicName.trim() || 'Study Topic';
+    const sections: string[] = [];
+
+    if ( subjectName ) {
+        sections.push( `Subject: ${ subjectName }` );
+    }
+
+    if ( !subjectName || subjectName.toLowerCase() !== topicName.toLowerCase() ) {
+        sections.push( `Topic: ${ topicName }` );
+    }
+
+    sections.push( `Count: ${ count }` );
 
     if ( ctx.assetNames.length > 0 ) {
         sections.push( `Materials: ${ ctx.assetNames.join( ', ' ) }` );
