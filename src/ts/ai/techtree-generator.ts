@@ -11,6 +11,9 @@ import {
     callLlm,
     isLlmMockEnabled
 } from '@/ts/ai/llm-client';
+import type {
+    LlmMessage
+} from '@/ts/types/ai';
 import {
     loadAssetContentBlocks
 } from '@/ts/ai/asset-context';
@@ -20,6 +23,9 @@ import {
 import {
     prependAssetBlocks
 } from '@/ts/ai/asset-payload';
+import {
+    runWithValidationRetry
+} from '@/ts/util/techtree/retry';
 
 export {
     isLlmMockEnabled as isMockAiEnabled
@@ -189,16 +195,51 @@ export const generateTechTree = async (
 
     const userPrompt = buildTechTreeUserPrompt( ctx );
     const assetBlocks = customClient ? [] : await loadAssetContentBlocks( ctx.assets ?? [] );
-    const messages = prependAssetBlocks( [ {
+    const conversation: LlmMessage[] = prependAssetBlocks( [ {
         'role': 'user',
         'content': userPrompt
     } ], assetBlocks );
-    const raw = customClient
-        ? await customClient( TECHTREE_GENERATION_SYSTEM_PROMPT, userPrompt )
-        : await callLlm( TECHTREE_GENERATION_SYSTEM_PROMPT, messages );
+    const tree = await runWithValidationRetry( {
+        'generate': async ( attempt, previousOutput, previousError ) => {
+            if ( attempt > 0 && previousOutput !== null && previousError ) {
+                const repairMessage = [
+                    `Your previous Tech Tree JSON failed validation: ${ previousError }`,
+                    'Fix only the validation issue:',
+                    '- Keep every subtopic "name" to 3 to 22 printable ASCII characters (aim for 10 to 18 characters).',
+                    '- Ensure all edges form a valid DAG without cycles or self-loops.',
+                    'Return ONLY the corrected raw JSON.'
+                ].join( '\n' );
+
+                if ( customClient ) {
+                    const combinedPrompt = `${ userPrompt }\n\nPrevious output:\n${ previousOutput }\n\n${ repairMessage }`;
+
+                    return await customClient( TECHTREE_GENERATION_SYSTEM_PROMPT, combinedPrompt );
+                }
+
+                conversation.push(
+                    {
+                        'role': 'assistant',
+                        'content': previousOutput
+                    },
+                    {
+                        'role': 'user',
+                        'content': repairMessage
+                    }
+                );
+            }
+
+            return customClient
+                ? await customClient( TECHTREE_GENERATION_SYSTEM_PROMPT, userPrompt )
+                : await callLlm( TECHTREE_GENERATION_SYSTEM_PROMPT, conversation, 1536 );
+        },
+        'parse': raw => parseAndValidateTechTree( raw ),
+        'parseFallback': raw => parseAndValidateTechTree( raw, {
+            'truncateLongNames': true
+        } )
+    } );
 
     return {
-        'tree': parseAndValidateTechTree( raw ),
+        tree,
         'usedMock': false
     };
 };
