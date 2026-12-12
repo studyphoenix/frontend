@@ -23,12 +23,12 @@
     } );
     const showTarget = ref( false );
     const targetSubtopic = computed( () => {
-        const raw = currentAbStage.value === 'instructions1' ? AB_TEST_TARGET_SUBTOPIC_1_NAME : AB_TEST_TARGET_SUBTOPIC_2_NAME;
+        const raw = currentAbStage.value === 'instructions1' || currentAbStage.value === 'task1' ? AB_TEST_TARGET_SUBTOPIC_1_NAME : AB_TEST_TARGET_SUBTOPIC_2_NAME;
 
         return raw.trim() || 'the target subtopic';
     } );
     const selectedSubject = computed( () => {
-        const raw = currentAbStage.value === 'instructions1' ? AB_TEST_SUBJECT_1_NAME : AB_TEST_SUBJECT_2_NAME;
+        const raw = currentAbStage.value === 'instructions1' || currentAbStage.value === 'task1' ? AB_TEST_SUBJECT_1_NAME : AB_TEST_SUBJECT_2_NAME;
 
         return raw.trim();
     } );
