@@ -78,6 +78,7 @@ web_modules/
 .tlx-url
 .final-url
 .sentry-dsn
+.tlx-code
 
 # parcel-bundler cache (https://parceljs.org/)
 .cache
