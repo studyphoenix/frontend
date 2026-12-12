@@ -11,10 +11,6 @@ import {
     solveFlashcardsIlp
 } from '@/ts/util/flashcard-ilp';
 import {
-    collectUniqueSubtopics,
-    useFlashcards
-} from '@/composables/flashcards';
-import {
     computed,
     ref
 } from 'vue';
@@ -30,6 +26,9 @@ import {
 import {
     request
 } from '@janishutz/oidc-login-sdk-browser';
+import {
+    useFlashcards
+} from '@/composables/flashcards';
 import {
     useStateStore
 } from '@/stores/statestore';
@@ -169,43 +168,6 @@ export const useStudentMode = ( options: StudentModeOptions ) => {
         } catch { /* non-blocking */ }
     };
 
-    const resolveSubjectIdForContext = async ( subtopicId: number | null ): Promise<number | null> => {
-        const directId = options.subjectId();
-
-        if ( directId && directId > 0 ) {
-            return directId;
-        }
-
-        if ( !subtopicId || subtopicId <= 0 ) {
-            return null;
-        }
-
-        if ( stateStore.subjects.length === 0 ) {
-            await stateStore.fetchSubjects();
-        }
-
-        for ( const candidate of stateStore.subjects ) {
-            try {
-                const res = await request.get( `/subjects/techtree/get/${ candidate.id }` );
-
-                if ( !res.ok ) {
-                    continue;
-                }
-
-                const rawTree = await res.json();
-                const treeSubtopics = collectUniqueSubtopics( Array.isArray( rawTree ) ? rawTree : [] );
-
-                if ( treeSubtopics.some( st => st.id === subtopicId ) ) {
-                    stateStore.selectedSubject = candidate.id;
-
-                    return candidate.id;
-                }
-            } catch { /* continue checking remaining subjects */ }
-        }
-
-        return null;
-    };
-
     const loadTopicContext = async () => {
         assets.value = [];
         subtopic.value = null;
@@ -226,6 +188,9 @@ export const useStudentMode = ( options: StudentModeOptions ) => {
 
         const collected: ModelAsset[] = [];
         const seenIds = new Set<number>();
+        const subtopicId = !options.isSubjectScope() ? options.subtopicId() : null;
+        const rawSubjectId = options.subjectId();
+        const resolvedSubjectId = rawSubjectId && rawSubjectId > 0 ? rawSubjectId : null;
 
         const collectAssets = ( list?: ModelAsset[] ) => {
             for ( const asset of list ?? [] ) {
@@ -236,10 +201,9 @@ export const useStudentMode = ( options: StudentModeOptions ) => {
             }
         };
 
-        const subtopicId = !options.isSubjectScope() ? options.subtopicId() : null;
-        const resolvedSubjectId = await resolveSubjectIdForContext( subtopicId );
-
         if ( resolvedSubjectId ) {
+            stateStore.selectedSubject = resolvedSubjectId;
+
             try {
                 const res = await request.get( `/subjects/get/${ resolvedSubjectId }` );
 
