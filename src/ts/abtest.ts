@@ -68,7 +68,7 @@ const interfaceOrderReversed = ref( false );
 
 export const enableABTest = ( ordering: number ) => {
     currentAbStage.value = 'waiting';
-    interfaceOrderReversed.value = ordering === 2;
+    interfaceOrderReversed.value = ordering !== 1;
     router.push( '/techtree' );
     localStorage.setItem( AB_TEST_ORDERING_KEY, String( interfaceOrderReversed.value ) );
 };
