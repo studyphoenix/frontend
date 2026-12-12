@@ -6,6 +6,8 @@ read -p "Sentry DSN " sentry
 
 if [[ $sentry != "" ]]; then
     export VITE_SENTRY_DSN=$sentry
+elif [[ -f .sentry-dsn ]]; then
+    export VITE_SENTRY_DSN=$(cat .sentry-dsn)
 fi
 export VITE_ENABLE_AB_TEST=true
 export VITE_TLX_SURVEY_COMPLETION_CODE=demo
