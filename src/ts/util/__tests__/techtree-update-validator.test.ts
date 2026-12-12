@@ -72,22 +72,53 @@ test( 'rejects new subtopic names that duplicate existing subtopics', () => {
     );
 } );
 
-test( 'rejects new subtopic names exceeding 22 chars or containing non-ASCII', () => {
+test( 'normalizes diacritics and rejects symbol-only names under 3 ASCII chars', () => {
+    const normalized = makeValidUpdate();
+
+    normalized.newSubtopics[0].name = 'Borůvka’s Algorithm';
+    const parsed = parseAndValidateTechTreeUpdate( JSON.stringify( normalized ), existingSubtopics );
+
+    assert.equal( parsed.newSubtopics[0].name, 'Boruvka\'s Algorithm' );
+
+    const symbolsOnly = makeValidUpdate();
+
+    symbolsOnly.newSubtopics[0].name = 'ΔΩ';
+    assert.throws(
+        () => parseAndValidateTechTreeUpdate( JSON.stringify( symbolsOnly ), existingSubtopics ),
+        /must be 3 to 22 characters/
+    );
+} );
+
+test( 'rejects overlong names by default and shortens cleanly when truncateLongNames is enabled', () => {
     const tooLong = makeValidUpdate();
 
-    tooLong.newSubtopics[0].name = 'Way Too Long For Tech Tree Node';
+    tooLong.newSubtopics[0].name = 'Probability Amplification';
     assert.throws(
         () => parseAndValidateTechTreeUpdate( JSON.stringify( tooLong ), existingSubtopics ),
-        /3 to 22 characters/
+        /25 characters \(must be 3 to 22 characters\)/
     );
 
-    const nonAscii = makeValidUpdate();
-
-    nonAscii.newSubtopics[0].name = 'Fourier Δ';
-    assert.throws(
-        () => parseAndValidateTechTreeUpdate( JSON.stringify( nonAscii ), existingSubtopics ),
-        /printable ASCII/
+    const truncated = parseAndValidateTechTreeUpdate(
+        JSON.stringify( tooLong ),
+        existingSubtopics,
+        {
+            'truncateLongNames': true
+        }
     );
+
+    assert.equal( truncated.newSubtopics[0].name, 'Prob. Amplification' );
+} );
+
+test( 'silently deduplicates duplicate edges', () => {
+    const dup = makeValidUpdate();
+
+    dup.newEdges.push( {
+        'fromExistingId': 11,
+        'toNewTempId': 1
+    } );
+    const parsed = parseAndValidateTechTreeUpdate( JSON.stringify( dup ), existingSubtopics );
+
+    assert.equal( parsed.newEdges.length, 2 );
 } );
 
 test( 'rejects edges attempting to target an existing subtopic', () => {
