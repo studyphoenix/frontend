@@ -35,6 +35,7 @@
 
     const continueAfterSurvey = () => {
         if ( canContinue.value ) {
+            completionCode.value = '';
             goToNextStage();
         }
     };
