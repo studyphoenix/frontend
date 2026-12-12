@@ -4,32 +4,30 @@ import type {
     NewTechTreeEdge,
     NewTechTreeSubtopic
 } from '@/ts/types/techtree-generation';
+import {
+    ensureUniqueShortName,
+    extractJsonPayload,
+    isPrintableAscii,
+    normalizeSubtopicName
+} from './normalize.ts';
 
 const MAX_NEW_SUBTOPICS = 6;
 const MIN_NAME_LEN = 3;
 const MAX_NAME_LEN = 22;
 
-const stripJsonFences = ( raw: string ): string => {
-    const trimmed = raw.trim();
-    const fenceMatch = trimmed.match( /^```(?:json)?\s*([\s\S]*?)\s*```$/i );
-
-    if ( fenceMatch ) {
-        return fenceMatch[1].trim();
-    }
-
-    return trimmed;
-};
-
-const isPrintableAscii = ( text: string ): boolean => ( /^[\x20-\x7E]+$/ ).test( text );
+export interface ValidateTechTreeUpdateOptions {
+    'truncateLongNames'?: boolean;
+}
 
 export const parseAndValidateTechTreeUpdate = (
     rawOutput: string,
-    existingSubtopics: ExistingTechTreeSubtopic[]
+    existingSubtopics: ExistingTechTreeSubtopic[],
+    options: ValidateTechTreeUpdateOptions = {}
 ): GeneratedTechTreeUpdate => {
     let parsed: unknown;
 
     try {
-        parsed = JSON.parse( stripJsonFences( rawOutput ) );
+        parsed = JSON.parse( extractJsonPayload( rawOutput ) );
     } catch {
         throw new Error( 'AI update output is not valid JSON.' );
     }
@@ -60,10 +58,9 @@ export const parseAndValidateTechTreeUpdate = (
     }
 
     const existingIds = new Set( existingSubtopics.map( st => st.id ) );
-    const existingNames = new Set( existingSubtopics.map( st => st.name.trim().toLowerCase() ) );
+    const takenNames = new Set( existingSubtopics.map( st => st.name.trim().toLowerCase() ) );
     const newSubtopics: NewTechTreeSubtopic[] = [];
     const newNodeIds = new Set<number>();
-    const newNames = new Set<string>();
 
     for ( const rawNode of record.newSubtopics ) {
         if ( !rawNode || typeof rawNode !== 'object' ) {
@@ -72,7 +69,6 @@ export const parseAndValidateTechTreeUpdate = (
 
         const item = rawNode as Record<string, unknown>;
         const tempId = item.tempId;
-        const name = typeof item.name === 'string' ? item.name.trim() : '';
 
         if ( typeof tempId !== 'number' || !Number.isInteger( tempId ) || tempId < 1 ) {
             throw new Error( 'Each new subtopic must have a positive integer tempId.' );
@@ -82,8 +78,16 @@ export const parseAndValidateTechTreeUpdate = (
             throw new Error( `Duplicate new subtopic tempId ${ tempId }.` );
         }
 
+        let name = normalizeSubtopicName( typeof item.name === 'string' ? item.name : '' );
+
+        if ( options.truncateLongNames && name.length > MAX_NAME_LEN ) {
+            name = ensureUniqueShortName( name, takenNames, MAX_NAME_LEN );
+        }
+
         if ( name.length < MIN_NAME_LEN || name.length > MAX_NAME_LEN ) {
-            throw new Error( `Subtopic "${ name }" must be ${ MIN_NAME_LEN } to ${ MAX_NAME_LEN } characters.` );
+            throw new Error(
+                `Subtopic "${ name }" is ${ name.length } characters (must be ${ MIN_NAME_LEN } to ${ MAX_NAME_LEN } characters).`
+            );
         }
 
         if ( !isPrintableAscii( name ) ) {
@@ -92,12 +96,12 @@ export const parseAndValidateTechTreeUpdate = (
 
         const lowerName = name.toLowerCase();
 
-        if ( existingNames.has( lowerName ) || newNames.has( lowerName ) ) {
+        if ( takenNames.has( lowerName ) ) {
             throw new Error( `Subtopic "${ name }" duplicates an existing subtopic name.` );
         }
 
         newNodeIds.add( tempId );
-        newNames.add( lowerName );
+        takenNames.add( lowerName );
         newSubtopics.push( {
             tempId,
             name
@@ -148,7 +152,7 @@ export const parseAndValidateTechTreeUpdate = (
             const key = `E:${ fromExistingId }->N:${ toNewTempId }`;
 
             if ( seenEdges.has( key ) ) {
-                throw new Error( `Duplicate edge ${ key }.` );
+                continue;
             }
 
             seenEdges.add( key );
@@ -171,7 +175,7 @@ export const parseAndValidateTechTreeUpdate = (
             const key = `N:${ fromNewTempId }->N:${ toNewTempId }`;
 
             if ( seenEdges.has( key ) ) {
-                throw new Error( `Duplicate edge ${ key }.` );
+                continue;
             }
 
             seenEdges.add( key );

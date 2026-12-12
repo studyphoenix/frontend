@@ -25,7 +25,7 @@ STRICT APPEND-ONLY RULES (MUST FOLLOW ALL):
 2. New subtopic constraints:
    - Return between 0 and 6 new subtopics.
    - Each "tempId" must be a unique positive integer (1, 2, ...).
-   - Each "name" must be 3 to 22 printable ASCII characters and must not duplicate any existing subtopic name.
+   - Aim for 10 to 18 printable ASCII characters per "name" (hard limit 3 to 22; plain English letters, digits, spaces and basic punctuation; no accents, Greek symbols, emojis or em-dashes) and do not duplicate any existing subtopic name.
    - If the existing subtopics already cover all attached materials, return { "newSubtopics": [], "newEdges": [] }.
 
 3. Edge constraints:
@@ -33,7 +33,7 @@ STRICT APPEND-ONLY RULES (MUST FOLLOW ALL):
    - Every new subtopic must attach to the existing tree (directly via "fromExistingId" or through a chain of "fromNewTempId" edges).
    - No cycles or duplicate edges are permitted.
 
-Return ONLY valid JSON matching the schema above.`;
+Return ONLY raw JSON matching the schema above with no extra prose before or after.`;
 
 export const buildTechTreeUpdateUserPrompt = ( ctx: TechTreeUpdateContext ): string => {
     const sections: string[] = [ `Subject: ${ ctx.subjectName.trim() }` ];
