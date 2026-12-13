@@ -51,6 +51,9 @@ export const loadUserProfile = async () => {
             clearABTest();
 
         if ( AB_TEST_ENABLED && store.isAbTestParticipant && store.ethicsAgreed ) {
+            if ( currentAbStage.value === 'waiting' )
+                startABTest();
+
             logger.initTracking();
         }
     } catch { /* emtpy */ }
