@@ -13,6 +13,7 @@ import logger from '@/ts/logger';
 import {
     request
 } from '@janishutz/oidc-login-sdk-browser';
+import router from '@/router';
 import {
     useAuthStore
 } from '@/stores/authstore';
@@ -51,6 +52,16 @@ export const loadUserProfile = async () => {
             clearABTest();
 
         if ( AB_TEST_ENABLED && store.isAbTestParticipant && store.ethicsAgreed ) {
+            if ( currentAbStage.value === 'waiting' ) {
+                if ( router.currentRoute.value.name !== 'techtree' ) {
+                    await router.push( {
+                        'name': 'techtree'
+                    } );
+                }
+
+                startABTest();
+            }
+
             logger.initTracking();
         }
     } catch { /* emtpy */ }
